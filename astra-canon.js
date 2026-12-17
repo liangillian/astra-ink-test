@@ -31,13 +31,19 @@ var CANON = {
   hotel: { name: '璟庭酒店集團', en: 'JARDEN Hotels & Resorts' },
   family: { aunt: '裴靜嵐', father: '裴文謙', mother: '顧清棠', playerSurname: '顧' },
   terms: { archive: '星墨紀事 ASTRA:INK ARCHIVE', heartArchive: '心動紀事 HEART ARCHIVE', life: '星墨日常 ASTRA LIFE' },
+  /* 成員家庭候選（PENDING）：姓名年齡職業城市未正式，核對後才可轉正式；同姓不推親屬 */
+  familyCandidates: { status:'PENDING', ageBaseYear:null, families:[
+    { memberId:'lujin', kind:'音樂世家', cityCandidate:'澄曜', people:[['陸承遠','父親',53],['江映秋','母親',50]] },
+    { memberId:'baiyuche', kind:'古典音樂名門', cityCandidate:'晞和', people:[['白景衡','父親',56],['蘇婉寧','母親',53],['白予寧','姊姊',29]] },
+    { memberId:'xiayaoan', kind:'溫暖的普通家庭', cityCandidate:'霽洲', people:[['夏明哲','父親',48],['林晴芳','母親',46],['夏晴羽','妹妹',16]] },
+    { memberId:'shenluheng', kind:'大型商業世家', cityCandidate:'璟川', people:[['沈崇岳','父親',57],['許若蘭','母親',54],['沈律謙','兄長',31]] } ] },
   forbiddenAliases: { '星璃': '澄曜', '霧港': '璟川', '雪嶺': '霽洲', '璃砂': '霧嶺', '晨汐': '晞和', '星墨娛樂': '星蝕方舟娛樂', '春野佐': '江春佐', '裴景淮': '裴文謙' }
 };
 function promptContext() {
   return '世界觀唯一依據（不得自創版本）：國家' + CANON.country.name + ' ' + CANON.country.en + '，紀年' + CANON.country.era + '。城市：' +
     CANON.cities.map(function (c) { return c.name + ' ' + c.en; }).join('、') + '。公司：' + CANON.company.name + '。團體：' + CANON.group.name + ' ' + CANON.group.cn + '，粉絲 ' + CANON.group.fandom + '。成員：' +
     CANON.members.map(function (m) { return m.name + '（' + m.birth + '，' + m.height + 'cm，' + m.role + '）'; }).join('；') +
-    '。出道 ' + CANON.album.debutDate + '，專輯《' + CANON.album.title + '》。未確認設定標 PENDING，不得捏造。';
+    '。出道 ' + CANON.album.debutDate + '，專輯《' + CANON.album.title + '》。成員家庭姓名年齡職業城市皆候選 PENDING，不得當正式設定；同姓不推親屬。未確認設定標 PENDING，不得捏造。';
 }
 var api = { CANON: CANON, promptContext: promptContext };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;

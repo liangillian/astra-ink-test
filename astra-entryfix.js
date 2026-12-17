@@ -36,11 +36,12 @@ function open(which){
   if(which==='ind'&&window.AstraIndustry)return window.AstraIndustry.open();
   if(which==='life'&&window.AstraBatch3)return window.AstraBatch3.open();
   if(which==='player'&&window.AstraPlayerLife)return window.AstraPlayerLife.open();
+  if(which==='family'&&window.AstraFamily)return window.AstraFamily.open();
 }
 function bar(id){
   var d=document.createElement('div');d.className='aef-bar';d.id=id;
   d.setAttribute('aria-label','經紀經營、產業粉絲、星墨日常與玩家生活入口');
-  [['mg','經紀經營','工作台・邀約'],['ind','產業粉絲','音樂・ORBIT'],['life','星墨日常','生活・情感'],['player','玩家生活','住宅・城市']]
+  [['mg','經紀經營','工作台・邀約'],['ind','產業粉絲','音樂・ORBIT'],['life','星墨日常','生活・情感'],['player','玩家生活','住宅・城市'],['family','成員家庭','家人・紀事']]
   .forEach(function(x){
     var b=document.createElement('button');b.type='button';b.className='aef-btn';
     b.dataset.aef=x[0];b.innerHTML=x[1]+'<small>'+x[2]+'</small>';
