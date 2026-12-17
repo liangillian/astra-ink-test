@@ -24205,5 +24205,18 @@ main,header{margin-inline:auto!important;max-width:min(62rem,100%)}
   #astra-main-home .mh-wrap{padding-top:.4rem!important}
 }
 </style>
+<style id="astra-dual-desktop-fix">
+@media (min-width:1024px){
+ body.mh-open nav[aria-label="主要分頁"]{display:flex!important;position:fixed!important;left:0!important;top:0!important;bottom:0!important;width:5.5rem!important;z-index:70!important;background:rgba(18,13,32,.95);border-right:1px solid rgba(196,167,255,.3);margin:0!important}
+ nav[aria-label="主要分頁"] .ly-nav{display:flex!important;flex-direction:column!important;justify-content:center;gap:.5rem;width:100%;padding:.6rem .35rem}
+ #astra-main-home{left:5.5rem!important;right:0!important;width:auto!important;max-width:none!important}
+ #astra-main-home .mh-wrap{width:100%!important;max-width:min(90rem,100%)!important;margin-inline:auto!important;display:grid!important;grid-template-columns:minmax(0,55fr) minmax(0,45fr)!important;grid-template-areas:"top top" "hero menu" "members menu"!important;column-gap:1.4rem}
+ #astra-main-home .mh-topbar{grid-area:top!important;min-width:0}
+ #astra-main-home .mh-hero{grid-area:hero!important;width:100%!important;height:auto!important;min-height:22rem}
+ #astra-main-home .mh-members{grid-area:members!important;width:100%!important}
+ #astra-main-home .mh-menu{grid-area:menu!important;width:100%!important}
+ #astra-main-home .mh-hero-title,#astra-main-home .mh-member,#astra-main-home .mh-wordmark{overflow:visible!important;white-space:normal!important;text-overflow:clip!important}
+}
+</style>
 </body>
 </html>
