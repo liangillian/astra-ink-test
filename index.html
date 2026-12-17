@@ -24156,5 +24156,28 @@ main,header{margin-inline:auto!important;max-width:min(62rem,100%)}
   #astra-settings .as-card{max-width:min(32rem,100%)!important}
 }
 </style>
+<style id="astra-dual-layout-stage1">
+/* 雙版型第一階段：手機直向基準不變；768-1023 平板過渡；1024+ 左側導航+主頁橫向。純CSS切換，不重掛載、不重置狀態。 */
+@media (min-width:768px) and (max-width:1023px){
+  #astra-main-home .mh-wrap{max-width:min(46rem,100%)!important;margin-inline:auto!important}
+}
+@media (min-width:1024px){
+  body{padding-left:5.5rem}
+  .ly-nav{position:fixed!important;left:0;top:0;bottom:0;width:5.5rem;z-index:60;
+    display:flex!important;flex-direction:column;justify-content:center;gap:.4rem;
+    background:rgba(18,13,32,.92);border-right:1px solid rgba(196,167,255,.25);padding:.6rem .35rem}
+  .ly-nav button{padding:.7rem 0;border-radius:.8rem}
+  #astra-main-home .mh-wrap{max-width:min(92rem,100%)!important;margin-inline:auto!important;
+    padding-bottom:1rem!important}
+  #astra-main-home .mh-layout{display:grid!important;grid-template-columns:minmax(0,55fr) minmax(0,45fr);
+    gap:1rem;align-items:start}
+  #astra-main-home .mh-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  #astra-main-home .mh-card img{object-fit:contain}
+}
+@media (min-width:1024px) and (max-height:600px){
+  .ly-nav{justify-content:flex-start;overflow-y:auto}
+  #astra-main-home .mh-wrap{padding-top:.4rem!important}
+}
+</style>
 </body>
 </html>
