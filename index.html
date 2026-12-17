@@ -23913,5 +23913,248 @@ window.fetch=function(url,opts){
 };
 })();
 </script>
+<style id="astra-rwd-lifecycle-20261217">
+/* ===== 2026-12-17 手機視覺統一 RWD（只修遮擋/裁切/溢出，不重設計） ===== */
+html,body{overflow-x:clip!important;max-width:100dvw}
+*,*::before,*::after{box-sizing:border-box}
+img,video{max-width:100%}
+/* 1 抽卡主卡面：文字漸層只壓左側，卡面完整露出、不變形 */
+.pg-gacha-hero{overflow:hidden}
+.pg-gacha-hero>span{position:relative;z-index:2;padding-right:52%!important;
+  background:linear-gradient(90deg,rgba(5,4,11,.93),rgba(5,4,11,.55) 62%,transparent)!important}
+.pg-gacha-hero .gacha-hero-img{z-index:3!important;object-fit:contain!important;
+  object-position:50% 50%!important;background:transparent!important}
+.pg-gacha-hero::after{z-index:1!important}
+@media (max-width:480px){.pg-gacha-hero{height:min(21rem,58dvh)!important}}
+/* 2 測試橫幅與登入膠囊不重疊：橫幅預留右側，膠囊截斷不溢出 */
+#astra-test-account-btn{top:2px!important;right:6px!important;left:auto!important;
+  max-width:9.2rem!important;height:22px!important;padding:0 .55rem!important;
+  font-size:11px!important;line-height:22px!important;white-space:nowrap!important;
+  overflow:hidden!important;text-overflow:ellipsis!important;z-index:100001!important}
+.astra-test-banner{padding-right:9.8rem!important;padding-left:.6rem!important;
+  text-align:left!important;font-size:11px!important;white-space:nowrap!important;
+  overflow:hidden!important;text-overflow:ellipsis!important}
+/* 3 私聊/郵箱/設定/劇情浮層：寬度不超出視窗，右側不露邊 */
+#astra-chat,#astra-mailbox,#astra-settings{left:0!important;right:0!important;
+  width:100dvw!important;max-width:100dvw!important}
+#astra-chat .ac-wrap{width:100%!important;max-width:min(46rem,100%)!important;
+  margin-inline:auto!important}
+.fo-wrap{padding-inline:.75rem!important}
+.fo-panel{width:100%!important;max-width:min(30rem,calc(100dvw - 1.5rem))!important;
+  margin-inline:auto!important}
+[role="dialog"]{max-width:calc(100dvw - 1rem)}
+/* 4 主視覺完整露出，左側英文不被裁切 */
+.mh-hero img{object-fit:contain!important;object-position:50% 50%!important;
+  background:#120d1e!important}
+/* 5 音樂播放圖示辨識：白圖示＋陰影，圓鈕底色加深對比 */
+.pg-music button svg,#astra-home-music button svg{color:#fff!important;
+  fill:currentColor!important;width:26px!important;height:26px!important;
+  filter:drop-shadow(0 1px 3px rgba(0,0,0,.8))}
+#astra-home-music button{color:#fff!important;font-size:1.05rem!important;
+  text-shadow:0 1px 4px rgba(0,0,0,.85)}
+.pg-music button[aria-label*="播放"],.pg-music button[aria-label*="暫停"]{
+  color:#fff!important}
+</style>
+<script id="astra-music-lifecycle-20261217">
+(function(){"use strict";
+/* ===== 音樂生命週期統一恢復（2026-12-17，測試服）=====
+   根因：多層守衛只會暫停、沒有統一恢復路徑——
+   (a) 切背景 leaveScreen 連續觸發（visibility+pagehide+freeze）
+       第二次把 wasPlaying 清空，返回時無從恢復；
+   (b) 重新整理/重開後玩家意圖（暫停/開音樂）沒持久化，
+       手勢補播只涵蓋主頁/探索，劇情與其他頁音樂消失；
+   (c) 退出劇情 fo 音訊被停、重進時 autoplay 被擋被吞掉，
+       沒有在下一次操作時重試。
+   本層只做恢復與意圖保存：選歌一律交給主程式 pc()/
+   __astraRefreshBgm（當前場景對應曲目），不自己選歌、
+   不解除靜音、不覆蓋玩家暫停；同一時間只播一個。 */
+var INTENT_KEY="astra-music-intent-v1";
+var intent={paused:{}};
+try{var raw=JSON.parse(localStorage.getItem(INTENT_KEY)||"null");
+  if(raw&&raw.paused)intent=raw;}catch(e){}
+var allowPlayUntil=0,wasPlayingSrcs=[],resumeTimer=null;
+function saveIntent(){try{localStorage.setItem(INTENT_KEY,
+  JSON.stringify(intent));}catch(e){}}
+function srcKey(a){return (a&&a.src||"").split("/").pop()||"";}
+function ls(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+function soundOff(){return ls("astra-bgm-enabled")==="0"||
+  ls("astra-bgm-muted")==="1";}
+function vis(el){if(!el)return false;var cs=getComputedStyle(el);
+  return cs.display!=="none"&&cs.visibility!=="hidden"&&
+    parseFloat(cs.opacity)>0.05;}
+function chatOrMail(){return vis(document.getElementById("astra-chat"))||
+  vis(document.getElementById("astra-mailbox"))||
+  vis(document.getElementById("astra-settings"));}
+function foAudio(){return document.querySelector("#fo-root audio");}
+function foOpen(){var w=document.querySelector("#fo-root .fo-wrap");
+  return !!(w&&vis(w));}
+function allAudios(){return Array.prototype.slice.call(
+  document.querySelectorAll("audio"));}
+function pauseOthers(keep){allAudios().forEach(function(a){
+  if(a!==keep&&!a.paused){try{a.pause();}catch(e){}}});}
+function tryPlay(a){
+  if(!a||!a.src||soundOff()||intent.paused[srcKey(a)])return;
+  if(chatOrMail())return;
+  if(foOpen()&&a!==foAudio())return;
+  pauseOthers(a);
+  if(a.volume<0.02&&!a.muted)a.volume=0.35;
+  var p=a.play();if(p&&p.catch)p.catch(function(){});
+}
+/* 玩家主動暫停的曲目：任何自動恢復都不准重播（跨重新整理保存） */
+try{
+  var prevPlay=HTMLMediaElement.prototype.play;
+  HTMLMediaElement.prototype.play=function(){
+    if(intent.paused[srcKey(this)]&&Date.now()>allowPlayUntil)
+      return Promise.reject(new Error("astra-user-paused"));
+    if(soundOff()&&this.muted!==true&&Date.now()>allowPlayUntil){
+      /* 靜音/關閉時不強制出聲；主程式 muted 播放維持靜音 */
+      try{this.pause();}catch(e){}
+      return Promise.reject(new Error("astra-sound-off"));
+    }
+    return prevPlay.apply(this,arguments);
+  };
+}catch(e){}
+/* 記錄玩家意圖：按暫停記下當時在播的曲目，按播放解除 */
+window.addEventListener("click",function(e){
+  if(!e.target||!e.target.closest)return;
+  var btn=e.target.closest("button");if(!btn)return;
+  var label=(btn.getAttribute("aria-label")||"")+" "+(btn.textContent||"");
+  var isHome=!!e.target.closest("#astra-home-music button");
+  if(isHome){
+    var bgm=allAudios().filter(function(a){
+      return srcKey(a).indexOf("bgm-starry-night")===0;})[0];
+    if(bgm&&!bgm.paused)intent.paused[srcKey(bgm)]=1;
+    else if(bgm){delete intent.paused[srcKey(bgm)];
+      allowPlayUntil=Date.now()+4000;}
+    saveIntent();return;
+  }
+  if(/暫停|pause/i.test(label)||/❚❚|⏸/.test(label)){
+    allAudios().forEach(function(a){
+      if(!a.paused)intent.paused[srcKey(a)]=1;});
+    saveIntent();
+  }else if(/播放|play/i.test(label)||/▶/.test(label)){
+    intent.paused={};allowPlayUntil=Date.now()+4000;saveIntent();
+  }
+},true);
+function snapshot(){
+  var playing=allAudios().filter(function(a){return !a.paused&&a.src;})
+    .map(srcKey);
+  /* 連續 leave 事件不得把已記錄的清單清空（原 bug 根因 a） */
+  if(playing.length)wasPlayingSrcs=playing;
+}
+function resume(reason){
+  if(document.hidden||soundOff()||chatOrMail())return;
+  if(foOpen()){
+    var fa=foAudio();
+    if(fa&&fa.paused&&fa.src)tryPlay(fa);
+    syncButtons();return;
+  }
+  /* 先讓主程式依當前場景選歌（退出劇情/換頁/讀存檔都正確） */
+  if(window.__astraRefreshBgm){
+    try{window.__astraRefreshBgm();}catch(e){}
+  }
+  /* 主程式沒播起來（歌單 rt、autoplay 被擋）時，
+     補播離開前在播的那首——仍是同一場景的曲目 */
+  setTimeout(function(){
+    if(document.hidden||soundOff()||chatOrMail()||foOpen())return;
+    if(allAudios().some(function(a){return !a.paused;})){syncButtons();return;}
+    for(var i=0;i<wasPlayingSrcs.length;i++){
+      var a=allAudios().filter(function(x){
+        return srcKey(x)===wasPlayingSrcs[i];})[0];
+      if(a&&a.paused){tryPlay(a);break;}
+    }
+    syncButtons();
+  },180);
+  syncButtons();
+}
+function scheduleResume(reason){
+  [0,150,500,1200].forEach(function(ms){
+    setTimeout(function(){resume(reason);},ms);});
+}
+/* 切背景/關頁：只記錄，不自己暫停（既有守衛負責停） */
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden)snapshot();else scheduleResume("visible");
+},true);
+window.addEventListener("pagehide",snapshot,true);
+document.addEventListener("freeze",snapshot,true);
+window.addEventListener("pageshow",function(){scheduleResume("pageshow");});
+window.addEventListener("focus",function(){scheduleResume("focus");});
+document.addEventListener("resume",function(){scheduleResume("resume");},true);
+/* autoplay 被擋時：下一次有效操作（點按/按鍵）恢復，
+   但玩家點的是暫停鍵時不恢復 */
+function onGesture(e){
+  if(e.target&&e.target.closest){
+    var btn=e.target.closest("button");
+    if(btn){
+      var label=(btn.getAttribute("aria-label")||"")+" "+
+        (btn.textContent||"");
+      if(/暫停|pause/i.test(label)||/❚❚|⏸/.test(label))return;
+      if(e.target.closest("#astra-home-music button"))return;
+    }
+  }
+  scheduleResume("gesture");
+}
+document.addEventListener("pointerdown",onGesture,true);
+document.addEventListener("touchstart",onGesture,{capture:true,passive:true});
+document.addEventListener("keydown",onGesture,true);
+/* 播放鈕與實際狀態一致 */
+function syncButtons(){
+  var bgm=allAudios().filter(function(a){
+    return srcKey(a).indexOf("bgm-starry-night")===0;})[0];
+  var btn=document.querySelector("#astra-home-music button");
+  if(btn&&bgm){
+    var playing=!bgm.paused;
+    var want=playing?"❚❚":"▶";
+    if(btn.textContent!==want)btn.textContent=want;
+    btn.setAttribute("aria-label",playing?"暫停背景音樂":"播放背景音樂");
+    btn.setAttribute("data-music-state",playing?"playing":"paused");
+  }
+}
+document.addEventListener("play",function(){setTimeout(syncButtons,30);},true);
+document.addEventListener("pause",function(){setTimeout(syncButtons,30);},true);
+setInterval(syncButtons,600);
+/* 測試橫幅標記 class 供 RWD 預留膠囊空間 */
+function tagBanner(){
+  var divs=document.querySelectorAll("body>div");
+  for(var i=0;i<divs.length;i++){
+    if((divs[i].textContent||"").indexOf("ASTRA:INK 測試服")===0){
+      divs[i].classList.add("astra-test-banner");return;
+    }
+  }
+}
+tagBanner();setInterval(tagBanner,1000);
+/* 重新整理/讀存檔後：先試恢復，被擋就等第一次操作 */
+scheduleResume("load");
+window.__astraMusicLifecycle={
+  resume:resume,snapshot:snapshot,
+  state:function(){return{
+    paused:Object.keys(intent.paused),soundOff:soundOff(),
+    wasPlaying:wasPlayingSrcs.slice(),
+    playing:allAudios().filter(function(a){return !a.paused;})
+      .map(srcKey)};}
+};
+})();
+</script>
+<style id="astra-container-rwd-20261217">
+/* 共用容器置中：寬度以容器 % 計（不用 100vw，避免 App 內嵌瀏覽器
+   vw 與可視寬不一致造成單側多餘空間/偏左），左右留白一致 */
+#astra-settings,#astra-badge-modal,#astra-mailbox,.fo-wrap,
+.ly-sheet-wrap,.mgx-overlay,#astra-test-account-panel{
+  padding-inline:.75rem!important;justify-content:center!important}
+#astra-settings .as-card{width:100%!important;
+  max-width:min(30rem,100%)!important;margin-inline:auto!important}
+#astra-badge-modal>div{width:100%!important;
+  max-width:min(24rem,100%)!important;margin-inline:auto!important}
+#astra-mailbox .am-wrap,.ly-sheet-wrap>*{
+  width:100%!important;max-width:min(30rem,100%)!important;
+  margin-inline:auto!important}
+main,header{margin-inline:auto!important;max-width:min(62rem,100%)}
+#astra-main-home .mh-wrap{margin-inline:auto!important;
+  max-width:min(30rem,100%)!important}
+@media (min-width:768px){
+  #astra-main-home .mh-wrap{max-width:min(46rem,100%)!important}
+  #astra-settings .as-card{max-width:min(32rem,100%)!important}
+}
+</style>
 </body>
 </html>
