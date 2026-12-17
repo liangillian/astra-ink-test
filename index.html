@@ -1201,7 +1201,7 @@ ${L.name}（${E.emotion}）：「${Be(E.reply,tt,{speakerId:y,affinity:wt(y),int
           var visibleTabs = nav.querySelectorAll(".ly-nav button");
           if (!visibleTabs.length) visibleTabs = nav.querySelectorAll("button");
           Array.prototype.forEach.call(visibleTabs, function (b, i) {
-            if (TAB_NAMES[i] && b.title !== "Alt+" + (i + 1) + " " + TAB_NAMES[i]) b.title = "Alt+" + (i + 1) + " " + TAB_NAMES[i];
+            if (TAB_NAMES[i]) { var _t="Alt+"+(i+1)+" "+TAB_NAMES[i]; if(b.title!==_t)b.title=_t; if(b.getAttribute("aria-label")!==_t)b.setAttribute("aria-label",_t); b.setAttribute("aria-keyshortcuts","Alt+"+(i+1)); } /* phase2b BUG-020 */
           });
         }
       }
@@ -23774,7 +23774,7 @@ function buildPanel(){
     +'<button data-logout style="flex:1;padding:10px;border-radius:999px;border:1px solid #5b4d99;background:transparent;color:#cfc4ff;cursor:pointer">登出</button></div>'
     +'<p data-status style="min-height:20px;color:#ffd98a;font-size:14px;line-height:1.5"></p></div>';
   document.body.appendChild(panel);
-  statusEl=panel.querySelector("[data-status]");
+  statusEl=panel.querySelector("[data-status]");renderStatus(); /* phase2b BUG-021 */
   function creds(){return{email:panel.querySelector("[data-email]").value.trim(),pass:panel.querySelector("[data-pass]").value};}
   function run(p){setStatus("處理中…");p.then(function(m){setStatus(m||"完成。");renderStatus();}).catch(function(e){setStatus("失敗："+e.message);});}
   panel.querySelector("[data-close]").onclick=function(){panel.style.display="none";};
@@ -24620,6 +24620,64 @@ panel.addEventListener('click',function(e){if(e.target===panel)panel.style.displ
 window.__astraUnits={render:render,stellar:stellar,chapter:chapter};
 })();
 
+</script>
+
+<style id="phase2b-fix-style">
+/* phase2b: 彈窗不裁切（測試橫幅約30px預留）、圖片初載非黑塊 */
+#astra-onboard{padding:42px 1rem 1rem!important;box-sizing:border-box}
+#astra-onboard .ob-card{max-height:calc(100dvh - 58px)!important;overflow-y:auto!important;overscroll-behavior:contain}
+.ly-sheet{max-height:calc(100dvh - 46px)!important;overflow-y:auto!important;overscroll-behavior:contain}
+#astra-mailbox{padding:42px 0 12px!important;box-sizing:border-box}
+#astra-mailbox .mb-panel{height:min(88dvh,calc(100dvh - 64px))!important;max-height:calc(100dvh - 64px)!important}
+[role="dialog"]{max-height:calc(100dvh - 46px)!important}
+img.phase2b-loading{opacity:.12!important;background:linear-gradient(135deg,#3a2a6b,#241a4a 55%,#4a357f)!important}
+</style>
+<script id="phase2b-fix-script">
+(function(){"use strict";
+var CHAPTERS=["星光尚未抵達","不同的軌道","笑容之外","黑夜的聲音","休止符","沉默的重量","星群交會","聚光燈之外","偏離軌道","我們的軌道","燈光亮起之前","此刻群星閃耀"];
+var NAV=["故事","探索","訊息","主頁","抽卡","行程","收藏"];
+function vis(el){if(!el)return false;var r=el.getBoundingClientRect(),st=getComputedStyle(el);return r.width>2&&r.height>2&&st.display!=="none"&&st.visibility!=="hidden"}
+function fix(){
+ /* 指南疊層：任何其他彈窗開啟時隱藏按鍵指南與提示 */
+ var kb=document.getElementById('kb-panel'),hint=document.getElementById('kb-hint');
+ var others=Array.prototype.filter.call(document.querySelectorAll('[role="dialog"],#astra-onboard,#astra-mailbox.open,#astra-test-account-panel,.ly-sheet'),function(d){return d!==kb&&vis(d)});
+ if(kb&&others.length){kb.style.display='none';kb.setAttribute('aria-hidden','true')}
+ if(hint){hint.style.visibility=others.length?'hidden':'visible';hint.style.pointerEvents=others.length?'none':'auto'}
+ /* 未登入雲端按鈕 disabled（依 session） */
+ var logged=false;try{var ss=JSON.parse(localStorage.getItem('astra-cloud-session-v1')||'null');logged=!!(ss&&ss.user)}catch(e){}
+ document.querySelectorAll('#astra-test-account-panel [data-upload],#astra-test-account-panel [data-pull],#astra-test-account-panel [data-logout]').forEach(function(b){
+   b.disabled=!logged;b.setAttribute('aria-disabled',String(!logged));
+   b.style.opacity=logged?'1':'.45';b.style.cursor=logged?'pointer':'not-allowed';b.title=logged?'':'登入後才能使用';});
+ /* Alt 說明依按鈕文字對應，不依位置猜 */
+ var nav=document.querySelector('nav[aria-label="主要分頁"]');
+ if(nav)nav.querySelectorAll('button').forEach(function(b){
+   var t=(b.textContent||'').replace(/[\d\s]/g,'');
+   for(var i=0;i<NAV.length;i++)if(t.indexOf(NAV[i])===0){
+     var lab='Alt+'+(i+1)+' '+NAV[i];
+     if(b.title!==lab)b.title=lab;
+     if(b.getAttribute('aria-label')!==lab)b.setAttribute('aria-label',lab);
+     b.setAttribute('aria-keyshortcuts','Alt+'+(i+1));break;}
+ });
+ /* 主頁章名與目錄一致：Chapter 03 -> 《笑容之外》 */
+ document.querySelectorAll('button,[aria-label]').forEach(function(el){
+   ['aria-label','title'].forEach(function(a){var v=el.getAttribute&&el.getAttribute(a);if(!v)return;
+     var nv=v.replace(/Chapter\s*0?(\d{1,2})\s*[—\-–]?\s*《[^》]+》/g,function(m,n){var name=CHAPTERS[Number(n)-1];return name?m.replace(/《[^》]+》/,'《'+name+'》'):m});
+     if(nv!==v)el.setAttribute(a,nv);});
+ });
+ /* 圖片初載：未完成先淡出露紫漸層，完成恢復；lazy 改 eager 減少黑塊時間 */
+ document.querySelectorAll('img').forEach(function(img){
+   if(img.loading==='lazy')img.loading='eager';
+   if(!img.complete||img.naturalWidth===0){img.classList.add('phase2b-loading');
+     if(!img.dataset.phase2b){img.dataset.phase2b='1';
+       img.addEventListener('load',function(){img.classList.remove('phase2b-loading')});
+       img.addEventListener('error',function(){img.classList.remove('phase2b-loading')});}}
+   else img.classList.remove('phase2b-loading');
+ });
+}
+var q=false;new MutationObserver(function(){if(q)return;q=true;setTimeout(function(){q=false;fix()},200)}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['style','class']});
+document.addEventListener('click',function(){setTimeout(fix,50);setTimeout(fix,350)},true);
+document.addEventListener('DOMContentLoaded',fix);setTimeout(fix,600);setInterval(fix,2000);
+})();
 </script>
 </body>
 </html>
