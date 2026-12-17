@@ -23924,7 +23924,7 @@ html,body{overflow-x:clip!important;max-width:100dvw}
 img,video{max-width:100%}
 /* 1 抽卡主卡面：文字漸層只壓左側，卡面完整露出、不變形 */
 .pg-gacha-hero{overflow:hidden}
-.pg-gacha-hero>span,.gacha-hero-img+span{z-index:5!important;padding-right:1rem!important;
+.pg-gacha-hero>span,.gacha-hero-img+span{z-index:5!important;width:min(54%,19rem)!important;right:auto!important;padding-right:.75rem!important;overflow-wrap:anywhere!important;
   background:linear-gradient(0deg,rgba(5,4,11,.94),rgba(5,4,11,.45) 55%,transparent)!important;
   color:#fff!important;text-shadow:0 1px 4px rgba(0,0,0,.9)}
 .pg-gacha-hero .gacha-hero-img,.gacha-hero-img{position:relative;z-index:1!important;object-fit:contain!important;
@@ -24032,12 +24032,17 @@ window.addEventListener("click",function(e){
   var label=(btn.getAttribute("aria-label")||"")+" "+(btn.textContent||"");
   var isHome=!!e.target.closest("#astra-home-music button");
   if(isHome){
+    /* 本層接管切換並阻止主程式 handler 二次 toggle：
+       點❚❚立即暫停全部音訊記意圖，恢復邏輯不得重播；
+       點▶清意圖播放。按鈕即時同步。 */
+    e.preventDefault();e.stopImmediatePropagation();
     var bgm=mainBgm();
-    if(bgm&&!bgm.paused)intent.paused[srcKey(bgm)]=1;
-    else if(bgm){intent.paused={};
-      allowPlayUntil=Date.now()+4000;
-      setTimeout(function(){if(bgm.paused)tryPlay(bgm);syncButtons();},120);}
-    saveIntent();return;
+    if(bgm&&!bgm.paused){
+      intent.paused[srcKey(bgm)]=1;allowPlayUntil=0;saveIntent();
+      allAudios().forEach(function(a){if(!a.paused)try{a.pause();}catch(_){}});
+    }else if(bgm){intent.paused={};
+      allowPlayUntil=Date.now()+4000;saveIntent();tryPlay(bgm);}
+    setTimeout(syncButtons,30);return;
   }
   if(/暫停|pause/i.test(label)||/❚❚|⏸/.test(label)){
     allAudios().forEach(function(a){
