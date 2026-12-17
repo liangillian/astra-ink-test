@@ -29,7 +29,23 @@ css.textContent=
 '.ly-sheet.pg-collect .ly-items{position:relative;z-index:1}'+
 '.ly-sheet.pg-collect .ly-item[data-kind="memories"]{align-items:flex-start}'+
 '.ly-sheet.pg-collect .ly-item b{white-space:normal!important;line-height:1.3;overflow-wrap:anywhere}'+
-'.ly-sheet.pg-collect .ly-item b::after{letter-spacing:.28em}';
+'.ly-sheet.pg-collect .ly-item b::after{letter-spacing:.28em}'+
+/* 收藏 COLLECTION 被齒輪/關閉遮：h2 是 flex，::after 原本排在齒輪之後
+   被推到最右與絕對定位的關閉鈕重疊。改順序：標題→COLLECTION→齒輪→關閉，
+   關閉鈕回正常流不再絕對定位，四者同一列互不遮。 */
+'.ly-sheet.pg-collect .pg-collect-hero h2{display:flex!important;align-items:center;'+
+'gap:.45rem;flex-wrap:nowrap;position:relative;z-index:2;background:transparent!important}'+
+'.ly-sheet.pg-collect .pg-collect-hero h2::after{order:2;flex:none;margin-left:.3rem}'+
+'.ly-sheet.pg-collect .pg-collect-hero h2 .astra-gear-btn{order:3;flex:none;'+
+'margin-left:auto!important;margin-right:.45rem!important;width:2.1rem;height:2.1rem}'+
+'.ly-sheet.pg-collect .pg-collect-hero h2 .ly-close{order:4;flex:none;'+
+'position:static!important;margin:0!important;width:1.9rem;height:1.9rem}'+
+'@media (max-width:420px){.ly-sheet.pg-collect .pg-collect-hero h2::after{'+
+'font-size:.48rem;letter-spacing:.18em}'+
+'.ly-sheet.pg-collect .pg-collect-hero h2 .astra-gear-btn{width:1.9rem;height:1.9rem}}'+
+/* 行程通告徽章遮字：紅點原在卡片右上壓住圖卡標籤字，移到右下角空位 */
+'#astra-main-home .mh-entry[data-mh="missions"] .mh-badge{top:auto!important;'+
+'bottom:.35rem!important;right:.35rem!important;transform:none!important;z-index:3}';
 document.head.appendChild(css);
 function open(which){
   if(which==='mg'&&window.AstraManagement)return window.AstraManagement.open();
