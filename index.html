@@ -23451,6 +23451,10 @@ function allAudios(){
   document.querySelectorAll("audio").forEach(function(a){set.add(a);});
   return Array.from(set);
 }
+function mainBgm(){var list=allAudios().filter(function(a){
+  return a.src&&!(a.closest&&a.closest("#fo-root"));});
+  return list.filter(function(a){
+    return srcKey(a).indexOf("bgm")===0;})[0]||list[0]||null;}
 function pauseOthers(keep){
   allAudios().forEach(function(a){
     if(a!==keep&&!a.paused){try{a.pause();}catch(e){}}
@@ -23920,10 +23924,11 @@ html,body{overflow-x:clip!important;max-width:100dvw}
 img,video{max-width:100%}
 /* 1 抽卡主卡面：文字漸層只壓左側，卡面完整露出、不變形 */
 .pg-gacha-hero{overflow:hidden}
-.pg-gacha-hero>span{position:relative;z-index:2;padding-right:52%!important;
-  background:linear-gradient(90deg,rgba(5,4,11,.93),rgba(5,4,11,.55) 62%,transparent)!important}
-.pg-gacha-hero .gacha-hero-img{z-index:3!important;object-fit:contain!important;
-  object-position:50% 50%!important;background:transparent!important}
+.pg-gacha-hero>span,.gacha-hero-img+span{z-index:5!important;padding-right:1rem!important;
+  background:linear-gradient(0deg,rgba(5,4,11,.94),rgba(5,4,11,.45) 55%,transparent)!important;
+  color:#fff!important;text-shadow:0 1px 4px rgba(0,0,0,.9)}
+.pg-gacha-hero .gacha-hero-img,.gacha-hero-img{position:relative;z-index:1!important;object-fit:contain!important;
+  object-position:50% 50%!important;background:#141021!important}
 .pg-gacha-hero::after{z-index:1!important}
 @media (max-width:480px){.pg-gacha-hero{height:min(21rem,58dvh)!important}}
 /* 2 測試橫幅與登入膠囊不重疊：橫幅預留右側，膠囊截斷不溢出 */
@@ -23944,8 +23949,9 @@ img,video{max-width:100%}
   margin-inline:auto!important}
 [role="dialog"]{max-width:calc(100dvw - 1rem)}
 /* 4 主視覺完整露出，左側英文不被裁切 */
-.mh-hero img{object-fit:contain!important;object-position:50% 50%!important;
-  background:#120d1e!important}
+.mh-hero{margin-inline:auto!important;width:100%!important}
+.mh-hero img{object-fit:cover!important;object-position:50% 30%!important;
+  width:100%!important;height:100%!important;background:#120d1e!important}
 /* 5 音樂播放圖示辨識：白圖示＋陰影，圓鈕底色加深對比 */
 .pg-music button svg,#astra-home-music button svg{color:#fff!important;
   fill:currentColor!important;width:26px!important;height:26px!important;
@@ -23980,8 +23986,9 @@ function ls(k){try{return localStorage.getItem(k);}catch(e){return null;}}
 function soundOff(){return ls("astra-bgm-enabled")==="0"||
   ls("astra-bgm-muted")==="1";}
 function vis(el){if(!el)return false;var cs=getComputedStyle(el);
+  var r=el.getBoundingClientRect?el.getBoundingClientRect():{width:1,height:1};
   return cs.display!=="none"&&cs.visibility!=="hidden"&&
-    parseFloat(cs.opacity)>0.05;}
+    parseFloat(cs.opacity)>0.05&&r.width>0&&r.height>0;}
 function chatOrMail(){return vis(document.getElementById("astra-chat"))||
   vis(document.getElementById("astra-mailbox"))||
   vis(document.getElementById("astra-settings"));}
@@ -23990,6 +23997,10 @@ function foOpen(){var w=document.querySelector("#fo-root .fo-wrap");
   return !!(w&&vis(w));}
 function allAudios(){return Array.prototype.slice.call(
   document.querySelectorAll("audio"));}
+function mainBgm(){var list=allAudios().filter(function(a){
+  return a.src&&!(a.closest&&a.closest("#fo-root"));});
+  return list.filter(function(a){
+    return srcKey(a).indexOf("bgm")===0;})[0]||list[0]||null;}
 function pauseOthers(keep){allAudios().forEach(function(a){
   if(a!==keep&&!a.paused){try{a.pause();}catch(e){}}});}
 function tryPlay(a){
@@ -24021,11 +24032,11 @@ window.addEventListener("click",function(e){
   var label=(btn.getAttribute("aria-label")||"")+" "+(btn.textContent||"");
   var isHome=!!e.target.closest("#astra-home-music button");
   if(isHome){
-    var bgm=allAudios().filter(function(a){
-      return srcKey(a).indexOf("bgm-starry-night")===0;})[0];
+    var bgm=mainBgm();
     if(bgm&&!bgm.paused)intent.paused[srcKey(bgm)]=1;
-    else if(bgm){delete intent.paused[srcKey(bgm)];
-      allowPlayUntil=Date.now()+4000;}
+    else if(bgm){intent.paused={};
+      allowPlayUntil=Date.now()+4000;
+      setTimeout(function(){if(bgm.paused)tryPlay(bgm);syncButtons();},120);}
     saveIntent();return;
   }
   if(/暫停|pause/i.test(label)||/❚❚|⏸/.test(label)){
@@ -24058,6 +24069,8 @@ function resume(reason){
   setTimeout(function(){
     if(document.hidden||soundOff()||chatOrMail()||foOpen())return;
     if(allAudios().some(function(a){return !a.paused;})){syncButtons();return;}
+    if(!wasPlayingSrcs.length){var mb=mainBgm();
+      if(mb&&mb.paused)tryPlay(mb);}
     for(var i=0;i<wasPlayingSrcs.length;i++){
       var a=allAudios().filter(function(x){
         return srcKey(x)===wasPlayingSrcs[i];})[0];
@@ -24099,8 +24112,7 @@ document.addEventListener("touchstart",onGesture,{capture:true,passive:true});
 document.addEventListener("keydown",onGesture,true);
 /* 播放鈕與實際狀態一致 */
 function syncButtons(){
-  var bgm=allAudios().filter(function(a){
-    return srcKey(a).indexOf("bgm-starry-night")===0;})[0];
+  var bgm=mainBgm();
   var btn=document.querySelector("#astra-home-music button");
   if(btn&&bgm){
     var playing=!bgm.paused;
