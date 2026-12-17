@@ -24223,5 +24223,54 @@ main,header{margin-inline:auto!important;max-width:min(62rem,100%)}
  main,header{width:100%!important;max-width:min(90rem,calc(100vw - 5.5rem))!important;margin-inline:auto!important}
 }
 </style>
+<style id="astra-desktop-center-fix-20261217">
+/* BUG-014 電腦寬主頁靠左最終置中層（本機待批准推送）。
+   根因：舊版面規則 html[data-astra-layout="phone"/"desktop"] … specificity
+   (1,2,1)/(0,2,2) 高於雙版型層 #astra-main-home .mh-wrap (1,1,0)，
+   ≥1024 時 mh-wrap 仍被鎖 30rem/74rem、左導航讓位與置中被蓋掉，
+   主頁欄貼左、右側大片空白。本層用同等以上 specificity 且排最後，
+   只在 ≥1024 生效；手機（<768）與平板（768-1023）完全不動。 */
+@media (min-width:1024px){
+ html[data-astra-layout] body{padding-left:5.5rem!important}
+ html[data-astra-layout] body.mh-open nav[aria-label="主要分頁"],
+ html[data-astra-layout] nav[aria-label="主要分頁"]{
+  display:flex!important;position:fixed!important;left:0!important;right:auto!important;
+  top:0!important;bottom:0!important;width:5.5rem!important;max-width:5.5rem!important;
+  margin:0!important;z-index:70!important;
+  background:rgba(18,13,32,.95);border-right:1px solid rgba(196,167,255,.3)}
+ html[data-astra-layout] nav[aria-label="主要分頁"] .ly-nav{
+  display:flex!important;flex-direction:column!important;justify-content:center;
+  gap:.5rem;width:100%!important;max-width:none!important;padding:.6rem .35rem}
+ html[data-astra-layout] #astra-main-home{
+  left:5.5rem!important;right:0!important;width:auto!important;
+  max-width:none!important;transform:none!important}
+ html[data-astra-layout] #astra-main-home .mh-wrap{
+  width:100%!important;max-width:min(90rem,100%)!important;
+  margin-inline:auto!important;transform:none!important;
+  display:grid!important;grid-template-columns:minmax(0,55fr) minmax(0,45fr)!important;
+  grid-template-areas:"top top" "hero menu" "members menu"!important;
+  column-gap:1.4rem;align-items:start;align-content:start}
+ html[data-astra-layout] #astra-main-home .mh-topbar{grid-area:top!important;min-width:0}
+ html[data-astra-layout] #astra-main-home .mh-hero{
+  grid-area:hero!important;width:100%!important;max-width:none!important;
+  height:auto!important;min-height:22rem;margin-inline:0!important}
+ html[data-astra-layout] #astra-main-home .mh-members{
+  grid-area:members!important;width:100%!important}
+ html[data-astra-layout] #astra-main-home .mh-menu{
+  grid-area:menu!important;width:100%!important;max-width:none!important;
+  margin-inline:0!important}
+ html[data-astra-layout] main,html[data-astra-layout] header{
+  width:100%!important;max-width:min(90rem,calc(100vw - 5.5rem))!important;
+  margin-inline:auto!important}
+}
+</style>
+<style id="astra-desktop-leftnav-visible">
+@media (min-width:1024px){
+ body.mh-open nav[aria-label="主要分頁"],nav[aria-label="主要分頁"]{display:flex!important;position:fixed!important;left:0!important;right:auto!important;top:0!important;bottom:0!important;width:5.5rem!important;max-width:5.5rem!important;margin:0!important;z-index:80!important;background:rgba(18,13,32,.97);border-right:1px solid rgba(196,167,255,.3)}
+ nav[aria-label="主要分頁"] .ly-nav{display:flex!important;flex-direction:column!important;justify-content:center;gap:.5rem;width:100%!important;max-width:none!important;padding:.6rem .35rem;grid-template-columns:none!important}
+ nav[aria-label="主要分頁"] .ly-nav button{width:100%!important}
+ #astra-main-home{left:5.5rem!important;right:0!important;width:auto!important;z-index:45!important}
+}
+</style>
 </body>
 </html>
