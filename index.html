@@ -24288,5 +24288,130 @@ main,header{margin-inline:auto!important;max-width:min(62rem,100%)}
  html[data-astra-layout] body.mh-open #astra-main-home{left:5.5rem!important;right:0!important;width:auto!important;z-index:45!important}
 }
 </style>
+<style id="astra-dual-layout-stage2">
+/* 雙版型第二階段（≥1024）：私聊雙欄、收藏/抽卡多欄。
+   增量層，手機 <768 與平板 768-1023 完全不動；純 CSS 切換不重掛載，
+   私聊左欄由下方 JS 注入既有列表快照（事件仍走原 root 委派）。 */
+@media (min-width:1024px){
+ /* ---- 私聊雙欄 ---- */
+ #astra-chat{left:5.5rem!important;right:0!important;width:auto!important}
+ #astra-chat.open{flex-direction:row!important}
+ #astra-chat .ac-wrap{max-width:none!important;flex:1 1 auto;min-width:0}
+ #astra-chat .ac-dual-list{flex:0 0 22rem;width:22rem;min-width:0;height:100%;
+   display:flex;flex-direction:column;overflow:hidden;
+   border-right:1px solid rgba(196,167,255,.28);background:rgba(14,10,26,.55)}
+ #astra-chat .ac-dual-list .ac-wrap{flex:1 1 auto;width:100%!important;max-width:none!important}
+ #astra-chat .ac-dual-list .ac-row.ac-dual-active{background:rgba(196,167,255,.18)!important}
+ #astra-chat.ac-dual-listonly .ac-wrap.ac-listview{flex:0 0 22rem!important;width:22rem!important;
+   max-width:22rem!important;border-right:1px solid rgba(196,167,255,.28)}
+ #astra-chat .ac-dual-empty{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;
+   align-items:center;justify-content:center;gap:.6rem;color:#cfc6ea;text-align:center;padding:2rem}
+ #astra-chat .ac-dual-empty b{font-size:1.15rem;letter-spacing:.18em;color:#e9e4fb}
+ #astra-chat .ac-dual-empty span{font-size:.9rem;color:#a49db5}
+ #astra-chat.ac-dual-conv .ac-head [data-ac="back"]{display:none!important}
+ #astra-chat .ac-msgs{padding-inline:1.4rem}
+ #astra-chat .ac-inputbar,#astra-chat .ac-chips{padding-inline:1.4rem}
+ /* ---- 抽卡多欄 ---- */
+ div.max-w-3xl:has(>main .pg-gacha){max-width:min(90rem,100%)!important}
+ .pg-gacha{padding-inline:1.6rem!important;max-width:min(90rem,100%)!important;margin-inline:auto!important}
+ .pg-gacha .gacha-tabbar{max-width:60rem;margin-inline:auto;width:100%}
+ .pg-gacha>div:has(>.pg-gacha-hero){display:grid!important;
+   grid-template-columns:minmax(0,55fr) minmax(0,45fr);column-gap:1.4rem;align-items:start}
+ .pg-gacha>div:has(>.pg-gacha-hero)>.pg-gacha-hero{grid-column:1;grid-row:1/span 8;
+   height:30rem!important;min-height:26rem;align-self:start}
+ .pg-gacha>div:has(>.pg-gacha-hero)>:not(.pg-gacha-hero){grid-column:2;min-width:0}
+ .pg-gacha .grid:has(>button[class*="pg-card-"]){
+   grid-template-columns:repeat(5,minmax(0,1fr))!important}
+ /* ---- 收藏多欄 ---- */
+ .ly-sheet-wrap.open:has(>.ly-sheet.pg-collect){top:0!important;bottom:0!important;height:100dvh!important}
+ .ly-sheet.pg-collect{max-height:94dvh!important;left:5.5rem!important;right:0!important;
+   max-width:min(90rem,calc(100% - 5.5rem))!important;margin-inline:auto!important}
+ .ly-sheet-wrap .ly-sheet.pg-collect{padding-left:1.6rem!important;padding-right:1.6rem!important}
+ .ly-sheet.pg-collect .ly-items{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ .ly-sheet.pg-collect .mgx-hub-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ .ly-sheet.pg-collect .ly-item{aspect-ratio:auto!important;min-height:9rem!important}
+ .ly-sheet.pg-collect .mgx-hub-card{aspect-ratio:16/7!important;min-height:0!important}
+}
+@media (min-width:1440px){
+ .pg-gacha .grid:has(>button[class*="pg-card-"]){
+   grid-template-columns:repeat(6,minmax(0,1fr))!important}
+}
+</style>
+<script id="astra-dual-layout-stage2-js">
+(function(){"use strict";
+/* 私聊雙欄：≥1024 時，列表狀態左欄+右側提示；對話狀態注入最近一次
+   列表快照為左欄。點擊/搜尋仍走聊天原 root 事件委派（data-ac/id 不變），
+   不改聊天邏輯/存檔/AI。縮回 <1024 移除注入節點，回到單欄。 */
+var mq=window.matchMedia("(min-width:1024px)");
+var snapshot=null,snapKey="",applying=false,observer=null;
+function apply(){
+  if(applying)return;applying=true;
+  try{applyInner();}finally{applying=false;}
+}
+function applyInner(){
+  var root=document.getElementById("astra-chat");
+  if(!root)return;
+  var wrap=root.querySelector(":scope > .ac-wrap");
+  var pane=root.querySelector(":scope > .ac-dual-list");
+  var empty=root.querySelector(":scope > .ac-dual-empty");
+  if(!mq.matches||!root.classList.contains("open")||!wrap){
+    if(pane)pane.remove();
+    if(empty)empty.remove();
+    root.classList.remove("ac-dual-listonly","ac-dual-conv");
+    return;
+  }
+  if(wrap.classList.contains("ac-listview")){
+    var key=wrap.innerHTML.length+"|"+(wrap.querySelectorAll(".ac-row").length);
+    if(key!==snapKey){snapshot=wrap.cloneNode(true);snapKey=key;}
+    if(pane)pane.remove();
+    root.classList.add("ac-dual-listonly");
+    root.classList.remove("ac-dual-conv");
+    if(!empty){
+      empty=document.createElement("div");
+      empty.className="ac-dual-empty";
+      empty.innerHTML="<b>ASTRA:INK</b><span>從左邊選一位，開始聊天</span>";
+      root.appendChild(empty);
+    }
+    return;
+  }
+  if(empty)empty.remove();
+  root.classList.add("ac-dual-conv");
+  root.classList.remove("ac-dual-listonly");
+  if(snapshot&&!pane){
+    pane=document.createElement("aside");
+    pane.className="ac-dual-list";
+    pane.setAttribute("aria-label","聊天列表");
+    pane.appendChild(snapshot.cloneNode(true));
+    root.insertBefore(pane,wrap);
+  }
+  if(pane){
+    var title=(wrap.querySelector(".ac-head-main h2")||{}).textContent||"";
+    title=title.trim();
+    pane.querySelectorAll(".ac-row").forEach(function(row){
+      var name=(row.querySelector(".ac-name")||{}).textContent||"";
+      row.classList.toggle("ac-dual-active",!!title&&name.trim()===title);
+    });
+  }
+}
+var observed=null;
+function watch(){
+  var root=document.getElementById("astra-chat");
+  if(root&&root!==observed){
+    observed=root;
+    observer=new MutationObserver(function(){
+      if(applying)return;
+      observer.disconnect();apply();
+      observer.observe(root,{childList:true,subtree:true});
+    });
+    observer.observe(root,{childList:true,subtree:true});
+  }
+  apply();
+}
+if(mq.addEventListener)mq.addEventListener("change",apply);
+window.addEventListener("resize",apply);
+setInterval(watch,600);
+watch();
+})();
+</script>
 </body>
 </html>
