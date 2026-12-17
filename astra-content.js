@@ -65,7 +65,18 @@ var REGISTRY = [
  {id:'exp.family',cat:'EXPANSION',title:'完整家庭生活模擬',prereq:'家庭事件池後',timeline:'後續版本',chars:'四家人',assets:'家庭場所全套',status:'EXPANSION_RESERVE',priority:'P3'},
  {id:'exp.industry',cat:'EXPANSION',title:'深度娛樂產業數值模擬',prereq:'產業簡版後',timeline:'後續版本',chars:'四團',assets:'榜單數值平衡',status:'EXPANSION_RESERVE',priority:'P3'},
  {id:'exp.othergroups',cat:'EXPANSION',title:'大量其他團體專屬玩法',prereq:'跨團番外後',timeline:'後續版本',chars:'19人',assets:'各團資產',status:'EXPANSION_RESERVE',priority:'P3'},
- {id:'exp.video',cat:'EXPANSION',title:'完整影音資產製作（MV・綜藝影片）',prereq:'ASTRA:ON 分類後',timeline:'後續版本',chars:'四人',assets:'影片製作',status:'EXPANSION_RESERVE',priority:'P3'}
+ {id:'exp.video',cat:'EXPANSION',title:'完整影音資產製作（MV・綜藝影片）',prereq:'ASTRA:ON 分類後',timeline:'後續版本',chars:'四人',assets:'影片製作',status:'EXPANSION_RESERVE',priority:'P3'},
+ /* VOL.01 特別活動與番外（備忘錄30）：先低成本三項可玩，其餘儲備 */
+ {id:'event.vol01.before-orbit',cat:'EXTRA',title:'BEFORE ORBIT 星軌之前（四篇前傳16章）',prereq:'主線進度＋知情',timeline:'SE126前',chars:'四人',assets:'童年CG ART PENDING',status:'RESERVE',priority:'P2'},
+ {id:'event.vol01.off-orbit-dorm',cat:'EVENT',title:'OFF ORBIT 宿舍禁止事項（團綜八集）',prereq:'搬入宿舍後',timeline:'宿舍生活期',chars:'四人＋玩家',assets:'astra-events.js、宿舍場景',status:'LIVE_TEST',priority:'P1'},
+ {id:'event.vol01.summer',cat:'EVENT',title:'海風與盛夏（霽洲夏季大型）',prereq:'城市季節條件',timeline:'夏季',chars:'四人＋玩家',assets:'海岸場景 ART PENDING、候選曲Summer Orbit',status:'RESERVE',priority:'P2'},
+ {id:'event.vol01.winter',cat:'EVENT',title:'雪落之時（霧嶺冬季）',prereq:'城市季節條件',timeline:'冬季',chars:'四人＋玩家',assets:'雪景場景 ART PENDING、候選曲Winter Resonance',status:'RESERVE',priority:'P2'},
+ {id:'event.vol01.off-camera',cat:'EVENT',title:'鏡頭之外（品牌時尚特輯）',prereq:'知名度品牌階段',timeline:'出道後',chars:'四人＋唐小葵',assets:'時尚場景 ART PENDING',status:'PLANNED',priority:'P2'},
+ {id:'event.vol01.day-off',cat:'EVENT',title:'今天不營業（輕量生活五章）',prereq:'宿舍生活階段',timeline:'休假日',chars:'四人＋玩家',assets:'astra-events.js、宿舍場景',status:'LIVE_TEST',priority:'P1'},
+ {id:'event.vol01.sports',cat:'EVENT',title:'星蝕運動會（四團大型）',prereq:'四團登場進度',timeline:'年度',chars:'23位藝人',assets:'場館 ART PENDING、候選曲ONE TEAM',status:'RESERVE',priority:'P2'},
+ {id:'event.vol01.masquerade',cat:'EXTRA',title:'午夜假面（平行世界番外，記憶隔離）',prereq:'番外解鎖',timeline:'平行世界',chars:'四人平行身分＋玩家',assets:'舞會場景 ART PENDING、候選曲Masquerade at Midnight',status:'RESERVE',priority:'P2'},
+ {id:'event.vol01.unsent',cat:'EVENT',title:'未寄出的信（個人情感四篇，私人視角）',prereq:'個人故事進度',timeline:'依關係階段',chars:'四人',assets:'astra-events.js、候選曲Words Unsent',status:'LIVE_TEST',priority:'P1'},
+ {id:'event.vol01.anniversary',cat:'EVENT',title:'與星同行（年度週年8/12）',prereq:'出道週年主線',timeline:'每年8月12日',chars:'四人＋玩家＋ORBIT',assets:'Orbit Line、年度紀事',status:'PLANNED',priority:'P1'}
 ];
 /* 已施工評估：整合沿用，不拆除；深度部分降為 EXPANSION 儲備 */
 var BUILT = [
