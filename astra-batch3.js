@@ -303,3 +303,57 @@ new MutationObserver(function(){if(q)return;q=true;setTimeout(function(){q=false
 document.addEventListener('DOMContentLoaded',fix);
 setTimeout(fix,900);setTimeout(fix,2500);
 })();
+
+/* ---- verifyfix2: collection close under test banner / visible chapter /
+   activity text covered by sticky music bar (2026-12-18) ----
+   Root causes found in live DOM:
+   1) .ly-sheet is bottom-anchored inside a full-viewport wrap; only
+      max-height+padding were set before, so a tall sheet still starts
+      under the fixed 30px test banner and its close button is covered.
+      Move the whole wrap below the banner and keep the sheet header
+      (with .ly-close) sticky while the sheet scrolls.
+   2) The dynamic chapter text lives in [data-mh-sub="story"], which is
+      .mh-sr-only (1px/clipped); the previously appended label sat after
+      the full-height card image inside an overflow:hidden button, so it
+      was clipped below the card. Make the existing dynamic node itself
+      a visible absolute overlay on the card instead.
+   3) #astra-home-music is position:sticky;bottom:.5rem after .mh-wrap,
+      so at scroll-top it floats over the activity line. Put it back in
+      normal flow after the wrap (with bottom-nav clearance) so it can
+      never overlay the activity text. */
+(function(){
+if(typeof document==='undefined')return;
+var st=document.createElement('style');st.id='ab3-verify-fix2';
+st.textContent=
+/* 1) collection sheet: whole wrap starts below the 30px test banner */
+'.ly-sheet-wrap{top:38px!important;height:calc(100dvh - 38px)!important;bottom:0!important}'+
+'.ly-sheet{max-height:100%!important;margin-top:0!important;margin-bottom:0!important;overflow-y:auto!important;overscroll-behavior:contain;box-sizing:border-box;padding-top:14px!important}'+
+'.ly-sheet h2{position:sticky;top:-14px;z-index:3;background:#171221;padding:10px 0 8px;margin-top:-6px}'+
+'.ly-sheet .ly-close{position:relative;z-index:4;flex:none}'+
+/* 2) visible dynamic chapter label on the home story card */
+'#astra-main-home .mh-mainstory{position:relative!important}'+
+'#astra-main-home .mh-mainstory .ab3-chapter-label{display:none!important}'+
+'#astra-main-home .mh-mainstory [data-mh-sub="story"]{position:absolute!important;left:7.5%;bottom:9%;z-index:3;'+
+'width:auto!important;height:auto!important;margin:0!important;padding:4px 10px!important;overflow:visible!important;'+
+'clip:auto!important;clip-path:none!important;white-space:nowrap;border-radius:999px;'+
+'background:rgba(10,7,20,.78);border:1px solid rgba(216,200,255,.45);color:#f3efff;'+
+'font-size:13px;font-weight:700;letter-spacing:.04em;line-height:1.35;pointer-events:none;'+
+'text-shadow:0 1px 6px rgba(0,0,0,.8)}'+
+/* 3) music bar in flow, never sticky-over the activity line */
+'#astra-main-home .mh-wrap{padding-bottom:.75rem!important}'+
+'#astra-main-home .mh-event-real{margin-bottom:.75rem!important;scroll-margin-bottom:1rem}'+
+'#astra-home-music{position:static!important;margin:.7rem auto calc(var(--mh-nav-h,4.4rem) + 1.25rem)!important}';
+document.head.appendChild(st);
+function syncStoryLabel(){
+  var sub=document.querySelector('#astra-main-home [data-mh-sub="story"]');
+  var btn=document.querySelector('#astra-main-home [data-mh="story"]');
+  if(!sub||!btn)return;
+  var t=(sub.textContent||'').trim();
+  if(t)btn.setAttribute('aria-label','故事篇章，'+t+'，主線・支線・日常・番外');
+}
+var q=false;
+new MutationObserver(function(){if(q)return;q=true;setTimeout(function(){q=false;syncStoryLabel();},300);})
+ .observe(document.documentElement,{childList:true,subtree:true,characterData:true});
+document.addEventListener('DOMContentLoaded',syncStoryLabel);
+setTimeout(syncStoryLabel,900);setTimeout(syncStoryLabel,2500);
+})();
