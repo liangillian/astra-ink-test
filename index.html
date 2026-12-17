@@ -24272,5 +24272,21 @@ main,header{margin-inline:auto!important;max-width:min(62rem,100%)}
  #astra-main-home{left:5.5rem!important;right:0!important;width:auto!important;z-index:45!important}
 }
 </style>
+<style id="astra-desktop-leftnav-stackfix">
+/* BUG-014 續：nav 在 React 根容器（relative z1）內，主頁 section 在 body 層 z45，
+   nav 自身 z70/80 被祖先 stacking context 壓住。≥1024 主頁開啟時抬高根容器、
+   容器本身透明不擋點擊，只讓 nav 可見可點；主頁 left 讓位 5.5rem。 */
+@media (min-width:1024px){
+ html[data-astra-layout] body.mh-open>div:has(nav[aria-label="主要分頁"]){position:relative!important;z-index:90!important;pointer-events:none!important}
+ html[data-astra-layout] body.mh-open>div:has(nav[aria-label="主要分頁"])>div:has(>nav[aria-label="主要分頁"]){background:transparent!important;pointer-events:none!important}
+ html[data-astra-layout] body.mh-open nav[aria-label="主要分頁"]{
+  display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;
+  position:fixed!important;left:0!important;right:auto!important;top:0!important;bottom:0!important;
+  width:5.5rem!important;max-width:5.5rem!important;margin:0!important;z-index:90!important;
+  background:rgba(16,11,30,.97)!important;border-right:1px solid rgba(196,167,255,.35)!important}
+ html[data-astra-layout] body.mh-open nav[aria-label="主要分頁"] .ly-nav button{opacity:1!important;color:#e9e4fb!important}
+ html[data-astra-layout] body.mh-open #astra-main-home{left:5.5rem!important;right:0!important;width:auto!important;z-index:45!important}
+}
+</style>
 </body>
 </html>
