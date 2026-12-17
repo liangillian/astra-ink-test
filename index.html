@@ -24184,12 +24184,21 @@ main,header{margin-inline:auto!important;max-width:min(62rem,100%)}
     display:flex!important;flex-direction:column;justify-content:center;gap:.4rem;
     background:rgba(18,13,32,.92);border-right:1px solid rgba(196,167,255,.25);padding:.6rem .35rem}
   .ly-nav button{padding:.7rem 0;border-radius:.8rem}
-  #astra-main-home .mh-wrap{max-width:min(92rem,100%)!important;margin-inline:auto!important;
-    padding-bottom:1rem!important}
-  #astra-main-home .mh-layout{display:grid!important;grid-template-columns:minmax(0,55fr) minmax(0,45fr);
-    gap:1rem;align-items:start}
-  #astra-main-home .mh-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
-  #astra-main-home .mh-card img{object-fit:contain}
+  /* 主頁是 fixed inset:0，body padding 不影響它，須在容器本身讓出左側導航 */
+  #astra-main-home{left:5.5rem!important;width:calc(100% - 5.5rem)!important}
+  #astra-main-home .mh-wrap{width:100%!important;max-width:min(90rem,100%)!important;
+    margin-inline:auto!important;padding:1rem 1.6rem 1.2rem!important;
+    display:grid!important;grid-template-columns:minmax(0,55fr) minmax(0,45fr);
+    grid-template-areas:"top top" "hero menu" "members menu";
+    column-gap:1.4rem;row-gap:.8rem;align-items:start;align-content:start}
+  #astra-main-home .mh-topbar{grid-area:top}
+  #astra-main-home .mh-hero{grid-area:hero;width:100%!important;min-height:0!important}
+  #astra-main-home .mh-members{grid-area:members;width:100%!important}
+  #astra-main-home .mh-menu{grid-area:menu;width:100%!important;
+    display:flex!important;flex-direction:column;gap:.8rem}
+  #astra-main-home .mh-six{display:grid!important;
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:.7rem}
+  #astra-main-home .mh-hero img{object-fit:cover;object-position:50% 30%}
 }
 @media (min-width:1024px) and (max-height:600px){
   .ly-nav{justify-content:flex-start;overflow-y:auto}
