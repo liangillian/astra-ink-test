@@ -252,3 +252,54 @@ document.addEventListener('DOMContentLoaded',injectNav);
 setTimeout(injectNav,800); setTimeout(injectNav,2000);
 global.AstraBatch3.open=openPanel;
 })(typeof window!=='undefined'?window:globalThis);
+
+/* ---- verification fixes: sheet under banner / mailbox+settings bottom /
+   visible chapter label / activity text under music bar ---- */
+(function(){
+if(typeof document==='undefined')return;
+var CHAPTERS=["星光尚未抵達","不同的軌道","笑容之外","黑夜的聲音","休止符","沉默的重量","星群交會","聚光燈之外","偏離軌道","我們的軌道","燈光亮起之前","此刻群星閃耀"];
+var st=document.createElement('style');st.id='ab3-verify-fix';
+st.textContent=
+'.ly-sheet{max-height:calc(100dvh - 120px)!important;overflow-y:auto!important;padding-top:28px!important;box-sizing:border-box}'+
+'#astra-mailbox{padding:48px 0 28px!important;box-sizing:border-box}'+
+'#astra-mailbox .mb-panel{height:calc(100dvh - 110px)!important;max-height:calc(100dvh - 110px)!important;margin-bottom:12px!important}'+
+'[role="dialog"]{max-height:calc(100dvh - 110px)!important;overflow-y:auto!important;margin-top:44px!important;margin-bottom:24px!important;box-sizing:border-box}'+
+'main{padding-bottom:180px!important}'+
+'.ab3-chapter-label{display:block;font-size:13px;opacity:.92;margin-top:2px}';
+document.head.appendChild(st);
+function fix(){
+ /* visible chapter name on home story card */
+ var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;
+ while((n=walker.nextNode())){
+   var v=n.nodeValue; if(!v||v.indexOf('Chapter')<0)continue;
+   var nv=v.replace(/Chapter\s*0?(\d{1,2})\s*[—\-–]?\s*《[^》]+》/g,function(m,num){
+     var name=CHAPTERS[Number(num)-1]; return name?m.replace(/《[^》]+》/,'《'+name+'》'):m;});
+   if(nv!==v)n.nodeValue=nv;
+ }
+ document.querySelectorAll('button,[aria-label]').forEach(function(el){
+   var lab=el.getAttribute&&el.getAttribute('aria-label')||'';
+   var m=lab.match(/Chapter\s*0?(\d{1,2})[^《]*《([^》]+)》/);
+   if(!m)return;
+   var name=CHAPTERS[Number(m[1])-1]||m[2];
+   var txt=(el.textContent||'');
+   if(txt.indexOf('《'+name+'》')>=0)return;
+   if(el.querySelector&&el.querySelector('.ab3-chapter-label'))return;
+   var span=document.createElement('span');span.className='ab3-chapter-label';
+   span.textContent='Chapter '+('0'+m[1]).slice(-2)+' — 《'+name+'》・繼續';
+   el.appendChild(span);
+ });
+ /* activity card: keep clear of fixed music bar */
+ document.querySelectorAll('div,section,article').forEach(function(el){
+   if(el.children.length>12)return;
+   var t=el.textContent||'';
+   if(t.indexOf('雪國星鈴夜')>=0&&t.length<400){
+     el.style.scrollMarginBottom='180px'; el.style.marginBottom='150px';
+   }
+ });
+}
+var q=false;
+new MutationObserver(function(){if(q)return;q=true;setTimeout(function(){q=false;fix();},350);})
+ .observe(document.documentElement,{childList:true,subtree:true});
+document.addEventListener('DOMContentLoaded',fix);
+setTimeout(fix,900);setTimeout(fix,2500);
+})();
