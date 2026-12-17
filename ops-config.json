@@ -1,0 +1,45 @@
+{
+  "aiChat": {
+    "dailyLimitPerPlayer": 120,
+    "note": "實際上限在 Supabase chat-relay，這裡僅紀錄製作人設定"
+  },
+  "announcement": {
+    "body": "",
+    "enabled": false,
+    "showOncePerDay": true,
+    "title": "",
+    "id": "範例公告|2026-12-17"
+  },
+  "eventBanner": {
+    "enabled": false,
+    "text": ""
+  },
+  "gachaPools": [
+    {
+      "id": "standard",
+      "name": "初軌星圖（常駐）",
+      "enabled": true
+    },
+    {
+      "id": "wide",
+      "name": "星幕橫軌（橫向）",
+      "enabled": true
+    },
+    {
+      "id": "christmas",
+      "name": "雪國星鈴夜（聖誕限定）",
+      "enabled": true
+    },
+    {
+      "id": "newyear",
+      "name": "跨年限定",
+      "enabled": true
+    }
+  ],
+  "maintenance": {
+    "enabled": false,
+    "message": "星蝕方舟維護中，稍後回來。"
+  },
+  "updatedAt": "2026-12-17T14:00:00+08:00",
+  "version": 1
+}

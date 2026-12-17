@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ASTRA:INK 測試服驗收</title><style>body{font-family:system-ui;background:#120826;color:#fff;margin:20px}button{padding:10px 14px;border-radius:10px}pre{white-space:pre-wrap;background:#1e103d;padding:12px;border-radius:12px}</style>
+<h1>ASTRA:INK 測試服驗收</h1><p id="vp"></p><button onclick="run()">跑驗收</button> <a style="color:#d8b4fe" href="index.html">開遊戲</a><pre id="out">尚未跑</pre>
+<script src="story-loader.js"></script><script>
+document.getElementById('vp').textContent='viewport '+innerWidth+'x'+innerHeight;
+async function run(){let lines=[];try{
+ const r=await AstraStory.load('story-data.json',null);lines.push('story-data: '+r.source+' chapters='+r.chapters.length);
+ r.data.chapters.forEach(c=>lines.push(c.chapterUid+' '+c.title+' nodes='+c.nodes.length+' choice='+(c.choice?c.choice.options.length+'@'+c.choice.atBeat:'none')));
+ const fb=await AstraStory.load('missing-story.json',r.chapters);lines.push('fallback: '+fb.source+' chapters='+fb.chapters.length);
+ const mm=await (await fetch('media-map.json')).json();lines.push('media-map keys='+Object.keys(mm).length);
+ lines.push('PASS');
+}catch(e){lines.push('FAIL '+e)}document.getElementById('out').textContent=lines.join('\n')}
+run();
+</script>
