@@ -1,0 +1,238 @@
+/* ASTRA:INK core v2 (test server only)
+   Data layer + knowledge/worldline isolation + archive/romance + producer tools.
+   Additive module: never overwrites legacy saves. Unconfirmed values stay configurable. */
+(function (global) {
+'use strict';
+var VERSION = '2.0.0-test';
+var KEY = 'astra-core-v2';
+var MEMBERS = [
+  { id: 'lujin', name: '陸燼', core: '從習慣到心動', dateSpot: '音樂創作室', confession: '早就不是朋友了' },
+  { id: 'baiyuche', name: '白予澈', core: '從欣賞到偏愛', dateSpot: '美術館與音樂會', confession: '想與妳共度的時間' },
+  { id: 'xiayaoan', name: '夏曜安', core: '從信任到並肩', dateSpot: '遊樂園與甜點店', confession: '這一次，換我走向妳' },
+  { id: 'shenluheng', name: '沈律衡', core: '從理性到例外', dateSpot: '安靜晚餐與爵士演出', confession: '我的未來，有妳的位置' }
+];
+var CITIES = [
+  ['澄曜 Celoria', '經濟娛樂中心，星蝕方舟娛樂總部、宿舍與主要生活圈', true],
+  ['璟川 Jinsara', '首都，政治文化中心', false],
+  ['霽洲 Avelora', '海濱度假城市', false],
+  ['霧嶺 Mistvale', '山林溫泉與冬季景觀', false],
+  ['晞和 Solenne', '藝術、音樂與人文城市', false]
+];
+var NAME_FIX = (global.AstraCanon && global.AstraCanon.CANON.forbiddenAliases) || { '星璃': '澄曜', '霧港': '璟川', '雪嶺': '霽洲', '璃砂': '霧嶺', '晨汐': '晞和', '星墨娛樂': '星蝕方舟娛樂' };
+if (global.AstraCanon) { CITIES = global.AstraCanon.CANON.cities.map(function(c){return [c.name+' '+c.en, c.role, c.unlocked]}); }
+/* Approved outline beats only. Formal dialogue is NOT written here: status DRAFT. */
+var CHAPTERS = [
+  ['序章', '三週年觀眾席', 'SE130 三週年大型場館，四人替經紀人留了觀眾席座位，故事倒敘回成立前。'],
+  ['第一章', '陸燼與夢想的承諾', 'SE126 傍晚至夜間：樂團爭執、義大利麵、酒吧微醺與核心承諾；白予澈在二樓聽見。'],
+  ['第二章', '白予澈與企劃', '拜訪白予澈，陸燼不情願唱完；白予澈對企劃產生興趣並推薦沈律衡。'],
+  ['第三章', '拒絕、合約與會議', '沈律衡先真正拒絕；途中發現夏曜安與練習生合約；以商業企劃重談後理性加入。'],
+  ['第四章', '第一次聚餐', '澄曜璟庭酒店餐廳聚餐、自我介紹與第一次不完美合照；家世不公開。'],
+  ['第五章', '我們的名字', '搬入共同宿舍，五人討論共同確定 ASTRA:INK／星墨軌跡。'],
+  ['第六章', '不同的聲音', '製作分歧與磨合中，白予澈自然取得隊長位置。'],
+  ['第七章', '經紀人不在的時候', '宿舍日常與六組雙人關係發展，成員有獨立生活。'],
+  ['第八章', '第一次被世界看見', '形象拍攝與 8/1–8/6 公開企劃，初期關注不爆紅。'],
+  ['第九章', '第一首屬於我們的歌', '《Ink the Stars》與專輯六首自主創作，公司部門審查支援。'],
+  ['第十章', '出道倒數', 'MV、服裝、彩排與宣傳壓力；前夜宿舍外賣呼應第四章。'],
+  ['第十一章', 'FIRST STAGE', 'SE127.08.12 正式出道；經紀人在後台，沒能完整看表演。'],
+  ['第十二章', '出道不是終點', '打歌、簽名會、粉絲信、綜藝與新人獎資格期，逐步成長。']
+];
+var ARCHIVE = ['第一次聚餐合照', '團名手稿', '宿舍 Vlog', '官方形象照', 'Ink the Stars Demo', '出道專輯《FIRST ORBIT》', '出道前夜紀錄', '首次舞台', '第一封粉絲信', 'AMA 年度最佳新人', '三週年票券'];
+var HEART = {
+  lujin: ['習慣妳在身邊', '原來妳不是理所當然', '開始在意的事', '不只是朋友', '早就不是朋友了', '我們的第一天', '屬於我們的旋律'],
+  baiyuche: ['值得留意的人', '工作以外的妳', '開始期待下一次見面', '私人行程', '想與妳共度的時間', '我們的第一天', '只屬於兩人的樂章'],
+  xiayaoan: ['妳看見了我的努力', '希望妳也能依靠我', '想讓妳看見的自己', '這一次由我邀請', '這一次，換我走向妳', '我們的第一天', '一起收藏的笑容'],
+  shenluheng: ['值得信任的判斷', '工作以外的例外', '開始考慮兩個人的未來', '為妳留下的時間', '我的未來，有妳的位置', '我們的第一天', '一起決定的未來']
+};
+var GROUPS = [
+  ['Aquila', 'SE125 出道的前輩團，力量、隊形與王者感；江春佐、韓翔真、顧蓮司、程燦、唐晴翔、姜綾人、羅仁、葉透真、白陽向、高理久。'],
+  ['Pegasus', '王子系男團；皇甫憐央、沈禮司、賀清聆、桐天朗。出道年份 PENDING。'],
+  ['Delphinus', '清新流線女團；江澪、林夏生、白小栞、沈蘭、蘇美琴。出道年份 PENDING。']
+];
+var NPCS = [['裴靜嵐', '創辦人兼董事長'], ['周明修', '總經理'], ['林知夏', '藝人經紀部主管'], ['方以諾', '行銷企劃部主管'], ['程曼音', '音樂總監'], ['高翔', '舞蹈指導老師'], ['陳柏哲（阿哲）', '舞台監督'], ['陳默', '錄音工程師'], ['唐小葵', '造型師'], ['許言寧', '法務主管'], ['梁承岳', '財務行政'], ['蘇以晴', '公關'], ['徐可昕', '隨團助理候選']];
+
+function defaults() {
+  var wl = {};
+  MEMBERS.forEach(function (m) {
+    wl[m.id] = { affection: 0, bond: 0, stage: 'initial', confession: 'none', anniversary: null, dates: [], heartUnlocked: 0, memory: [], nickname: '' };
+  });
+  return {
+    schema: 2, version: VERSION, migratedFrom: null, audit: [],
+    config: { affectionMax: 10000, thresholds: [0, 500, 1500, 3000, 5000, 7000, 8000, 9500], status: 'CANDIDATE_NOT_FINAL' },
+    knowledge: { hotelFamily: { player: true, lujin: true, baiyuche: true, shenluheng: false, xiayaoan: false, public: false },
+                 auntRelation: { player: true, lujin: false, baiyuche: false, shenluheng: false, xiayaoan: false, public: false },
+                 dormSource: { player: true, lujin: false, baiyuche: false, shenluheng: false, xiayaoan: false, public: false } },
+    currentWorldline: 'common', worldlines: wl,
+    archiveUnlocked: [], life: { work: {}, life: {}, bond: {} }, producer: { flags: {} }
+  };
+}
+function merge(base, extra) {
+  if (!extra || typeof extra !== 'object') return base;
+  Object.keys(extra).forEach(function (k) {
+    if (extra[k] && typeof extra[k] === 'object' && !Array.isArray(extra[k]) && base[k] && typeof base[k] === 'object' && !Array.isArray(base[k])) merge(base[k], extra[k]);
+    else if (extra[k] !== undefined) base[k] = extra[k];
+  });
+  return base;
+}
+function stageFor(value, thresholds) {
+  var names = ['初始關係', '熟悉', '信任', '心動', '曖昧', '告白資格', '戀人', '深度羈絆'];
+  var i = 0; (thresholds || defaults().config.thresholds).forEach(function (t, idx) { if (value >= t) i = idx; });
+  return names[i];
+}
+function canKnow(state, topic, who) {
+  var t = state && state.knowledge && state.knowledge[topic];
+  return !!(t && t[who]);
+}
+/* Confession is a state machine; never auto-accepts, rejection never locks or deducts. */
+function confess(state, memberId, choice, dateStr) {
+  var w = state.worldlines[memberId]; if (!w) throw new Error('unknown member');
+  if (choice === 'accept') { w.confession = 'accepted'; w.stage = 'lover'; w.anniversary = dateStr || null; }
+  else if (choice === 'defer') { w.confession = 'deferred'; }
+  else if (choice === 'reject') { w.confession = 'rejected_reopenable'; }
+  else throw new Error('unknown choice');
+  return w;
+}
+function addMemory(state, memberId, text) {
+  var w = state.worldlines[memberId]; if (!w) throw new Error('unknown member');
+  w.memory.push({ at: new Date().toISOString(), text: String(text).slice(0, 500) });
+  if (w.memory.length > 200) w.memory = w.memory.slice(-200);
+  return w.memory.length;
+}
+function fixNames(text) {
+  var out = String(text);
+  Object.keys(NAME_FIX).forEach(function (k) { out = out.split(k).join(NAME_FIX[k]); });
+  return out;
+}
+var api = { VERSION: VERSION, MEMBERS: MEMBERS, CITIES: CITIES, CHAPTERS: CHAPTERS, ARCHIVE: ARCHIVE, HEART: HEART,
+  defaults: defaults, merge: merge, stageFor: stageFor, canKnow: canKnow, confess: confess, addMemory: addMemory, fixNames: fixNames };
+if (typeof module !== 'undefined' && module.exports) module.exports = api;
+global.AstraCore = api;
+if (typeof document === 'undefined') return;
+
+/* ---------- browser layer ---------- */
+function load() {
+  var d = defaults();
+  try { merge(d, JSON.parse(localStorage.getItem(KEY) || 'null')); } catch (e) {}
+  if (!d.migratedFrom) {
+    try {
+      var units = JSON.parse(localStorage.getItem('astra-units-v1') || 'null');
+      if (units) { d.migratedFrom = 'astra-units-v1'; d.legacyProfile = units.profile || null; d.audit.push({ at: new Date().toISOString(), action: 'migrate-readonly', from: 'astra-units-v1' }); }
+    } catch (e) {}
+  }
+  return d;
+}
+var S = load();
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+var css = document.createElement('style');
+css.textContent =
+'#au-panel{padding:56px 14px 14px!important;box-sizing:border-box}' +
+'#au-card{max-height:calc(100dvh - 84px)!important;overflow-y:auto!important;overscroll-behavior:contain}' +
+'#au-close{flex:0 0 auto!important;width:auto!important;min-width:76px;height:42px;white-space:nowrap;padding:9px 18px!important}' +
+'#ac-btn{position:fixed;right:14px;bottom:148px;z-index:129;background:linear-gradient(135deg,#3b2a7a,#7a62d6);color:#fff;border:1px solid #d9c8ff;border-radius:999px;padding:10px 16px;font-weight:700;cursor:pointer;box-shadow:0 6px 24px rgba(80,40,180,.4)}' +
+'#ac-panel{position:fixed;inset:0;z-index:141;background:rgba(12,8,32,.74);display:none;align-items:flex-start;justify-content:center;padding:56px 14px 14px;box-sizing:border-box}' +
+'#ac-card{background:linear-gradient(180deg,#241a4d,#171233);color:#f3efff;border:1px solid #8f76e8;border-radius:20px;width:100%;max-width:860px;max-height:calc(100dvh - 84px);overflow-y:auto;overscroll-behavior:contain;padding:18px;box-sizing:border-box}' +
+'#ac-head{position:sticky;top:-18px;background:#241a4d;padding:10px 0 8px;z-index:2;display:flex;justify-content:space-between;align-items:flex-start;gap:12px}' +
+'#ac-close{flex:0 0 auto;width:auto;min-width:76px;height:42px;white-space:nowrap;background:#b388ff;color:#1c123f;border:0;border-radius:999px;padding:9px 18px;font-weight:800;cursor:pointer}' +
+'.ac-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.ac-tab{background:#35256e;color:#e9e2ff;border:1px solid #7a62d6;border-radius:999px;padding:7px 12px;cursor:pointer}.ac-tab.on{background:#b388ff;color:#1c123f;font-weight:800}' +
+'.ac-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}.ac-box{background:rgba(255,255,255,.06);border:1px solid rgba(190,170,255,.35);border-radius:14px;padding:12px;margin:8px 0}' +
+'.ac-muted{opacity:.8;font-size:.92em;line-height:1.65}.ac-act{background:#b388ff;color:#1c123f;border:0;border-radius:999px;padding:9px 16px;font-weight:800;cursor:pointer;margin:4px 6px 4px 0;white-space:nowrap}' +
+'#ac-card input,#ac-card textarea,#ac-card select{width:100%;box-sizing:border-box;background:#120d2c;color:#fff;border:1px solid #7a62d6;border-radius:10px;padding:10px;margin:6px 0}' +
+'.ac-entry{margin:10px 14px;background:linear-gradient(135deg,#3b2a7a,#7a62d6);color:#fff;border:1px solid #d9c8ff;border-radius:999px;padding:10px 16px;font-weight:700;cursor:pointer}' +
+'@media(max-width:640px){#ac-card{max-width:100%;padding:14px}#ac-panel{padding:52px 8px 8px}.ac-grid{grid-template-columns:1fr}#ac-btn{bottom:142px}}' +
+'@media(min-width:1024px){#ac-card{max-width:1080px}.ac-grid{grid-template-columns:repeat(3,1fr)}}';
+document.head.appendChild(css);
+
+var btn = document.createElement('button'); btn.id = 'ac-btn'; btn.textContent = '新版核心';
+btn.setAttribute('aria-label', '開啟新版核心：主線架構、星墨日常、紀事、戀愛世界線、製作人工具');
+var panel = document.createElement('div'); panel.id = 'ac-panel'; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'ASTRA:INK 新版核心');
+panel.innerHTML = '<div id="ac-card"><div id="ac-head"><div><h2 style="margin:0">ASTRA:INK 新版核心</h2><div class="ac-muted">測試服施工中｜正式台詞與數值未確認處標示 DRAFT／候選，不冒充完成</div></div><button id="ac-close">關閉</button></div><div class="ac-tabs" id="ac-tabs"></div><div id="ac-body"></div></div>';
+document.body.appendChild(btn); document.body.appendChild(panel);
+btn.onclick = function () { panel.style.display = 'flex'; render(); };
+panel.querySelector('#ac-close').onclick = function () { panel.style.display = 'none'; };
+panel.addEventListener('click', function (e) { if (e.target === panel) panel.style.display = 'none'; });
+
+var TABS = [['story', '新版主線'], ['life', '星墨日常'], ['archive', '紀事'], ['romance', '戀愛世界線'], ['world', '城市與團體'], ['producer', '製作人工具'], ['data', '資料與遷移']];
+var cur = 'story', curMember = 'lujin';
+function boxes(items) { return '<div class="ac-grid">' + items.map(function (x) { return '<div class="ac-box"><h4>' + esc(x[0]) + '</h4><p class="ac-muted">' + esc(x[1]) + '</p></div>'; }).join('') + '</div>'; }
+
+function render() {
+  var t = panel.querySelector('#ac-tabs'); t.innerHTML = '';
+  TABS.forEach(function (x) {
+    var b = document.createElement('button'); b.className = 'ac-tab' + (cur === x[0] ? ' on' : ''); b.textContent = x[1];
+    b.onclick = function () { cur = x[0]; render(); }; t.appendChild(b);
+  });
+  var b = panel.querySelector('#ac-body');
+  if (cur === 'story') {
+    b.innerHTML = '<p class="ac-muted">APPROVED DRAFT 大綱架構。正式場景台詞須經蓮審查與 85 分自檢＋複審後才上線；以下為已確認節拍，不是正式正文。</p>' +
+      CHAPTERS.map(function (c) { return '<details class="ac-box"><summary><strong>' + esc(c[0]) + '《' + esc(c[1]) + '》</strong> <span class="ac-muted">DRAFT，點開看節拍</span></summary><p class="ac-muted">' + esc(c[2]) + '</p></details>'; }).join('');
+  } else if (cur === 'life') {
+    var cols = [['work', 'WORK 工作', ['確認通告', '企劃進度', '跨部門聯繫']], ['life', 'LIFE 生活', ['宿舍日常', '城市探索', '休假安排']], ['bond', 'BOND 情感', ['私人訊息', '陪伴互動', '共同回憶']]];
+    b.innerHTML = '<p class="ac-muted">不強迫每日全完成、未登入不扣分；角色有獨立作息與拒絕權。</p><div class="ac-grid">' +
+      cols.map(function (c) { return '<div class="ac-box"><h4>' + c[1] + '</h4>' + c[2].map(function (x, i) {
+        var id = c[0] + '-' + i; return '<label style="display:block;margin:8px 0"><input type="checkbox" data-life="' + id + '" ' + (S.life[c[0]][id] ? 'checked' : '') + ' style="width:auto"> ' + esc(x) + '</label>';
+      }).join('') + '</div>'; }).join('') + '</div>';
+    b.querySelectorAll('[data-life]').forEach(function (cb) { cb.onchange = function () { var p = cb.dataset.life.split('-'); S.life[p[0]][cb.dataset.life] = cb.checked; save(); }; });
+  } else if (cur === 'archive') {
+    b.innerHTML = '<h3>星墨紀事 ARCHIVE（主線免費，與抽卡分開）</h3>' + boxes(ARCHIVE.map(function (x, i) {
+      return [S.archiveUnlocked.indexOf(i) >= 0 ? x : '未解鎖紀事', S.archiveUnlocked.indexOf(i) >= 0 ? '已收藏' : '隨主線進度解鎖，未解鎖不顯示劇透標題'];
+    })) + '<h3>心動紀事 HEART ARCHIVE</h3><p class="ac-muted">核心情感紀事不強制抽卡；未解鎖不提前顯示標題與 CG。</p>' +
+      boxes(MEMBERS.map(function (m) { return [m.name, '已解鎖 ' + S.worldlines[m.id].heartUnlocked + ' / ' + HEART[m.id].length + ' 節點']; }));
+  } else if (cur === 'romance') {
+    var m = MEMBERS.filter(function (x) { return x.id === curMember; })[0], w = S.worldlines[curMember];
+    b.innerHTML = '<div class="ac-tabs">' + MEMBERS.map(function (x) { return '<button class="ac-tab' + (curMember === x.id ? ' on' : '') + '" data-m="' + x.id + '">' + x.name + '</button>'; }).join('') + '</div>' +
+      '<div class="ac-box"><h3>' + m.name + '｜' + m.core + '</h3><p class="ac-muted">告白篇《' + m.confession + '》｜約會方向：' + m.dateSpot + '<br>目前世界線：' + esc(S.currentWorldline) + '｜關係：' + esc(w.confession) + (w.anniversary ? '｜紀念日 ' + esc(w.anniversary) : '') + '<br>好感 ' + w.affection + ' / ' + S.config.affectionMax + '（候選門檻，未定案）｜階段 ' + stageFor(w.affection, S.config.thresholds) + '</p>' +
+      '<p class="ac-muted">告白須綜合主線、個人故事與玩家意願，不因數值自動交往；拒絕不扣分、不封鎖。</p>' +
+      '<button class="ac-act" data-confess="accept">接受告白（測試）</button><button class="ac-act" data-confess="defer">需要時間</button><button class="ac-act" data-confess="reject">維持原本關係</button>' +
+      '<button class="ac-act" id="ac-switch">切到此世界線</button></div>' +
+      '<div class="ac-box"><h4>AI 記憶（此世界線獨立）</h4><p class="ac-muted">共 ' + w.memory.length + ' 筆，只屬於' + m.name + '世界線，不與其他成員互讀。</p><textarea id="ac-mem" rows="2" placeholder="記下一件共同經歷"></textarea><button class="ac-act" id="ac-addmem">加入記憶</button></div>';
+    b.querySelectorAll('[data-m]').forEach(function (x) { x.onclick = function () { curMember = x.dataset.m; render(); }; });
+    b.querySelectorAll('[data-confess]').forEach(function (x) { x.onclick = function () { confess(S, curMember, x.dataset.confess, new Date().toISOString().slice(0, 10)); S.audit.push({ at: new Date().toISOString(), action: 'confession-' + x.dataset.confess, member: curMember }); save(); render(); }; });
+    b.querySelector('#ac-switch').onclick = function () { S.currentWorldline = curMember; save(); render(); };
+    b.querySelector('#ac-addmem').onclick = function () { var v = b.querySelector('#ac-mem').value.trim(); if (v) { addMemory(S, curMember, v); save(); render(); } };
+  } else if (cur === 'world') {
+    b.innerHTML = '<h3>星瀾國五城市</h3>' + boxes(CITIES.map(function (c) { return [c[0], c[1] + (c[2] ? '' : '｜未解鎖')]; })) +
+      '<h3>其他團體</h3>' + boxes(GROUPS) + '<h3>星蝕方舟娛樂 NPC</h3>' + boxes(NPCS);
+  } else if (cur === 'producer') {
+    b.innerHTML = '<div class="ac-box"><h3>製作人工具（本機測試版）</h3><p class="ac-muted">伺服器後台權限與營運控制仍待施工；此處只管理本機測試設定，不影響正式服與其他玩家。</p>' +
+      '<label>好感上限（候選）<input id="ac-max" type="number" value="' + S.config.affectionMax + '"></label>' +
+      '<button class="ac-act" id="ac-savecfg">儲存設定</button><button class="ac-act" id="ac-export">匯出核心資料 JSON</button>' +
+      '<p class="ac-muted">審計紀錄 ' + S.audit.length + ' 筆；知情權限：酒店家世公開=' + canKnow(S, 'hotelFamily', 'public') + '，姑姑關係公開=' + canKnow(S, 'auntRelation', 'public') + '（揭露前不提前顯示）。</p></div>';
+    b.querySelector('#ac-savecfg').onclick = function () { var v = parseInt(b.querySelector('#ac-max').value, 10); if (v > 0) { S.config.affectionMax = v; S.audit.push({ at: new Date().toISOString(), action: 'config-affectionMax', value: v }); save(); render(); } };
+    b.querySelector('#ac-export').onclick = function () {
+      var blob = new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' });
+      var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'astra-core-v2-export.json'; a.click(); URL.revokeObjectURL(a.href);
+    };
+  } else {
+    b.innerHTML = '<div class="ac-box"><h3>資料相容與遷移</h3><p class="ac-muted">核心資料獨立存於 astra-core-v2，不覆寫既有存檔、卡牌、星墨與聊天。舊版星墨日常資料以唯讀方式遷移' + (S.migratedFrom ? '（已遷移自 ' + esc(S.migratedFrom) + '）' : '') + '。正式遷移前仍須盤點既有玩家分布，不重置、不固定倍數換算。</p>' +
+      '<button class="ac-act" id="ac-backup">下載備份</button></div>';
+    b.querySelector('#ac-backup').onclick = function () {
+      var blob = new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' });
+      var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'astra-core-v2-backup.json'; a.click(); URL.revokeObjectURL(a.href);
+    };
+  }
+}
+
+/* Integrate entry into existing navigation pages instead of only floating:
+   inject a contextual entry when 探索/行程/收藏/主頁 content is present. */
+function injectEntry() {
+  if (document.getElementById('ac-entry')) return;
+  var main = document.querySelector('main') || document.body;
+  var e = document.createElement('button'); e.id = 'ac-entry'; e.className = 'ac-entry';
+  e.textContent = '星墨日常・新版核心'; e.onclick = function () { panel.style.display = 'flex'; render(); };
+  main.insertBefore(e, main.firstChild);
+}
+/* Correct legacy wrong names anywhere they render (cached/old modules). */
+function fixDomNames() {
+  var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  var n; while ((n = walker.nextNode())) { var v = fixNames(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; }
+}
+var queued = false;
+new MutationObserver(function () {
+  if (queued) return; queued = true;
+  setTimeout(function () { queued = false; injectEntry(); fixDomNames(); }, 300);
+}).observe(document.documentElement, { childList: true, subtree: true });
+document.addEventListener('DOMContentLoaded', function () { injectEntry(); fixDomNames(); });
+setTimeout(function () { injectEntry(); fixDomNames(); }, 800);
+save();
+})(typeof window !== 'undefined' ? window : globalThis);
