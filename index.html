@@ -23038,11 +23038,11 @@ body.astra-map-open .mg-gate{display:none!important}
 #astra-home-music button{color:#fff!important;font-size:1rem!important;
   display:grid;place-items:center}
 /* ===== 版面：手機版（寬螢幕也維持置中手機寬） ===== */
-html[data-astra-layout="phone"] main,
+@media (max-width:767px){html[data-astra-layout="phone"] main,
 html[data-astra-layout="phone"] header,
 html[data-astra-layout="phone"] nav[aria-label="主要分頁"]{
   max-width:30rem!important;margin-inline:auto!important;width:100%}
-html[data-astra-layout="phone"] #astra-main-home .mh-wrap{max-width:30rem!important}
+html[data-astra-layout="phone"] #astra-main-home .mh-wrap{max-width:30rem!important}}
 /* ===== 版面：電腦版（寬版面展開，手機上選也不溢出） ===== */
 html[data-astra-layout="desktop"] #astra-main-home .mh-wrap{
   max-width:min(74rem,97vw)!important}
@@ -23113,7 +23113,7 @@ function layoutMode(){var m=lsGet(LS_LAYOUT);
   return (m==="phone"||m==="desktop"||m==="auto")?m:"auto"}
 function applyLayout(){
   var mode=layoutMode();
-  var effective=mode==="auto"?(window.innerWidth>=900?"desktop":"phone"):mode;
+  var effective=window.innerWidth>=1024?"desktop":"phone";/* layout by viewport breakpoint only; stored preference does not lock width */
   document.documentElement.setAttribute("data-astra-layout",effective);
   document.documentElement.setAttribute("data-astra-layout-mode",mode);
   var box=document.getElementById("astra-layout-setting");
@@ -24205,28 +24205,22 @@ main,header{margin-inline:auto!important;max-width:min(62rem,100%)}
   #astra-main-home .mh-wrap{padding-top:.4rem!important}
 }
 </style>
-<style id="astra-dual-desktop-fix">
+<style id="astra-breakpoint-layout">
+/* Single breakpoint layout: phone <768, tablet 768-1023, desktop >=1024. Shared logic/data. */
+@media (min-width:768px) and (max-width:1023px){
+ #astra-main-home{left:0!important;right:0!important;width:100%!important;max-width:none!important;transform:none!important} #astra-main-home .mh-wrap{width:100%!important;max-width:46rem!important;margin-inline:auto!important}
+}
 @media (min-width:1024px){
- body.mh-open nav[aria-label="主要分頁"]{display:flex!important;position:fixed!important;left:0!important;top:0!important;bottom:0!important;width:5.5rem!important;z-index:70!important;background:rgba(18,13,32,.95);border-right:1px solid rgba(196,167,255,.3);margin:0!important}
- nav[aria-label="主要分頁"] .ly-nav{display:flex!important;flex-direction:column!important;justify-content:center;gap:.5rem;width:100%;padding:.6rem .35rem}
- #astra-main-home{left:5.5rem!important;right:0!important;width:auto!important;max-width:none!important}
- #astra-main-home .mh-wrap{width:100%!important;max-width:min(90rem,100%)!important;margin-inline:auto!important;display:grid!important;grid-template-columns:minmax(0,55fr) minmax(0,45fr)!important;grid-template-areas:"top top" "hero menu" "members menu"!important;column-gap:1.4rem}
+ body{padding-left:5.5rem!important}
+ nav[aria-label="主要分頁"]{display:flex!important;position:fixed!important;left:0!important;top:0!important;bottom:0!important;width:5.5rem!important;max-width:5.5rem!important;margin:0!important;z-index:70!important;background:rgba(18,13,32,.95);border-right:1px solid rgba(196,167,255,.3)}
+ nav[aria-label="主要分頁"] .ly-nav{display:flex!important;flex-direction:column!important;justify-content:center;gap:.5rem;width:100%!important;max-width:none!important;padding:.6rem .35rem}
+ #astra-main-home{left:5.5rem!important;right:0!important;width:auto!important;max-width:none!important;transform:none!important}
+ #astra-main-home .mh-wrap{width:100%!important;max-width:min(90rem,100%)!important;margin-inline:auto!important;transform:none!important;display:grid!important;grid-template-columns:minmax(0,55fr) minmax(0,45fr)!important;grid-template-areas:"top top" "hero menu" "members menu"!important;column-gap:1.4rem}
  #astra-main-home .mh-topbar{grid-area:top!important;min-width:0}
  #astra-main-home .mh-hero{grid-area:hero!important;width:100%!important;height:auto!important;min-height:22rem}
  #astra-main-home .mh-members{grid-area:members!important;width:100%!important}
  #astra-main-home .mh-menu{grid-area:menu!important;width:100%!important}
- #astra-main-home .mh-hero-title,#astra-main-home .mh-member,#astra-main-home .mh-wordmark{overflow:visible!important;white-space:normal!important;text-overflow:clip!important}
-}
-</style>
-<style id="astra-dual-desktop-rootfix">
-/* Root fix: legacy html[data-astra-layout=phone] rules outranked dual layer and locked 1920 to 30rem. */
-@media (min-width:1024px){
- html[data-astra-layout] body{padding-left:5.5rem!important}
- html[data-astra-layout] nav[aria-label="主要分頁"]{display:flex!important;position:fixed!important;left:0!important;top:0!important;bottom:0!important;width:5.5rem!important;max-width:5.5rem!important;margin:0!important;z-index:70!important;background:rgba(18,13,32,.95);border-right:1px solid rgba(196,167,255,.3)}
- html[data-astra-layout] nav[aria-label="主要分頁"] .ly-nav{display:flex!important;flex-direction:column!important;justify-content:center;gap:.5rem;width:100%!important;max-width:none!important;padding:.6rem .35rem}
- html[data-astra-layout] #astra-main-home{left:5.5rem!important;right:0!important;width:auto!important;max-width:none!important;transform:none!important}
- html[data-astra-layout] #astra-main-home .mh-wrap{width:100%!important;max-width:min(90rem,100%)!important;margin-inline:auto!important;transform:none!important;display:grid!important;grid-template-columns:minmax(0,55fr) minmax(0,45fr)!important;grid-template-areas:"top top" "hero menu" "members menu"!important;column-gap:1.4rem}
- html[data-astra-layout] main,html[data-astra-layout] header{width:100%!important;max-width:min(90rem,calc(100vw - 5.5rem))!important;margin-inline:auto!important}
+ main,header{width:100%!important;max-width:min(90rem,calc(100vw - 5.5rem))!important;margin-inline:auto!important}
 }
 </style>
 </body>
