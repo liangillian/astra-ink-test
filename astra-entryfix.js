@@ -4,7 +4,7 @@
    收藏回憶標題防重疊。 */
 var css=document.createElement('style');css.id='astra-entryfix-css';
 css.textContent=
-'.aef-bar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem;margin:.7rem 0;width:100%;box-sizing:border-box}'+
+'.aef-bar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;margin:.7rem 0;width:100%;box-sizing:border-box}'+
 '.aef-btn{min-height:3.4rem;padding:.65rem .5rem;border-radius:1rem;border:1px solid rgba(196,167,255,.55);'+
 'background:linear-gradient(145deg,rgba(88,62,160,.92),rgba(34,24,68,.96));color:#fff;font-weight:800;'+
 'font-size:1rem;letter-spacing:.08em;cursor:pointer;box-shadow:0 10px 26px rgba(0,0,0,.35)}'+
@@ -17,7 +17,7 @@ css.textContent=
 'div.max-w-3xl:has(>main [data-mh="map"]),div.max-w-3xl:has(>main .pg-explore){'+
 'max-width:min(90rem,calc(100vw - 5.5rem))!important;width:100%!important}'+
 'main .pg-missions,main .mg-gate{max-width:min(90rem,100%)!important;margin-inline:auto!important;padding-inline:1.6rem!important}'+
-'main .pg-missions .grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}'+
+'main .pg-missions .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}'+
 '}'+
 /* 平板 768-1023 探索/行程也放寬，不卡 768 */
 '@media (min-width:768px) and (max-width:1023px){'+
@@ -35,11 +35,12 @@ function open(which){
   if(which==='mg'&&window.AstraManagement)return window.AstraManagement.open();
   if(which==='ind'&&window.AstraIndustry)return window.AstraIndustry.open();
   if(which==='life'&&window.AstraBatch3)return window.AstraBatch3.open();
+  if(which==='player'&&window.AstraPlayerLife)return window.AstraPlayerLife.open();
 }
 function bar(id){
   var d=document.createElement('div');d.className='aef-bar';d.id=id;
-  d.setAttribute('aria-label','經紀經營、產業粉絲與星墨日常入口');
-  [['mg','經紀經營','工作台・邀約'],['ind','產業粉絲','音樂・ORBIT'],['life','星墨日常','生活・情感']]
+  d.setAttribute('aria-label','經紀經營、產業粉絲、星墨日常與玩家生活入口');
+  [['mg','經紀經營','工作台・邀約'],['ind','產業粉絲','音樂・ORBIT'],['life','星墨日常','生活・情感'],['player','玩家生活','住宅・城市']]
   .forEach(function(x){
     var b=document.createElement('button');b.type='button';b.className='aef-btn';
     b.dataset.aef=x[0];b.innerHTML=x[1]+'<small>'+x[2]+'</small>';
