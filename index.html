@@ -24535,5 +24535,91 @@ new MutationObserver(function(){if(queued)return;queued=true;setTimeout(function
 document.addEventListener('DOMContentLoaded',fix);setTimeout(fix,800);
 })();
 </script>
+<script>
+/* ASTRA units 2026-12-18: player profile, stellar time, home summary, explore layers, collection, workbench, affection compat, company NPC. Additive, separate storage, no existing save overwrite. */
+(function(){
+var KEY='astra-units-v1';
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return{}}}
+function save(d){localStorage.setItem(KEY,JSON.stringify(d))}
+var D=load(); D.profile=D.profile||null; D.tasks=D.tasks||{}; D.notes=D.notes||'';
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function chapter(){
+ try{var raw=localStorage.getItem('astra-first-orbit-v1')||'';var m=raw.match(/chapter\D{0,4}(\d{1,2})/i);if(m)return +m[1];
+ var done=(raw.match(/completed|done|finished/gi)||[]).length;return Math.min(12,done)}catch(e){return 0}
+}
+function stellar(){var c=chapter(); if(c<=0)return{date:'SE 126 · 招募期',note:'星曆劇情時間隨主線推進，不因現實登入自動前進'};
+ if(c<=6)return{date:'SE 126 · 成立期',note:'招募、宿舍磨合與專輯準備'};
+ if(c<=11)return{date:'SE 127.08.12 前後 · 出道期',note:'出道與初期活動'};
+ return{date:'SE 128 · 成長期',note:'出道後成長與新人獎相關劇情'}}
+var css=document.createElement('style');css.textContent=
+'#au-btn{position:fixed;right:14px;bottom:92px;z-index:130;background:linear-gradient(135deg,#6d4bd8,#b388ff);color:#fff;border:1px solid #d9c8ff;border-radius:999px;padding:10px 16px;font-weight:700;box-shadow:0 6px 24px rgba(80,40,180,.45);cursor:pointer}'+
+'#au-panel{position:fixed;inset:0;z-index:140;background:rgba(12,8,32,.72);display:none;align-items:center;justify-content:center;padding:14px}'+
+'#au-card{background:linear-gradient(180deg,#241a4d,#171233);color:#f3efff;border:1px solid #8f76e8;border-radius:20px;max-width:860px;width:100%;max-height:92dvh;overflow:auto;padding:18px}'+
+'#au-card h2{margin:0 0 4px}#au-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}'+
+'.au-tab{background:#35256e;color:#e9e2ff;border:1px solid #7a62d6;border-radius:999px;padding:7px 12px;cursor:pointer}.au-tab.on{background:#b388ff;color:#1c123f;font-weight:800}'+
+'.au-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}.au-box{background:rgba(255,255,255,.06);border:1px solid rgba(190,170,255,.35);border-radius:14px;padding:12px}'+
+'#au-card input,#au-card textarea{width:100%;box-sizing:border-box;background:#120d2c;color:#fff;border:1px solid #7a62d6;border-radius:10px;padding:10px;margin:6px 0}'+
+'.au-act{background:#b388ff;color:#1c123f;border:0;border-radius:999px;padding:9px 16px;font-weight:800;cursor:pointer;margin:4px 4px 4px 0}'+
+'.au-muted{opacity:.78;font-size:.92em;line-height:1.6}.au-lock{opacity:.55}';
+document.head.appendChild(css);
+var btn=document.createElement('button');btn.id='au-btn';btn.textContent='星墨日常';btn.setAttribute('aria-label','開啟星墨日常：玩家資料、探索、收藏、工作台');
+var panel=document.createElement('div');panel.id='au-panel';panel.setAttribute('role','dialog');panel.setAttribute('aria-label','星墨日常');
+panel.innerHTML='<div id="au-card"><div style="display:flex;justify-content:space-between;align-items:start"><div><h2>星墨日常 ASTRA LIFE</h2><div class="au-muted" id="au-sub"></div></div><button class="au-act" id="au-close">關閉</button></div><div id="au-tabs"></div><div id="au-body"></div></div>';
+document.body.appendChild(btn);document.body.appendChild(panel);
+var tabs=[['profile','玩家資料'],['time','星曆時間'],['home','首頁摘要'],['explore','探索分層'],['collect','收藏分類'],['work','經紀人工作台'],['bond','好感相容'],['company','公司圖鑑']];
+var cur='profile';
+function navClick(label){panel.style.display='none';var bs=document.querySelectorAll('nav button,button');for(var i=0;i<bs.length;i++){if((bs[i].textContent||'').indexOf(label)>=0){bs[i].click();return}}}
+function render(){
+ var st=stellar();document.getElementById('au-sub').textContent=st.date+'｜'+st.note+(D.profile?'｜經紀人藝名：'+D.profile.stage:'');
+ var t=document.getElementById('au-tabs');t.innerHTML='';
+ tabs.forEach(function(x){var b=document.createElement('button');b.className='au-tab'+(cur===x[0]?' on':'');b.textContent=x[1];b.onclick=function(){cur=x[0];render()};t.appendChild(b)});
+ var b=document.getElementById('au-body');
+ if(cur==='profile'){
+  b.innerHTML='<div class="au-box"><h3>經紀人資料登記</h3><p class="au-muted">真實姓名姓氏固定「顧」，名字 1～2 個中文字；經紀人藝名 1～12 個中文字母。舊玩家資料不覆寫，這裡是補填層。</p>'+
+  (D.profile?'<p>目前：顧'+esc(D.profile.name)+'｜藝名 '+esc(D.profile.stage)+'</p>':'<p class="au-muted">尚未補填。</p>')+
+  '<label>名字（顧＋）<input id="au-name" maxlength="2" value="'+esc(D.profile?D.profile.name:'')+'" placeholder="1～2個中文字"></label>'+
+  '<label>經紀人藝名<input id="au-stage" maxlength="12" value="'+esc(D.profile?D.profile.stage:'')+'" placeholder="工作時使用的名稱"></label>'+
+  '<button class="au-act" id="au-save-profile">儲存資料</button><span id="au-msg" class="au-muted"></span></div>';
+  document.getElementById('au-save-profile').onclick=function(){
+   var n=document.getElementById('au-name').value.trim(),s=document.getElementById('au-stage').value.trim(),m=document.getElementById('au-msg');
+   if(!/^[\u4e00-\u9fff]{1,2}$/.test(n)){m.textContent='名字需為1～2個中文字';return}
+   if(!/^[\u4e00-\u9fffA-Za-z]{1,12}$/.test(s)){m.textContent='藝名需為1～12個中文字母';return}
+   D.profile={name:n,stage:s};save(D);render();
+  };
+ }
+ if(cur==='time'){b.innerHTML='<div class="au-grid"><div class="au-box"><h3>星曆劇情時間</h3><p>'+st.date+'</p><p class="au-muted">'+st.note+'。主線進度第 '+chapter()+' 章推估，正式章節日期待確認。</p></div><div class="au-box"><h3>現實遊戲時間</h3><p>'+new Date().toLocaleString('zh-TW')+'</p><p class="au-muted">每日任務、體力、限定池用現實時間；登入天數不推進主線年份。</p></div></div>'}
+ if(cur==='home'){b.innerHTML='<div class="au-grid"><div class="au-box"><h3>繼續主線</h3><p class="au-muted">角色主視覺與故事仍是首頁核心，這裡只放摘要不重複六宮格。</p><button class="au-act" data-nav="故事">去故事</button></div><div class="au-box"><h3>今日工作</h3><p class="au-muted">完整工作台在行程／本面板工作台分頁。</p><button class="au-act" data-nav="行程">去行程</button></div><div class="au-box"><h3>訊息與陪伴</h3><button class="au-act" data-nav="訊息">去訊息</button></div></div>'}
+ if(cur==='explore'){
+  var cities=[['澄曜 Celoria','主要活動城市',1],['璟川 Jinsara','首都文化',0],['霽洲 Avelora','海濱度假',0],['霧嶺 Mistvale','山林溫泉',0],['晞和 Solenne','藝術音樂',0]];
+  b.innerHTML='<h3>城市 → 場所 → 內部空間</h3><div class="au-grid">'+cities.map(function(c){return '<div class="au-box'+(c[2]?'':' au-lock')+'"><h4>'+c[0]+'</h4><p class="au-muted">'+c[1]+(c[2]?'':'｜未解鎖，不提前揭露')+'</p></div>'}).join('')+
+  '</div><h3>澄曜場所</h3><div class="au-grid"><div class="au-box"><h4>星蝕方舟娛樂</h4><p class="au-muted">八部門：藝人經紀、音樂製作、行銷企劃、演出製作、藝人培訓、造型設計、財務行政、法務</p><button class="au-act" data-nav="探索">去探索</button></div>'+
+  '<div class="au-box"><h4>ASTRA:INK 宿舍</h4><p class="au-muted">1F 公共、2F 辦公休息、3F 陸燼夏曜安、4F 白予澈沈律衡露台</p><button class="au-act" data-nav="探索">去探索</button></div></div>';
+ }
+ if(cur==='collect'){
+  var cats=[['卡牌收藏','收藏'],['星墨紀事 ARCHIVE','收藏'],['人物圖鑑','收藏'],['音樂典藏','主頁'],['場景收藏','探索'],['經紀人記事本','collect-note']];
+  b.innerHTML='<div class="au-grid">'+cats.map(function(c){return '<div class="au-box"><h4>'+c[0]+'</h4><p class="au-muted">'+(c[0].indexOf('星墨')>=0?'主線免費解鎖，與抽卡分開；心動紀事納入此分類。':c[0].indexOf('記事')>=0?'玩家私人筆記，與星墨紀事分開。':'沿用既有收藏入口。')+'</p>'+(c[1]==='collect-note'?'':'<button class="au-act" data-nav="'+c[1]+'">開啟</button>')+'</div>'}).join('')+'</div><div class="au-box"><h4>經紀人記事本</h4><textarea id="au-notes" rows="4" placeholder="寫下你的筆記">'+esc(D.notes)+'</textarea><button class="au-act" id="au-save-notes">儲存筆記</button></div>';
+  document.getElementById('au-save-notes').onclick=function(){D.notes=document.getElementById('au-notes').value;save(D);alert('筆記已儲存')};
+ }
+ if(cur==='work'){
+  var items=['確認今日行程通告','回覆工作訊息','專輯／演出企劃進度','跨團合作聯繫','職涯成長紀錄'];
+  b.innerHTML='<h3>經紀人工作台（歸行程）</h3>'+items.map(function(x,i){return '<div class="au-box" style="margin:8px 0"><label><input type="checkbox" data-task="'+i+'" '+(D.tasks[i]?'checked':'')+' style="width:auto"> '+x+'</label></div>'}).join('')+'<button class="au-act" data-nav="行程">去行程任務</button><p class="au-muted">不強迫每日全完成，不做打卡上班。</p>';
+  b.querySelectorAll('[data-task]').forEach(function(c){c.onchange=function(){D.tasks[c.dataset.task]=c.checked;save(D)}});
+ }
+ if(cur==='bond'){
+  b.innerHTML='<div class="au-box"><h3>好感相容（資料層）</h3><p class="au-muted">新版上限方向 10,000，階段與獲取數值仍為候選，未改既有好感、羈絆、心情與暱稱。正式轉換前先盤點分布與週期，不固定倍數、不重置。</p><div class="au-grid">'+['陸燼｜習慣到心動','白予澈｜欣賞到偏愛','夏曜安｜信任到並肩','沈律衡｜理性到例外'].map(function(x){return '<div class="au-box">'+x+'</div>'}).join('')+'</div></div>';
+ }
+ if(cur==='company'){
+  var npc=[['裴靜嵐','董事長'],['周明修','總經理'],['林知夏','藝人經紀部主管'],['程曼音','音樂總監'],['方以諾','行銷企劃部主管'],['許言寧','法務主管'],['梁承岳','財務行政主管'],['蘇以晴','公關專員'],['徐可昕','隨團助理（出道後）'],['陳柏哲','舞台監督'],['高翔','舞蹈指導老師'],['唐小葵','造型師'],['陳默','錄音工程師']];
+  b.innerHTML='<h3>公司八部門與 NPC 圖鑑</h3><p class="au-muted">藝人經紀、音樂製作、行銷企劃、演出製作、藝人培訓、造型設計、財務行政、法務；公關暫隸行銷企劃。未確認細節維持 DRAFT／PENDING。</p><div class="au-grid">'+npc.map(function(x){return '<div class="au-box"><h4>'+x[0]+'</h4><p class="au-muted">'+x[1]+'</p></div>'}).join('')+'</div>';
+ }
+ b.querySelectorAll('[data-nav]').forEach(function(x){x.onclick=function(){navClick(x.dataset.nav)}});
+}
+btn.onclick=function(){panel.style.display='flex';render()};
+document.getElementById('au-close').onclick=function(){panel.style.display='none'};
+panel.addEventListener('click',function(e){if(e.target===panel)panel.style.display='none'});
+window.__astraUnits={render:render,stellar:stellar,chapter:chapter};
+})();
+
+</script>
 </body>
 </html>
