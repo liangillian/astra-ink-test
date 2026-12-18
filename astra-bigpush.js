@@ -145,7 +145,7 @@ function qaScan(){
       u.profile={name:String(name).replace(/^顧/,''),stage:stage};localStorage.setItem('astra-units-v1',JSON.stringify(u));}}catch(e){}}
   /* 重置偵測：曾有名字、主存檔消失/名字清空 -> 清新模組存檔，防繼承與隱私殘留 */
   if(hadName&&!name){hadName=false;
-    Object.keys(localStorage).filter(function(k){return /^astra-(core-v2|batch3|batch4|management|industry|playerlife|family|events|ops|units|member-games|first-orbit|mailbox|private-chat|staff-guide|rel-dims|mainline-pref|storynew-progress|story-progress)/.test(k);})
+    Object.keys(localStorage).filter(function(k){return /^astra-(core-v2|batch3|batch4|management|industry|playerlife|family|events|ops|units|member-games|first-orbit|mailbox|private-chat|staff-guide|rel-dims|mainline-pref|storynew-progress|story-progress|storynew-reader|storynew-onboarded|storynew-pending-rewards|pending-shared-events)/.test(k);})
     .forEach(function(k){localStorage.removeItem(k);});}
   /* 舊文案玩家可見替換 */
   var map={'希望被叫的稱呼':'經紀人藝名','改名字、經紀人藝名與專屬暱稱':'改名字與經紀人藝名',

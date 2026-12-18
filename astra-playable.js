@@ -19,14 +19,16 @@ function journey(ls){
   var mgmt=readJSON(ls,'astra-management-v1');
   var events=readJSON(ls,'astra-events-v1');
   var units=readJSON(ls,'astra-units-v1');
+  var reader=readJSON(ls,'astra-storynew-reader-v1');
+  var sideReadCount=reader&&reader.sideRead?Object.keys(reader.sideRead).length:0;
   var cards=save&&((save.gacha&&save.gacha.cards)||save.cards||save.collection||save.ownedCards);
   var cardCount=Array.isArray(cards)?cards.length:(cards&&typeof cards==='object'?Object.keys(cards).length:0);
   var steps=[
     {id:'register',label:'經紀人登記（顧＋名字1–2字＋藝名）',done:!!name,href:'index.html'},
     {id:'prologue',label:'序章',done:read.indexOf('ch00')>=0,href:'story-new.html#ch00'},
     {id:'mainline',label:'新版主線（已讀 '+read.length+'/'+CHAPTERS+' 章）',done:read.length>=CHAPTERS,href:'story-new.html'},
-    {id:'side',label:'支線19篇（個人/雙人/戀愛/生活）',done:false,href:'story-new.html#side-stories',
-     note:read.length>=3?'已解鎖可讀':'建議讀完第2章後再讀，避免劇透',locked:read.length<3},
+    {id:'side',label:'支線19篇（個人/雙人/戀愛/生活，已讀 '+sideReadCount+'/19）',done:sideReadCount>=19,href:'story-new.html#side-stories',
+     note:read.indexOf('ch02')>=0?'已解鎖可讀':'讀完第二章後解鎖，避免劇透',locked:read.indexOf('ch02')<0&&sideReadCount===0},
     {id:'chat',label:'角色互動與聊天',done:false,href:'index.html',note:'訊息分頁；AI聊天需登入，未登入為關鍵字回覆'},
     {id:'romance',label:'戀愛養成（好感/告白/交往）',done:false,href:'index.html',
      note:'架構已接、數值候選未定案；告白CG與語音待素材',unfinished:true},
