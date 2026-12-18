@@ -64,9 +64,15 @@ function defaults() { return { style:'奶油輕奢', rooms:{}, furniture:{}, dis
   revealStage:0, family:{}, visits:{}, trips:{}, season:'春季', festivals:{},
   archive:[], shared:[], log:[] }; }
 function load() { try { var s = JSON.parse(localStorage.getItem(KEY) || 'null');
-  if (!s) return defaults(); var d = defaults();
-  Object.keys(d).forEach(function (k) { if (s[k] !== undefined) d[k] = s[k]; }); return d; }
-  catch (e) { return defaults(); } }
+  if (!s || typeof s !== 'object' || Array.isArray(s)) return defaults();
+  var d = defaults(); Object.keys(d).forEach(function (k) { var v = s[k]; if (v === undefined) return;
+    if (Array.isArray(d[k])) { if (Array.isArray(v)) d[k] = v; }
+    else if (d[k] && typeof d[k] === 'object') { if (v && typeof v === 'object' && !Array.isArray(v)) d[k] = v; }
+    else if (typeof d[k] === 'number') { if (typeof v === 'number' && isFinite(v)) d[k] = v; }
+    else if (typeof v === typeof d[k]) d[k] = v; });
+  d.lifeCoins = Math.max(0, d.lifeCoins);
+  d.revealStage = Math.max(0, Math.min(2, d.revealStage | 0));
+  return d; } catch (e) { return defaults(); } }
 var S = (typeof localStorage !== 'undefined') ? load() : defaults();
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>\"']/g, function (c) {
@@ -92,7 +98,9 @@ function explore(cityId, place, dateStr) {
   if (!city.unlocked && !S.explored[cityId + ':unlock'])
     return city.name + ' 尚未依主線解鎖，不提前揭露細節。';
   if (city.places.indexOf(place) < 0) return '這個場所不在' + city.name + '清單';
-  var key = cityId + '/' + place; S.explored[key] = (S.explored[key] || 0) + 1;
+  var key = cityId + '/' + place; var firstVisit = !S.explored[key];
+  S.explored[key] = (S.explored[key] || 0) + 1;
+  if (firstVisit) S.lifeCoins += 15; /* 首次探索生活幣（候選），商店不致死局 */
   var day = dateStr || new Date().toISOString().slice(0, 10);
   var found = [];
   MEMBERS.forEach(function (m) {
@@ -101,17 +109,20 @@ function explore(cityId, place, dateStr) {
     if (seedOf(day + key + m[0]) < p) found.push(m[1]);
   });
   if (found.length) { S.encounters[key] = found.join('、'); }
-  S.archive.push('城市足跡：' + city.name + '・' + place);
+  if (firstVisit) S.archive.push('城市足跡：' + city.name + '・' + place);
   save();
-  return found.length ? '在' + place + '偶遇' + found.join('、') + '（符合行程興趣權重）。'
-    : '一個人慢慢逛了' + place + '，沒有男主出現也很完整。';
+  var earn = firstVisit ? '（首次探索，生活幣 +15）' : '';
+  return (found.length ? '在' + place + '偶遇' + found.join('、') + '（符合行程興趣權重）。'
+    : '一個人慢慢逛了' + place + '，沒有男主出現也很完整。') + earn;
 }
 function unlockCity(cityId) { var city = CITIES.filter(function (c) { return c.id === cityId; })[0];
   if (!city) return '找不到城市'; S.explored[cityId + ':unlock'] = true; save();
   return city.name + ' 已依進度開放探索（測試開關，正式依主線）。'; }
+function earnLifeCoins(n, why) { n = Math.max(0, Math.min(100, parseInt(n, 10) || 0));
+  S.lifeCoins += n; save(); return '生活幣 +' + n + (why ? '（' + why + '）' : '') + '，目前 ' + S.lifeCoins + '。'; }
 function buy(kind, shop) { var price = CONFIG.shopPrices[kind];
   if (price === undefined || SHOPS.indexOf(shop) < 0) return '未知商品或商店';
-  if (S.lifeCoins < price) return '生活幣不足（候選資源，不耗星墨、不阻斷主線）。';
+  if (S.lifeCoins < price) return '生活幣不足（候選資源，不耗星墨、不阻斷主線）。首次探索新場所可獲得生活幣。';
   S.lifeCoins -= price; var key = shop + '/' + kind;
   S.purchases[key] = (S.purchases[key] || 0) + 1; save();
   return '在' + shop + '買了' + kind + '商品，花生活幣 ' + price + '，剩 ' + S.lifeCoins + '。限定商品不是主線必要條件。'; }
@@ -132,6 +143,8 @@ function inviteVisit(memberId, consent) { var m = MEMBERS.filter(function (x) { 
 function planTrip(kind, cityId) { if (TRIPS.indexOf(kind) < 0) return '未知旅行種類';
   var city = CITIES.filter(function (c) { return c.id === cityId; })[0];
   if (!city) return '找不到目的地';
+  if (!city.unlocked && !S.explored[cityId + ':unlock'])
+    return city.name + ' 尚未依主線解鎖，旅行先不提前開放。';
   var wl = kind === '戀人旅行' ? currentWorldline() : 'common';
   if (kind === '戀人旅行' && wl === 'common') return '戀人旅行需在個人世界線，不強制同居同房親密。';
   var key = kind + '/' + cityId + '/' + wl;
@@ -146,7 +159,9 @@ function displayItem(item, worldline) { var wl = worldline || 'common';
 function visibleDisplay(worldline) { var wl = worldline || currentWorldline();
   return Object.keys(S.display).filter(function (k) {
     return S.display[k] === 'common' || S.display[k] === wl; }); }
-function shareLife(text) { S.shared.push(String(text).slice(0, 200)); save();
+function shareLife(text) { var t = String(text).slice(0, 200);
+  if (S.shared.indexOf(t) >= 0) return '這件事已經主動分享過了。';
+  S.shared.push(t); save();
   return '已主動分享，角色之後可合理知道這件事。'; }
 /* AI context: only chosen interests + shared + common archive; family gated;
    romance items only in their worldline; never surveillance. */
@@ -168,11 +183,11 @@ global.AstraPlayerLife = { config: CONFIG,
   logic: { setStyle: setStyle, toggleInterest: toggleInterest, planVacation: planVacation,
     explore: explore, unlockCity: unlockCity, buy: buy, familyAct: familyAct,
     setReveal: setReveal, inviteVisit: inviteVisit, planTrip: planTrip,
-    displayItem: displayItem, visibleDisplay: visibleDisplay, shareLife: shareLife,
+    displayItem: displayItem, visibleDisplay: visibleDisplay, shareLife: shareLife, earnLifeCoins: earnLifeCoins,
     aiContext: aiContext }, state: function () { return S; } };
 if (typeof document === 'undefined') return;
 var css = document.createElement('style');
-css.textContent = '#apl-panel{position:fixed;inset:0;background:rgba(10,6,28,.72);z-index:9998;display:none;align-items:flex-start;justify-content:center;padding:44px 10px 10px;box-sizing:border-box}' +
+css.textContent = '#apl-panel{position:fixed;inset:0;background:rgba(10,6,28,.72);z-index:99992;display:none;align-items:flex-start;justify-content:center;padding:44px 10px 10px;box-sizing:border-box}' +
 '#apl-card{background:#17102e;color:#f2ecff;border:1px solid #7a5fd0;border-radius:16px;max-width:920px;width:100%;max-height:calc(100dvh - 64px);overflow:auto;padding:16px;box-sizing:border-box}' +
 '.apl-muted{color:#c9bdf0;font-size:14px;line-height:1.6}.apl-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}' +
 '.apl-tab,.apl-act{background:#2a1c52;color:#f2ecff;border:1px solid #7a5fd0;border-radius:10px;padding:8px 12px;cursor:pointer;margin:2px}' +
@@ -268,7 +283,9 @@ function render() {
         (S.festivals[f] ? '✓ ' : '') + esc(f) + '</button>'; }).join('');
     b.querySelectorAll('[data-trip]').forEach(function (x) { x.onclick = function () { msg(planTrip(x.dataset.trip, 'celoria')); render(); }; });
     b.querySelectorAll('[data-fest]').forEach(function (x) { x.onclick = function () {
-      S.festivals[x.dataset.fest] = true; S.archive.push('節日：' + x.dataset.fest); save(); render();
+      var firstFest = !S.festivals[x.dataset.fest];
+      S.festivals[x.dataset.fest] = true;
+      if (firstFest) S.archive.push('節日：' + x.dataset.fest); save(); render();
       msg(x.dataset.fest + '已記錄，團體個人家庭公司內容分開。'); }; });
   } else {
     b.innerHTML = '<h3>生活紀事（整合星墨紀事）</h3><p class="apl-muted">分類：' +

@@ -72,12 +72,22 @@ function defaults(){var d={career:0,mode:'mixed',
   delegate:{routine:true,general:true,important:false,album:false,big:false,prNotify:true},
   offers:{},week:{},albumStage:0,direction:'',dims:{},abilities:{},
   budget:CONFIG.budgetStart,budgetLog:[],assistant:0,assistantXp:0,
-  achievements:{},archive:[],pr:[],brands:[],events:{},log:[]};
+  achievements:{},archive:[],pr:[],brands:[],events:{},log:[],delegateDate:'',assistDate:'',budgetApplied:false};
   CONFIG.dims.forEach(function(x){d.dims[x]=0;});
   CONFIG.abilities.forEach(function(x){d.abilities[x]=0;});return d;}
-function load(){try{var s=JSON.parse(localStorage.getItem(KEY)||'null');if(!s)return defaults();
-  var d=defaults();Object.keys(d).forEach(function(k){if(s[k]!==undefined)d[k]=s[k];});return d;}
-  catch(e){return defaults();}}
+function load(){try{var s=JSON.parse(localStorage.getItem(KEY)||'null');
+  if(!s||typeof s!=='object'||Array.isArray(s))return defaults();
+  var d=defaults();Object.keys(d).forEach(function(k){var v=s[k];if(v===undefined)return;
+    if(Array.isArray(d[k])){if(Array.isArray(v))d[k]=v;}
+    else if(d[k]&&typeof d[k]==='object'){if(v&&typeof v==='object'&&!Array.isArray(v))d[k]=Object.assign({},d[k],v);}
+    else if(typeof d[k]==='number'){if(typeof v==='number'&&isFinite(v))d[k]=v;}
+    else if(typeof v===typeof d[k])d[k]=v;});
+  d.career=Math.max(0,Math.min(CAREER.length-1,d.career|0));
+  d.albumStage=Math.max(0,Math.min(ALBUM_STAGES.length-1,d.albumStage|0));
+  d.budget=Math.max(0,Math.min(CONFIG.budgetCap,d.budget));
+  CONFIG.dims.forEach(function(k){if(typeof d.dims[k]!=='number')d.dims[k]=0;});
+  CONFIG.abilities.forEach(function(k){if(typeof d.abilities[k]!=='number')d.abilities[k]=0;});
+  return d;}catch(e){return defaults();}}
 var S=(typeof localStorage!=='undefined')?load():defaults();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){
@@ -88,6 +98,8 @@ function unlock(id){if(!S.achievements[id]){S.achievements[id]=new Date().toISOS
 function applyFx(fx){Object.keys(fx||{}).forEach(function(k){S.dims[k]=(S.dims[k]||0)+fx[k];});}
 function decideOffer(id,action){
   var o=OFFERS.filter(function(x){return x.id===id;})[0];if(!o)return '找不到邀約';
+  if(S.offers[id]==='已接受')return '「'+o.name+'」已接受並結算，不重複扣預算或加數值。';
+  if(action==='accept'&&S.offers[id]==='已婉拒')return '「'+o.name+'」已婉拒；本週邀約不重複結算，下週刷新再評估。';
   if(action==='hold'){S.offers[id]='保留討論';save();return '已保留至後續討論，不阻斷主線。';}
   if(action==='decline'){S.offers[id]='已婉拒';S.log.push('婉拒：'+o.name);save();
     return '已婉拒。不同選擇各有優勢，沒有永遠正確。';}
@@ -108,9 +120,11 @@ function maybeAssistant(){var need=[0,3,7,12];
     S.archive.push('徐可昕成長：'+ASSISTANT[S.assistant]);
     if(S.assistant>=2)unlock('delegate');}}
 function chooseDirection(id){var d=DIRECTIONS.filter(function(x){return x[0]===id;})[0];
-  if(!d)return '';S.direction=id;applyFx(d[2]);
-  if(id==='integrate'){S.budget=Math.max(0,S.budget-10);S.budgetLog.push('整合方案溝通成本 -10');}
-  S.abilities['企劃能力']++;S.archive.push('專輯會議方向：'+d[1]);save();
+  if(!d)return '';if(S.direction===id)return '已選「'+d[1]+'」，不重複結算。';
+  var first=!S.direction;S.direction=id;if(first)applyFx(d[2]);
+  if(first&&id==='integrate'){S.budget=Math.max(0,S.budget-10);S.budgetLog.push('整合方案溝通成本 -10');}
+  if(first)S.abilities['企劃能力']++;
+  S.archive.push('專輯會議方向：'+d[1]+(first?'':'（調整方向，數值不重複結算）'));save();
   return '已選「'+d[1]+'」。'+d[3]+'。成員仍保留專業意見，不永遠同意玩家。';}
 function advanceAlbum(){if(S.albumStage>=ALBUM_STAGES.length-1){unlock('album');save();
     return '專輯週期完成，成果已記入星墨紀事。';}
@@ -121,15 +135,19 @@ function resolvePR(id){var o=PR_EVENT.options.filter(function(x){return x[0]===i
   S.pr.push(id);S.abilities[o[2]]=(S.abilities[o[2]]||0)+1;
   if(S.pr.length>=2)unlock('chaos');save();
   return '已執行：'+o[1]+'。流程可組合，不必互斥。';}
-function delegateRun(){var done=[];
+function delegateRun(){var today=new Date().toISOString().slice(0,10);
+  if(S.delegateDate===today)return '今天的委託整理已完成，明天再整理新的行程與邀約。';
+  var done=[];
   if(S.delegate.routine)done.push('例行文件／提醒／交通已自動處理');
   if(S.delegate.general)done.push('一般邀約已依規則整理安排');
   if(S.delegate.important)done.push('重要邀約已整理，仍等你確認（不擅自接受重大合約）');
   if(S.delegate.prNotify)done.push('公關事件將通知你，不擅自回應');
-  S.assistantXp+=1;maybeAssistant();save();
+  if(done.length){S.delegateDate=today;S.assistantXp+=1;maybeAssistant();}save();
   return done.length?done.join('；')+'。委託不耗付費貨幣、不決定戀愛、重要劇情保留補讀。'
     :'目前未開啟委託項目，可切換混合模式設定。';}
-function applyBudget(n){n=Math.max(0,Math.min(50,parseInt(n,10)||0));
+function applyBudget(n){if(S.budgetApplied||S.budgetLog.some(function(x){return String(x).indexOf('預算申請核准')>=0;})){
+    S.budgetApplied=true;save();return '本期公司預算已申請核准過，不重複撥款；先用現有預算安排。';}
+  n=Math.max(0,Math.min(50,parseInt(n,10)||0));S.budgetApplied=true;
   S.budget=Math.min(CONFIG.budgetCap,S.budget+n);
   S.budgetLog.push('公司預算申請核准 +'+n);save();
   return '公司企劃預算 +'+n+'（公司審核分配，與玩家星墨／星幣完全隔離）。';}
@@ -141,7 +159,7 @@ if(typeof document==='undefined')return;
 
 /* ---- UI ---- */
 var css=document.createElement('style');
-css.textContent='#amg-panel{position:fixed;inset:0;background:rgba(10,6,28,.72);z-index:9998;display:none;align-items:flex-start;justify-content:center;padding:44px 10px 10px;box-sizing:border-box}'+
+css.textContent='#amg-panel{position:fixed;inset:0;background:rgba(10,6,28,.72);z-index:99992;display:none;align-items:flex-start;justify-content:center;padding:44px 10px 10px;box-sizing:border-box}'+
 '#amg-card{background:#171031;color:#f2edff;border:1px solid #6b57c9;border-radius:16px;width:min(980px,100%);max-height:calc(100dvh - 64px);overflow:auto;padding:16px;box-sizing:border-box}'+
 '.amg-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.amg-tab{background:#2a1d5c;color:#e8e0ff;border:1px solid #6b57c9;border-radius:999px;padding:8px 14px;cursor:pointer}.amg-tab.on{background:#6b57c9;color:#fff}'+
 '.amg-grid{display:grid;grid-template-columns:1fr;gap:10px}@media(min-width:640px){.amg-grid{grid-template-columns:1fr 1fr}}@media(min-width:1024px){.amg-grid{grid-template-columns:1fr 1fr 1fr}}'+
@@ -223,7 +241,8 @@ function render(){
       PR_EVENT.options.map(function(o){return '<button class="amg-act" data-pr="'+o[0]+'">'+esc(o[1])+(S.pr.indexOf(o[0])>=0?' ✓':'')+'</button>';}).join('')+'</div>'+
       '<p class="amg-muted">媒體與粉絲 ORBIT 非單一意見；社群守公開權限，不提前家世與感情。許星遙為代表性粉絲 NPC。</p>';
     b.querySelectorAll('[data-brand]').forEach(function(x){x.onclick=function(){
-      S.brands.push(x.dataset.brand);unlock('brand');save();render();
+      if(S.brands.indexOf(x.dataset.brand)<0)S.brands.push(x.dataset.brand);
+      unlock('brand');save();render();
       msg('已評估 '+x.dataset.brand+' 的品牌合作：看形象、意願、條件、時間與長期影響，不只看最高收益。');};});
     b.querySelectorAll('[data-pr]').forEach(function(x){x.onclick=function(){msg(resolvePR(x.dataset.pr));render();};});
   }else if(cur==='career'){
@@ -234,7 +253,10 @@ function render(){
       '<p class="amg-muted">徐可昕：「前輩，我是不是還要再確認一次交通時間？」玩家：「妳已經確認過幾次了？」「……三次。」「那就相信自己的判斷吧。」</p>'+
       '<button class="amg-act" id="amg-assist">指導並委託一項工作</button></div>'+
       '<p class="amg-muted">公司八部門：藝人經紀、音樂製作、行銷企劃、演出製作、藝人培訓、造型設計、財務行政、法務。林知夏為直接主管；親屬不繞制度。</p>';
-    b.querySelector('#amg-assist').onclick=function(){S.assistantXp+=2;maybeAssistant();save();render();
+    b.querySelector('#amg-assist').onclick=function(){
+      var today=new Date().toISOString().slice(0,10);
+      if(S.assistDate===today){msg('今天已指導並委託過一項工作，明天再安排下一項。');return;}
+      S.assistDate=today;S.assistantXp+=2;maybeAssistant();save();render();
       msg('徐可昕完成一項委託工作。目前階段：'+ASSISTANT[S.assistant]+'。');};
   }else{
     b.innerHTML='<h3>公司企劃預算（隔離）</h3><div class="amg-box"><p class="amg-muted">餘額 '+S.budget+
@@ -249,10 +271,10 @@ function render(){
       '<h3>經營紀事</h3><p class="amg-muted">'+esc(S.archive.slice(-8).join('；')||'尚無紀錄')+'</p>';
     b.querySelector('#amg-budget').onclick=function(){msg(applyBudget(20));render();};
     b.querySelectorAll('[data-event]').forEach(function(x){x.onclick=function(){
-      S.events[x.dataset.event]=true;
+      var already=!!S.events[x.dataset.event];S.events[x.dataset.event]=true;
       if(x.dataset.event.indexOf('大型')>=0||x.dataset.event.indexOf('週年')>=0)unlock('concert');
       if(x.dataset.event==='粉絲見面會')unlock('fanmeet');
-      S.archive.push('活動企劃：'+x.dataset.event);save();render();
+      if(!already)S.archive.push('活動企劃：'+x.dataset.event);save();render();
       msg('已企劃「'+x.dataset.event+'」：主題、場地、曲目、舞台、宣傳、粉絲與預算由你整合，成員保留專業意見。');};});
   }
 }

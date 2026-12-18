@@ -56,11 +56,13 @@ function open(which){
   if(which==='content'&&window.AstraContent)return window.AstraContent.open();
   if(which==='events'&&window.AstraEvents)return window.AstraEvents.open();
   if(which==='ops'&&window.AstraOps)return window.AstraOps.open();
+  if(which==='core'&&window.AstraCore&&window.AstraCore.open)return window.AstraCore.open();
+  if(which==='cross'&&window.AstraBatch4)return window.AstraBatch4.open();
 }
 function bar(id){
   var d=document.createElement('div');d.className='aef-bar';d.id=id;
   d.setAttribute('aria-label','經紀經營、產業粉絲、星墨日常與玩家生活入口');
-  [['mg','經紀經營','工作台・邀約'],['ind','產業粉絲','音樂・ORBIT'],['life','星墨日常','生活・情感'],['player','玩家生活','住宅・城市'],['family','成員家庭','家人・紀事'],['content','內容儲備','分流・優先級'],['events','特別活動','番外・VOL.01'],['ops','年度營運','行事曆・後台']]
+  [['mg','經紀經營','工作台・邀約'],['ind','產業粉絲','音樂・ORBIT'],['life','星墨日常','生活・情感'],['player','玩家生活','住宅・城市'],['family','成員家庭','家人・紀事'],['content','內容儲備','分流・優先級'],['events','特別活動','番外・VOL.01'],['ops','年度營運','行事曆・後台'],['core','新版核心','世界線・紀事'],['cross','跨團盤點','其他團・NPC']]
   .forEach(function(x){
     var b=document.createElement('button');b.type='button';b.className='aef-btn';
     b.dataset.aef=x[0];b.innerHTML=x[1]+'<small>'+x[2]+'</small>';

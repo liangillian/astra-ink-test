@@ -287,11 +287,23 @@ var STORIES = {
 /* ---- 狀態：獨立存檔，不碰既有進度/好感/星墨。
    平行世界進度存 parallel 命名空間，永不寫入共同世界線紀事。 ---- */
 var KEY='astra-events-v1';
-function load(){try{return JSON.parse(global.localStorage.getItem(KEY))||{done:{},parallel:{},archive:[]};}catch(e){return {done:{},parallel:{},archive:[]};}}
+function load(){var d={done:{},parallel:{},archive:[]};
+  try{var s=JSON.parse(global.localStorage.getItem(KEY));
+    if(s&&typeof s==='object'&&!Array.isArray(s)){
+      if(s.done&&typeof s.done==='object'&&!Array.isArray(s.done))d.done=s.done;
+      if(s.parallel&&typeof s.parallel==='object'&&!Array.isArray(s.parallel))d.parallel=s.parallel;
+      if(Array.isArray(s.archive))d.archive=s.archive;}}catch(e){}
+  return d;}
 function save(s){try{global.localStorage.setItem(KEY,JSON.stringify(s));}catch(e){}}
 function completeChapter(state,eventId,chapterIdx){
   var ev=EVENTS.filter(function(e){return e.id===eventId;})[0];
-  if(!ev)return state;
+  if(!ev||!ev.playable)return state;
+  if(!state||typeof state!=='object')state={done:{},parallel:{},archive:[]};
+  if(!state.done||typeof state.done!=='object')state.done={};
+  if(!state.parallel||typeof state.parallel!=='object')state.parallel={};
+  if(!Array.isArray(state.archive))state.archive=[];
+  var storyLen=(STORIES[eventId]||[]).length;
+  if(!(chapterIdx>=0&&chapterIdx<storyLen))return state;
   var bucket=ev.worldline==='parallel'?state.parallel:state.done;
   bucket[eventId]=bucket[eventId]||{chapters:[],choices:{}};
   if(bucket[eventId].chapters.indexOf(chapterIdx)<0)bucket[eventId].chapters.push(chapterIdx);
@@ -307,11 +319,15 @@ function progressOf(state,eventId){
   var d=(state.done[eventId]||state.parallel[eventId]||{chapters:[]});
   return {done:d.chapters.length,total:story.length};
 }
+global.AstraEvents={EVENTS:EVENTS,STORIES:STORIES,validate:validate,
+  completeChapter:completeChapter,progressOf:progressOf};
+if(typeof module!=='undefined'&&module.exports)module.exports=global.AstraEvents;
+if(typeof document==='undefined')return;
 /* ---- panel UI ---- */
 function esc(s){return String(s).replace(/[&<>\"]/g,function(c){
   return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 var css=document.createElement('style');css.id='astra-events-css';
-css.textContent='.aev-wrap{position:fixed;inset:0;z-index:9998;display:none;align-items:flex-start;justify-content:center;background:rgba(10,6,24,.72);padding:44px 10px 10px;box-sizing:border-box}'+
+css.textContent='.aev-wrap{position:fixed;inset:0;z-index:99992;display:none;align-items:flex-start;justify-content:center;background:rgba(10,6,24,.72);padding:44px 10px 10px;box-sizing:border-box}'+
  '.aev-panel{width:min(1100px,100%);max-height:calc(100dvh - 64px);overflow:auto;background:linear-gradient(160deg,#241647,#120b2a);color:#f3efff;border:1px solid rgba(196,167,255,.5);border-radius:18px;padding:16px;box-sizing:border-box}'+
  '.aev-head{display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:-16px;background:#1d1240;padding:10px 0;z-index:2}'+
  '.aev-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.aev-tab,.aev-act{min-height:42px;padding:8px 14px;border-radius:999px;border:1px solid rgba(196,167,255,.55);background:rgba(88,62,160,.55);color:#fff;font-weight:700;cursor:pointer}'+
@@ -417,4 +433,4 @@ function renderChapter(b,state){
 function openPanel(){wrap.style.display='flex';render();}
 global.AstraEvents={open:openPanel,EVENTS:EVENTS,STORIES:STORIES,validate:validate,
   completeChapter:completeChapter,progressOf:progressOf};
-})(window);
+})(typeof window!=='undefined'?window:globalThis);

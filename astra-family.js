@@ -59,13 +59,22 @@ function ageAt(person, year) { /* candidate age has no base year yet */
 function defaultState() { return { worldline:'common', knowledge:{}, doneEvents:{}, archive:[] }; }
 var S = defaultState();
 try { var raw = global.localStorage && global.localStorage.getItem(KEY);
-  if (raw) { var p = JSON.parse(raw); if (p && typeof p === 'object') S = Object.assign(defaultState(), p); } } catch (e) {}
+  if (raw) { var p = JSON.parse(raw);
+    if (p && typeof p === 'object' && !Array.isArray(p)) {
+      if (typeof p.worldline === 'string') S.worldline = p.worldline;
+      if (p.knowledge && typeof p.knowledge === 'object' && !Array.isArray(p.knowledge)) S.knowledge = p.knowledge;
+      if (p.doneEvents && typeof p.doneEvents === 'object' && !Array.isArray(p.doneEvents)) S.doneEvents = p.doneEvents;
+      if (Array.isArray(p.archive)) S.archive = p.archive; } } } catch (e) {}
 function save() { try { if (global.localStorage) global.localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 function know(wl, memberId) {
   S.knowledge[wl] = S.knowledge[wl] || {};
   S.knowledge[wl][memberId] = S.knowledge[wl][memberId] || { metFamily:false, romanceKnown:false };
   return S.knowledge[wl][memberId]; }
-function meetFamily(memberId) { know('common', memberId).metFamily = true; save();
+function meetFamily(memberId) {
+  if (!FAMILIES.some(function (f) { return f.memberId === memberId; })) return '找不到這位成員的家庭資料。';
+  var k = know('common', memberId);
+  if (k.metFamily) return '已經以經紀人／朋友身分認識過家人，不重複結算。';
+  k.metFamily = true; save();
   return '以經紀人／朋友身分認識家人（共同主線），不涉及戀愛知情。'; }
 function setRomanceKnown(memberId, wl) { /* only that worldline; common untouched */
   if (!wl || wl === 'common') return '戀愛知情只能記在獨立戀愛世界線。';
@@ -91,7 +100,7 @@ if (typeof document === 'undefined') return;
 function esc(s) { return String(s).replace(/[&<>"]/g, function (c) {
   return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); }
 var css = document.createElement('style'); css.id = 'astra-family-css';
-css.textContent = '.afm-wrap{position:fixed;inset:0;z-index:9998;display:none;align-items:flex-start;justify-content:center;background:rgba(10,6,24,.72);padding:44px 10px 10px;box-sizing:border-box}' +
+css.textContent = '.afm-wrap{position:fixed;inset:0;z-index:99992;display:none;align-items:flex-start;justify-content:center;background:rgba(10,6,24,.72);padding:44px 10px 10px;box-sizing:border-box}' +
  '.afm-panel{width:min(1100px,100%);max-height:calc(100dvh - 64px);overflow:auto;background:linear-gradient(160deg,#241647,#120b2a);color:#f3efff;border:1px solid rgba(196,167,255,.5);border-radius:18px;padding:16px;box-sizing:border-box}' +
  '.afm-head{display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:-16px;background:#1d1240;padding:10px 0;z-index:2}' +
  '.afm-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.afm-tab,.afm-act{min-height:42px;padding:8px 14px;border-radius:999px;border:1px solid rgba(196,167,255,.55);background:rgba(88,62,160,.55);color:#fff;font-weight:700;cursor:pointer}' +

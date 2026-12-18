@@ -37,7 +37,7 @@ var CANON = {
     { memberId:'baiyuche', kind:'古典音樂名門', cityCandidate:'晞和', people:[['白景衡','父親',56],['蘇婉寧','母親',53],['白予寧','姊姊',29]] },
     { memberId:'xiayaoan', kind:'溫暖的普通家庭', cityCandidate:'霽洲', people:[['夏明哲','父親',48],['林晴芳','母親',46],['夏晴羽','妹妹',16]] },
     { memberId:'shenluheng', kind:'大型商業世家', cityCandidate:'璟川', people:[['沈崇岳','父親',57],['許若蘭','母親',54],['沈律謙','兄長',31]] } ] },
-  forbiddenAliases: { '星璃': '澄曜', '霧港': '璟川', '雪嶺': '霽洲', '璃砂': '霧嶺', '晨汐': '晞和', '星墨娛樂': '星蝕方舟娛樂', '春野佐': '江春佐', '裴景淮': '裴文謙' }
+  forbiddenAliases: { '星璃': '澄曜', '霧港': '璟川', '雪嶺': '霽洲', '璃砂': '霧嶺', '晨汐': '晞和', '星墨娛樂': '星蝕方舟娛樂', '春野佐': '江春佐', '裴景淮': '裴文謙', '企劃助理': '經紀人' }
 };
 function promptContext() {
   return '世界觀唯一依據（不得自創版本）：國家' + CANON.country.name + ' ' + CANON.country.en + '，紀年' + CANON.country.era + '。城市：' +

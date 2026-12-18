@@ -59,17 +59,30 @@ function anniversaryInfo(anniv, todayStr){
   return {date:anniv, daysTogether:days, milestones:milestones};
 }
 /* Build promptContext strictly from canon + core state; only this character's
-   worldline memory, only facts this character already knows. */
+   worldline memory, only facts this character already knows.
+   Worldline isolation: romance confession/memory are injected ONLY when the
+   player is currently in this member's own worldline, in a private (non-group,
+   non-dream) chat. In the common worldline, another member's worldline, a
+   group chat or a dream, none of it leaks in. Group knowledge is the
+   intersection across all speakers (a fact is mentionable only if every
+   speaker already knows it); unknown/non-main speakers know nothing. */
 function buildPromptContext(canon, coreState, characterRaw, opts){
   opts=opts||{};
   var id=MEMBER_MAP[String(characterRaw||'').toLowerCase()]||null;
   var member=null;
   if(canon&&canon.members) member=canon.members.filter(function(m){return m.id===id;})[0]||null;
-  var wl=(coreState&&coreState.worldlines&&id)?coreState.worldlines[id]:null;
+  var current=(coreState&&coreState.currentWorldline)||'common';
+  var inOwnWorldline=!!id&&current===id&&!opts.group&&!opts.dream;
+  var wl=(coreState&&coreState.worldlines&&id&&inOwnWorldline)?coreState.worldlines[id]:null;
   var know={};
-  if(coreState&&coreState.knowledge&&id){
+  if(coreState&&coreState.knowledge){
+    var speakerIds=opts.group&&Array.isArray(opts.speakerIds)&&opts.speakerIds.length
+      ? opts.speakerIds.map(function(s){return MEMBER_MAP[String(s||'').toLowerCase()]||null;})
+      : [id];
     Object.keys(coreState.knowledge).forEach(function(topic){
-      know[topic]=!!(coreState.knowledge[topic]&&coreState.knowledge[topic][id]);
+      know[topic]=speakerIds.length>0&&speakerIds.every(function(sid){
+        return !!sid&&!!(coreState.knowledge[topic]&&coreState.knowledge[topic][sid]);
+      });
     });
   }
   return {
@@ -80,12 +93,15 @@ function buildPromptContext(canon, coreState, characterRaw, opts){
     playerRole:'經紀人',
     characterId:id,
     member: member?{name:member.name,birth:member.birth,role:member.role,core:member.core}:null,
-    worldline: id||'common',
-    currentWorldline: coreState?coreState.currentWorldline:'common',
+    worldline: inOwnWorldline?id:'common',
+    currentWorldline: current,
     confession: wl?wl.confession:'none',
     anniversary: wl?wl.anniversary:null,
     knowledge: know,
-    worldlineMemory: wl?(wl.memory||[]).slice(-10).map(function(m){return typeof m==='string'?m:m.text;}):[],
+    worldlineMemory: wl?(wl.memory||[]).slice(-10)
+      .map(function(m){return typeof m==='string'?m:(m&&m.text);})
+      .filter(function(t){return typeof t==='string'&&t.trim();}):[],
+    storyProgress: typeof opts.storyProgress==='string'?opts.storyProgress.slice(0,200):null,
     dream: !!opts.dream, group: !!opts.group
   };
 }
@@ -121,7 +137,8 @@ if(origFetch&&!global.__astraBatch3Fetch){
       if(typeof url==='string'&&url.indexOf('chat-relay')>=0&&init&&typeof init.body==='string'){
         var body=JSON.parse(init.body);
         var canon=global.AstraCanon&&global.AstraCanon.CANON;
-        body.promptContext=buildPromptContext(canon,coreState(),body.character||body.characterId,{dream:body.dream,group:body.group});
+        body.promptContext=buildPromptContext(canon,coreState(),body.character||body.characterId,
+          {dream:body.dream,group:body.group,speakerIds:body.speakerCharacterIds,storyProgress:body.storyProgress});
         init=Object.assign({},init,{body:JSON.stringify(body)});
       }
     }catch(e){}
@@ -131,7 +148,10 @@ if(origFetch&&!global.__astraBatch3Fetch){
 
 /* ---------- state & UI ---------- */
 function load(){ var d={role:'producer',flags:{},eventsDone:{},dates:{},audit:[]};
-  try{ var s=JSON.parse(localStorage.getItem(KEY)||'null'); if(s) Object.assign(d,s); }catch(e){} return d; }
+  try{ var s=JSON.parse(localStorage.getItem(KEY)||'null');
+    if(s&&typeof s==='object'){ if(ROLES[s.role])d.role=s.role;
+      ['flags','eventsDone','dates'].forEach(function(k){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k]))d[k]=s[k];});
+      if(Array.isArray(s.audit))d.audit=s.audit; } }catch(e){} return d; }
 var S=load();
 function save(){ try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){} }
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
@@ -167,9 +187,12 @@ function openPanel(){ panel.style.display='flex'; render(); }
 function boxes(items){return '<div class="ab3-grid">'+items.map(function(x){return '<div class="ab3-box"><h4 style="margin:0 0 6px">'+esc(x[0])+'</h4><p class="ab3-muted">'+esc(x[1])+'</p>'+(x[2]||'')+'</div>';}).join('')+'</div>';}
 
 function render(){
-  var t=panel.querySelector('#ab3-tabs'); t.innerHTML='';
+  var t=panel.querySelector('#ab3-tabs');
+  var keep=Array.prototype.slice.call(t.querySelectorAll('#amg-entry,#aid-entry,#apl-entry,#afm-entry,#ab4-entry'));
+  t.innerHTML='';
   TABS.forEach(function(x){ var b=document.createElement('button'); b.className='ab3-tab'+(cur===x[0]?' on':''); b.textContent=x[1];
     b.onclick=function(){cur=x[0];render();}; t.appendChild(b); });
+  keep.forEach(function(k){t.appendChild(k);});
   var b=panel.querySelector('#ab3-body');
   var today=new Date().toISOString().slice(0,10);
   if(cur==='life'){
@@ -197,8 +220,10 @@ function render(){
       '<button class="ab3-act" data-touch="hand">問他：可以牽手嗎？</button><button class="ab3-act" data-touch="hug">問他：可以抱一下嗎？</button><p class="ab3-muted" id="ab3-touch"></p></div>';
     b.querySelectorAll('[data-m]').forEach(function(x){x.onclick=function(){curMember=x.dataset.m;render();};});
     b.querySelectorAll('[data-date]').forEach(function(x){x.onclick=function(){
-      if(!S.dates[curMember])S.dates[curMember]=[];
-      S.dates[curMember].push({at:today,spot:m.spots[+x.dataset.date]});audit('date-'+curMember);save();render();};});
+      if(!Array.isArray(S.dates[curMember]))S.dates[curMember]=[];
+      var spot=m.spots[+x.dataset.date];
+      if(!S.dates[curMember].some(function(d){return d.at===today&&d.spot===spot;})){
+        S.dates[curMember].push({at:today,spot:spot});audit('date-'+curMember);save();}render();};});
     b.querySelectorAll('[data-touch]').forEach(function(x){x.onclick=function(){
       var lover=wl.confession==='accepted';
       b.querySelector('#ab3-touch').textContent=lover?'他點了點頭，伸出手等妳。':'他有點不好意思，說現在先這樣就好——沒關係，慢慢來。';

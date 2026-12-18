@@ -108,10 +108,14 @@ var NOW = ['統一活動儲備資料','活動分類及狀態管理','年度候�
  '活動與主線時間軸對照','共用活動框架規劃'];
 /* ---- local producer state (test only) ---- */
 var KEY='astra-ops-v1';
-function load(){try{return JSON.parse(localStorage.getItem(KEY))||{};}catch(e){return {};}}
-function save(s){try{localStorage.setItem(KEY,JSON.stringify(s));}catch(e){}}
+function load(){try{var s=JSON.parse(global.localStorage.getItem(KEY));
+  if(!s||typeof s!=='object'||Array.isArray(s))return {};
+  if(!s.status||typeof s.status!=='object'||Array.isArray(s.status))s.status={};
+  if(!Array.isArray(s.audit))s.audit=[];return s;}catch(e){return {status:{},audit:[]};}}
+function save(s){try{global.localStorage.setItem(KEY,JSON.stringify(s));}catch(e){}}
 function statusOf(m){var s=load();return (s.status&&s.status[m])||CALENDAR[m-1].status;}
 function setStatus(month,status,approved){
+  if(!(month>=1&&month<=12))return {ok:false,reason:'月份需為 1～12'};
   if(STATUSES.indexOf(status)<0)return {ok:false,reason:'未知狀態'};
   if((status==='LIVE'||status==='SCHEDULED'||status==='RELEASE READY')&&!approved)
     return {ok:false,reason:'正式發行須製作人批准（勾選批准後再設定）'};
@@ -131,11 +135,16 @@ function validate(){
   if(BIRTHDAYS.length!==5)errs.push('birthdays!=5');
   return errs;
 }
+global.AstraOps={SCALES:SCALES,STATUSES:STATUSES,CALENDAR:CALENDAR,
+ BIRTHDAYS:BIRTHDAYS,POOLS:POOLS,WORKFLOW:WORKFLOW,VERSIONS:VERSIONS,
+ statusOf:statusOf,setStatus:setStatus,validate:validate};
+if(typeof module!=='undefined'&&module.exports)module.exports=global.AstraOps;
+if(typeof document==='undefined')return;
 /* ---- panel UI ---- */
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){
   return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 var css=document.createElement('style');css.id='astra-ops-css';
-css.textContent='.aop-wrap{position:fixed;inset:0;z-index:9998;display:none;align-items:flex-start;justify-content:center;background:rgba(10,6,24,.72);padding:44px 10px 10px;box-sizing:border-box}'+
+css.textContent='.aop-wrap{position:fixed;inset:0;z-index:99992;display:none;align-items:flex-start;justify-content:center;background:rgba(10,6,24,.72);padding:44px 10px 10px;box-sizing:border-box}'+
  '.aop-panel{width:min(1100px,100%);max-height:calc(100dvh - 64px);overflow:auto;background:linear-gradient(160deg,#241647,#120b2a);color:#f3efff;border:1px solid rgba(196,167,255,.5);border-radius:18px;padding:16px;box-sizing:border-box}'+
  '.aop-head{display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:-16px;background:#1d1240;padding:10px 0;z-index:2}'+
  '.aop-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.aop-tab,.aop-act{min-height:42px;padding:8px 14px;border-radius:999px;border:1px solid rgba(196,167,255,.55);background:rgba(88,62,160,.55);color:#fff;font-weight:700;cursor:pointer}'+
@@ -220,4 +229,4 @@ function openPanel(){wrap.style.display='flex';render();}
 global.AstraOps={open:openPanel,SCALES:SCALES,STATUSES:STATUSES,CALENDAR:CALENDAR,
  BIRTHDAYS:BIRTHDAYS,POOLS:POOLS,WORKFLOW:WORKFLOW,VERSIONS:VERSIONS,
  statusOf:statusOf,setStatus:setStatus,validate:validate};
-})(window);
+})(typeof window!=='undefined'?window:globalThis);

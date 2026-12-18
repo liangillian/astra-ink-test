@@ -54,10 +54,17 @@ var ANNUAL = [['團體週年 8/12','直播・感謝信・回顧・特別曲・�
   ['季節活動','春季出遊・夏日音樂祭・秋季藝術・冬季旅行・年末舞台・新年企劃']];
 function defaults() { return { comebackStage: 0, released: {}, chart: {}, fanStage: 0,
   merch: {}, social: [], video: {}, events: {}, tour: {}, archive: [], log: [],
-  promo: 10, fame: 20, fans: 15, quality: 30, stage: 20 }; }
-function load() { try { var s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (!s) return defaults();
-  var d = defaults(); Object.keys(d).forEach(function (k) { if (s[k] !== undefined) d[k] = s[k]; }); return d; }
-  catch (e) { return defaults(); } }
+  promo: 10, fame: 20, fans: 15, quality: 30, stage: 20, lastShowDate: '' }; }
+function load() { try { var s = JSON.parse(localStorage.getItem(KEY) || 'null');
+  if (!s || typeof s !== 'object' || Array.isArray(s)) return defaults();
+  var d = defaults(); Object.keys(d).forEach(function (k) { var v = s[k]; if (v === undefined) return;
+    if (Array.isArray(d[k])) { if (Array.isArray(v)) d[k] = v; }
+    else if (d[k] && typeof d[k] === 'object') { if (v && typeof v === 'object' && !Array.isArray(v)) d[k] = v; }
+    else if (typeof d[k] === 'number') { if (typeof v === 'number' && isFinite(v)) d[k] = v; }
+    else if (typeof v === typeof d[k]) d[k] = v; });
+  d.comebackStage = Math.max(0, Math.min(COMEBACK.length - 1, d.comebackStage | 0));
+  d.fanStage = Math.max(0, Math.min(FAN_STAGES.length - 1, d.fanStage | 0));
+  return d; } catch (e) { return defaults(); } }
 var S = (typeof localStorage !== 'undefined') ? load() : defaults();
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -85,7 +92,9 @@ function chartRank() { /* deterministic logic, never AI-invented; rivals can win
     .sort(function (a, b) { return b[1] - a[1]; });
   return rows.map(function (r, i) { return (i + 1) + '. ' + r[0] + '（' + r[1] + '）'; }).join('；');
 }
-function musicShow() { var w = CONFIG.showWeights;
+function musicShow() { var today = new Date().toISOString().slice(0, 10);
+  if (S.lastShowDate === today) return '本週舞台已參加並結算，下週再參加新的音樂節目舞台。';
+  S.lastShowDate = today; var w = CONFIG.showWeights;
   var score = S.quality * w.audio + S.fame * w.sales + S.stage * w.stage + S.fans * w.fans;
   S.events['music-show'] = (S.events['music-show'] || 0) + 1;
   S.archive.push('音樂節目舞台紀錄（累計 ' + S.events['music-show'] + ' 次）');
@@ -106,10 +115,14 @@ function advanceFan() {
 }
 function socialPost(text, visibility) {
   if (visibility === 'private') return '私人內容不進公開社群（戀愛、家世、住址、未公開企劃皆隔離）。';
-  S.social.push(String(text).slice(0, 120)); save();
+  var t = String(text).slice(0, 120);
+  if (S.social[S.social.length - 1] === t) return '這則動態剛發布過，不重複發布相同內容。';
+  S.social.push(t); save();
   return '已發布公開動態，粉絲反應多元並存，負評不全是惡意。';
 }
 function planTour(city) {
+  if (!CITIES.some(function (c) { return c[0] === city; })) return '找不到巡演城市。';
+  if (S.tour[city]) return city + ' 巡演已企劃，不重複結算。';
   S.tour[city] = true; S.archive.push('巡演企劃：' + city); save();
   return '已企劃 ' + city + ' 巡演：規模場次票價粉絲周邊由你參與，票務行政由公司執行；不要求走遍五城。';
 }
@@ -119,7 +132,7 @@ global.AstraIndustry = { config: CONFIG, data: { groups: GROUPS, works: WORKS, d
     socialPost: socialPost, planTour: planTour }, state: function () { return S; } };
 if (typeof document === 'undefined') return;
 var css = document.createElement('style');
-css.textContent = '#aid-panel{position:fixed;inset:0;background:rgba(10,6,28,.72);z-index:9998;display:none;align-items:flex-start;justify-content:center;padding:44px 10px 10px;box-sizing:border-box}' +
+css.textContent = '#aid-panel{position:fixed;inset:0;background:rgba(10,6,28,.72);z-index:99992;display:none;align-items:flex-start;justify-content:center;padding:44px 10px 10px;box-sizing:border-box}' +
 '#aid-card{background:#17102e;color:#f2ecff;border:1px solid #7a5fd0;border-radius:16px;max-width:920px;width:100%;max-height:calc(100dvh - 64px);overflow:auto;padding:16px;box-sizing:border-box}' +
 '.aid-muted{color:#c9bdf0;font-size:14px;line-height:1.6}.aid-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}' +
 '.aid-tab,.aid-act{background:#2a1c52;color:#f2ecff;border:1px solid #7a5fd0;border-radius:10px;padding:8px 12px;cursor:pointer;margin:2px}' +
@@ -166,7 +179,9 @@ function render() {
       '<h3>音樂節目</h3><p class="aid-muted">出道/回歸/合作/一位/安可/年末舞台；節目名主持 PENDING。</p>' +
       '<button class="aid-act" id="aid-show">參加本週舞台</button>';
     b.querySelector('#aid-cb').onclick = function () { msg(advanceComeback()); render(); };
-    b.querySelector('#aid-promo').onclick = function () { S.promo += 2; save();
+    b.querySelector('#aid-promo').onclick = function () {
+      if (S.promo >= 30) { msg('宣傳投入已達本期上限（候選值），榜單回到作品與舞台本身。'); return; }
+      S.promo = Math.min(30, S.promo + 2); save();
       msg('宣傳投入提升，榜單依品質知名度粉絲舞台綜合計算，不刷榜。'); render(); };
     b.querySelector('#aid-show').onclick = function () { msg(musicShow()); render(); };
   } else if (cur === 'orbit') {
@@ -208,8 +223,9 @@ function render() {
     b.querySelectorAll('[data-city]').forEach(function (x) { x.onclick = function () {
       msg(planTour(x.dataset.city)); render(); }; });
     b.querySelector('#aid-fanmeet').onclick = function () {
+      var firstMeet = !S.events['fanmeet'];
       S.events['fanmeet'] = (S.events['fanmeet'] || 0) + 1;
-      S.archive.push('粉絲見面會企劃'); save(); render();
+      if (firstMeet) S.archive.push('粉絲見面會企劃'); save(); render();
       msg('見面會已企劃：演出問答遊戲合照簽名來信，許星遙等粉絲有自己的生活成長。'); };
   } else {
     b.innerHTML = '<h3>年度頒獎（不包辦，他團也可得獎）</h3>' + boxes(AWARDS) +

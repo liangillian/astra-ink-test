@@ -18,7 +18,7 @@ var CITIES = [
   ['霧嶺 Mistvale', '山林溫泉與冬季景觀', false],
   ['晞和 Solenne', '藝術、音樂與人文城市', false]
 ];
-var NAME_FIX = (global.AstraCanon && global.AstraCanon.CANON.forbiddenAliases) || { '星璃': '澄曜', '霧港': '璟川', '雪嶺': '霽洲', '璃砂': '霧嶺', '晨汐': '晞和', '星墨娛樂': '星蝕方舟娛樂' };
+var NAME_FIX = (global.AstraCanon && global.AstraCanon.CANON.forbiddenAliases) || { '星璃': '澄曜', '霧港': '璟川', '雪嶺': '霽洲', '璃砂': '霧嶺', '晨汐': '晞和', '星墨娛樂': '星蝕方舟娛樂', '企劃助理': '經紀人' };
 if (global.AstraCanon) { CITIES = global.AstraCanon.CANON.cities.map(function(c){return [c.name+' '+c.en, c.role, c.unlocked]}); }
 /* Approved outline beats only. Formal dialogue is NOT written here: status DRAFT. */
 var CHAPTERS = [
@@ -103,7 +103,8 @@ function fixNames(text) {
   return out;
 }
 var api = { VERSION: VERSION, MEMBERS: MEMBERS, CITIES: CITIES, CHAPTERS: CHAPTERS, ARCHIVE: ARCHIVE, HEART: HEART,
-  defaults: defaults, merge: merge, stageFor: stageFor, canKnow: canKnow, confess: confess, addMemory: addMemory, fixNames: fixNames };
+  defaults: defaults, merge: merge, stageFor: stageFor, canKnow: canKnow, confess: confess, addMemory: addMemory, fixNames: fixNames,
+  open: function () {} /* browser layer replaces with real panel opener */ };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 global.AstraCore = api;
 if (typeof document === 'undefined') return;
@@ -130,7 +131,7 @@ css.textContent =
 '#au-card{max-height:calc(100dvh - 84px)!important;overflow-y:auto!important;overscroll-behavior:contain}' +
 '#au-close{flex:0 0 auto!important;width:auto!important;min-width:76px;height:42px;white-space:nowrap;padding:9px 18px!important}' +
 '#ac-btn{position:fixed;right:14px;bottom:148px;z-index:129;background:linear-gradient(135deg,#3b2a7a,#7a62d6);color:#fff;border:1px solid #d9c8ff;border-radius:999px;padding:10px 16px;font-weight:700;cursor:pointer;box-shadow:0 6px 24px rgba(80,40,180,.4)}' +
-'#ac-panel{position:fixed;inset:0;z-index:141;background:rgba(12,8,32,.74);display:none;align-items:flex-start;justify-content:center;padding:56px 14px 14px;box-sizing:border-box}' +
+'#ac-panel{position:fixed;inset:0;z-index:99993;background:rgba(12,8,32,.74);display:none;align-items:flex-start;justify-content:center;padding:56px 14px 14px;box-sizing:border-box}' +
 '#ac-card{background:linear-gradient(180deg,#241a4d,#171233);color:#f3efff;border:1px solid #8f76e8;border-radius:20px;width:100%;max-width:860px;max-height:calc(100dvh - 84px);overflow-y:auto;overscroll-behavior:contain;padding:18px;box-sizing:border-box}' +
 '#ac-head{position:sticky;top:-18px;background:#241a4d;padding:10px 0 8px;z-index:2;display:flex;justify-content:space-between;align-items:flex-start;gap:12px}' +
 '#ac-close{flex:0 0 auto;width:auto;min-width:76px;height:42px;white-space:nowrap;background:#b388ff;color:#1c123f;border:0;border-radius:999px;padding:9px 18px;font-weight:800;cursor:pointer}' +
@@ -148,7 +149,9 @@ btn.setAttribute('aria-label', '開啟新版核心：主線架構、星墨日常
 var panel = document.createElement('div'); panel.id = 'ac-panel'; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'ASTRA:INK 新版核心');
 panel.innerHTML = '<div id="ac-card"><div id="ac-head"><div><h2 style="margin:0">ASTRA:INK 新版核心</h2><div class="ac-muted">測試服施工中｜正式台詞與數值未確認處標示 DRAFT／候選，不冒充完成</div></div><button id="ac-close">關閉</button></div><div class="ac-tabs" id="ac-tabs"></div><div id="ac-body"></div></div>';
 document.body.appendChild(btn); document.body.appendChild(panel);
-btn.onclick = function () { panel.style.display = 'flex'; render(); };
+function openPanel() { panel.style.display = 'flex'; render(); }
+api.open = openPanel; global.AstraCore = api;
+btn.onclick = openPanel;
 panel.querySelector('#ac-close').onclick = function () { panel.style.display = 'none'; };
 panel.addEventListener('click', function (e) { if (e.target === panel) panel.style.display = 'none'; });
 
@@ -219,13 +222,23 @@ function injectEntry() {
   if (document.getElementById('ac-entry')) return;
   var main = document.querySelector('main') || document.body;
   var e = document.createElement('button'); e.id = 'ac-entry'; e.className = 'ac-entry';
-  e.textContent = '星墨日常・新版核心'; e.onclick = function () { panel.style.display = 'flex'; render(); };
+  e.textContent = '星墨日常・新版核心'; e.onclick = openPanel;
   main.insertBefore(e, main.firstChild);
 }
 /* Correct legacy wrong names anywhere they render (cached/old modules). */
 function fixDomNames() {
   var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   var n; while ((n = walker.nextNode())) { var v = fixNames(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; }
+  /* Old terms also hide in attributes (aria-label/title/placeholder), which
+     text-node fixing never reaches — screen readers and tooltips included. */
+  document.querySelectorAll('[aria-label],[title],[placeholder]').forEach(function (el) {
+    ['aria-label', 'title', 'placeholder'].forEach(function (attr) {
+      var cur = el.getAttribute(attr);
+      if (!cur) return;
+      var fixed = fixNames(cur);
+      if (fixed !== cur) el.setAttribute(attr, fixed);
+    });
+  });
 }
 var queued = false;
 new MutationObserver(function () {
