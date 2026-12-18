@@ -56,10 +56,7 @@ function fixImg(img){
   if(/icon-star-coin\.webp/.test(src)){img.src=starCoin;img.dataset.abpFixed='icon';return;}
   if(/\/assets\/cutout-(viren|silas|nova|noir)\.webp/.test(src)){img.src=fallback;img.dataset.abpFixed='cutout';return;}
 }
-document.addEventListener('error',function(ev){
-  var t=ev.target;
-  if(t&&t.tagName==='IMG'&&!t.dataset.abpFallback){t.dataset.abpFallback='1';fixImg(t);if(!t.dataset.abpFixed)t.src=fallback;}
-},true);
+/* 圖片 error 由 index 修復鏈處理（重試→備援→佔位），此處不搶先換佔位圖 */
 
 var durations={'Ink the Stars':'4:19','Velvet Eclipse':'3:24','Lunar Code':'2:48','Shine Brighter':'3:06','Silent Crown':'2:32','Orbit Line':'3:59','ECLIPSE':'3:26','SUNDAY':'2:54','CHECKMATE':'2:55','OVERHEAT':'3:42','PERFECT PLAN':'3:36','UNSPOKEN':'4:07'};
 function fmt(sec){if(!isFinite(sec)||sec<=0)return '';var m=Math.floor(sec/60),s=Math.floor(sec%60);return m+':'+(s<10?'0':'')+s;}
