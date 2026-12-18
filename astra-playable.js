@@ -32,7 +32,7 @@ function journey(ls){
     {id:'prologue',label:'序章',done:read.indexOf('ch00')>=0,href:'story-new.html#ch00'},
     {id:'mainline',label:'主線・招募篇（已讀 '+read.length+'/'+CHAPTERS+' 章）',done:read.length>=CHAPTERS,href:'story-new.html',note:'從相遇、招募，一路走到出道舞台'},
     {id:'side',label:'支線故事（已讀 '+sideReadCount+'/19 篇）',done:sideReadCount>=19,href:'story-new.html#side-stories',
-     note:read.indexOf('ch02')>=0?'個人、雙人與生活的小故事都在這裡':'讀完第二章後，這些小故事就會展開',locked:read.indexOf('ch02')<0&&sideReadCount===0},
+     note:read.indexOf('ch05')>=0?'個人、雙人與生活的小故事都在這裡':'隨著主線推進，這些小故事會慢慢展開',locked:read.indexOf('ch05')<0&&sideReadCount===0},
     {id:'chat',label:'訊息與聊天',done:false,href:'index.html',note:'在訊息裡和四人聊聊日常'},
     {id:'romance',label:'戀愛・心動',done:false,href:'index.html',
      note:'感情慢慢累積，告白與交往都在這裡',unfinished:true},

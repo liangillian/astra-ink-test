@@ -178,7 +178,19 @@ document.addEventListener("click",function(e){
   var mh=e.target.closest?e.target.closest("#astra-main-home [data-mh]"):null;
   if(mh&&LOCK_MH[mh.dataset.mh]){
     e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
-    openLockModal(LOCK_MH[mh.dataset.mh]);
+    openLockModal(LOCK_MH[mh.dataset.mh]);return;
+  }
+  /* 主頁其他卡片（無 data-mh）同樣攔截，避免抽卡等繞過鎖定 */
+  var btn=e.target.closest?e.target.closest("button,a,[role='button']"):null;
+  if(btn){
+    var bt=((btn.getAttribute("aria-label")||"")+" "+(btn.textContent||"")).trim();
+    var names=["探索","訊息","抽卡","行程","收藏"];
+    for(var i=0;i<names.length;i++){
+      if(bt.indexOf(names[i])===0||bt.indexOf(names[i]+" ")>=0&&bt.indexOf("完成第一章")>=0){
+        e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+        openLockModal(names[i]);return;
+      }
+    }
   }
 },true);
 document.addEventListener("keydown",function(e){
@@ -287,6 +299,18 @@ function scan(){
     var journey=document.querySelector('#astra-main-home [data-aef="journey"]');
     if(journey&&!journey.getAttribute("aria-label"))
       journey.setAttribute("aria-label","開啟完整體驗旅程，依主線進度接著下一步");
+    /* 名字／藝名欄位備註（欄位後方小字） */
+    document.querySelectorAll('input[placeholder="請輸入名字"],input[placeholder="請輸入藝名"]').forEach(function(inp){
+      var host=inp.closest("label")||inp;
+      var nxt=host.nextElementSibling;
+      if(nxt&&nxt.classList&&nxt.classList.contains("astra-field-note"))return;
+      var note=document.createElement("span");
+      note.className="astra-field-note";
+      note.textContent=inp.placeholder==="請輸入名字"
+        ?"此欄僅限中文 1–2 字":"中英 1–12 字";
+      note.style.cssText="display:block;margin:.3rem .2rem 0;font-size:.78rem;font-weight:700;color:rgba(245,239,228,.62);text-align:left";
+      if(host.parentNode)host.parentNode.insertBefore(note,host.nextSibling);
+    });
   }catch(e){}
 }
 var q=false;
@@ -297,19 +321,27 @@ new MutationObserver(function(){
 document.addEventListener("DOMContentLoaded",scan);
 setTimeout(scan,800);setTimeout(scan,2200);
 
-/* ---- 取名防呆：名字只留1-2中文字（貼上全名自動去顧）、藝名只留中英1-12 ---- */
-document.addEventListener("input",function(e){
+/* ---- 取名防呆：名字只留1-2中文字（貼上全名自動去顧）、藝名中英1-12 ---- */
+/* 藝名允許中文與英文字母（全形英文自動轉半形）；組字中不攔截，避免 iOS 中文鍵盤打英文被清掉 */
+function cleanNameInput(e){
+  if(e.isComposing)return;
   var el=e.target;
   if(!el||el.tagName!=="INPUT")return;
   var ph=el.getAttribute("placeholder")||"";
   var label=el.getAttribute("aria-label")||"";
   var v=el.value||"",nv=v;
-  if(ph.indexOf("顧｜請輸入名字")>=0||/姓氏固定為顧/.test(label)){
+  var isStage=ph.indexOf("藝名")>=0||label.indexOf("藝名")>=0||
+    el.getAttribute("data-anf")==="preferred"||el.id==="au-stage";
+  var isName=!isStage&&(ph.indexOf("請輸入名字")>=0||label.indexOf("經紀人姓名")>=0||
+    el.getAttribute("data-anf")==="name"||el.id==="au-name");
+  if(isName){
     nv=v.replace(/[^\u4e00-\u9fff\u3400-\u4dbf]/g,"");
     if(nv.length>1&&nv.charAt(0)==="顧")nv=nv.slice(1);
     nv=nv.slice(0,2);
-  }else if(/經紀人藝名/.test(ph)||/經紀人藝名/.test(label)){
-    nv=v.replace(/[^\u4e00-\u9fff\u3400-\u4dbfA-Za-z]/g,"").slice(0,12);
+  }else if(isStage){
+    nv=v.replace(/[\uff21-\uff3a\uff41-\uff5a]/g,function(c){
+      return String.fromCharCode(c.charCodeAt(0)-0xfee0);});
+    nv=nv.replace(/[^\u4e00-\u9fff\u3400-\u4dbfA-Za-z]/g,"").slice(0,12);
   }else return;
   if(nv!==v){
     var pos=Math.max(0,(el.selectionStart||nv.length)-(v.length-nv.length));
@@ -318,7 +350,9 @@ document.addEventListener("input",function(e){
     try{el.setSelectionRange(pos,pos);}catch(err){}
     el.dispatchEvent(new Event("input",{bubbles:true}));
   }
-},true);
+}
+document.addEventListener("input",cleanNameInput,true);
+document.addEventListener("compositionend",cleanNameInput,true);
 /* ---- 抽卡保底明示：機率/十連/50抽/跨池繼承/古風例外，常駐可見 ---- */
 function pityNote(){
   var g=document.querySelector(".pg-gacha");

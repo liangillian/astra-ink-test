@@ -111,8 +111,8 @@
     return read.indexOf(sec)>=0||read.indexOf(CHAPTERS[i-1])>=0;
   }
   /* 支線逐篇門檻防劇透：戀愛/家世/歌曲後期內容不因讀完第二章全開 */
-  var SIDE_REQ={"side.growth01":"ch08","side.growth02":"ch08",
-    "side.growth03":"ch08","side.growth04":"ch08",
+  var SIDE_REQ={"side.growth01":"ch12","side.growth02":"ch12",
+    "side.growth03":"ch12","side.growth04":"ch12",
     "side.duo01":"ch09","side.duo02":"ch09","side.duo03":"ch09",
     "side.duo04":"ch09","side.duo05":"ch09","side.duo06":"ch09",
     "side.romance01":"ch12","side.romance02":"ch12",
@@ -617,7 +617,7 @@
              按鈕留在原地（反應就在下面），同組互斥以 key 順序分組：
              key 回到 A 或倒退即新的一組。 */
           var o2=parseOptionLine(text);
-          if(!sec._snGroup||o2.key==="A"||o2.key<=sec._snLastKey){
+          if(sec._snGroup===undefined||o2.key==="A"||o2.key<=sec._snLastKey){
             sec._snGroup=(groupsBySec[secId]=groupsBySec[secId]||[]).length;
             groupsBySec[secId].push(secId+"#"+sec._snGroup);
           }
@@ -680,7 +680,7 @@
       }
       var rw=chapterReward(secId);
       var r=award(ls,rw.claimId,rw.amount,rw.source);
-      recordMemory(secId,CH_TITLES[CHAPTERS.indexOf(secId)]+"《"+titleOf(sec)+"》");
+      recordMemory(secId,titleOf(sec));
       var msg="本章讀完・"+awardMsg(r,rw.amount);
       if(mainRead().length>=CHAPTERS.length){
         var cr=completeReward();
