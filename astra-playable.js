@@ -35,11 +35,11 @@ function journey(ls){
      note:read.indexOf('ch02')>=0?'已解鎖可讀':'讀完第二章後解鎖，避免劇透',locked:read.indexOf('ch02')<0&&sideReadCount===0},
     {id:'chat',label:'角色互動與聊天',done:false,href:'index.html',note:'訊息分頁；AI聊天需登入，未登入為關鍵字回覆'},
     {id:'romance',label:'戀愛養成（好感/告白/交往）',done:false,href:'index.html',
-     note:'架構已接、數值候選未定案；告白CG與語音待素材',unfinished:true},
+     note:'依主線與好感進度逐步開放',unfinished:true},
     {id:'management',label:'經紀經營',done:!!mgmt,href:'index.html',note:'主頁「經紀經營」入口，進度獨立保存'},
     {id:'gacha',label:'抽卡（SSR3%/SR17%/R80%，真扣星墨）',done:cardCount>0,href:'index.html',note:'抽卡分頁；餘額不足不能抽'},
     {id:'collection',label:'收藏（已持有 '+cardCount+'）',done:cardCount>0,href:'index.html',note:'收藏分頁，未持有調暗不可放大'},
-    {id:'events',label:'特別活動（3項可玩/7項儲備）',done:!!events,href:'index.html',note:'儲備活動明確標記，未開放不假裝可玩'}
+    {id:'events',label:'特別活動',done:!!events,href:'index.html',note:'活動依進度逐步開放'}
   ];
   var next=steps.filter(function(s){return !s.done&&!s.locked&&!s.unfinished;})[0]||null;
   return {name:name,readCount:read.length,cardCount:cardCount,steps:steps,next:next};

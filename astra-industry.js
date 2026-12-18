@@ -10,9 +10,9 @@ var CONFIG = { candidate: true, chartWeights: { quality: 3, fame: 2, promo: 2, f
 /* Unified IDs: character/group/work/album/event/scene + SE date + visibility. */
 var GROUPS = [
   { id: 'grp-astra', name: 'ASTRA:INK', debut: 'SE127.08.12', fans: 'ORBIT' },
-  { id: 'grp-aquila', name: 'Aquila', debut: 'SE125', fans: 'PENDING' },
-  { id: 'grp-pegasus', name: 'Pegasus', debut: 'PENDING', fans: 'PENDING' },
-  { id: 'grp-delphinus', name: 'Delphinus', debut: 'PENDING', fans: 'PENDING' }
+  { id: 'grp-aquila', name: 'Aquila', debut: 'SE125', fans: '待公開' },
+  { id: 'grp-pegasus', name: 'Pegasus', debut: '待公開', fans: '待公開' },
+  { id: 'grp-delphinus', name: 'Delphinus', debut: '待公開', fans: '待公開' }
 ];
 var WORKS = [
   ['wrk-ink', 'Ink the Stars', '主打', '四人'], ['wrk-velvet', 'Velvet Eclipse', '陸燼中心', '四人'],
@@ -87,7 +87,7 @@ function chartScore(s) { var w = CONFIG.chartWeights;
     s.fans * w.fans + s.stage * w.stage); }
 function chartRank() { /* deterministic logic, never AI-invented; rivals can win */
   var mine = chartScore(S);
-  var rivals = [['Aquila 新作（候選）', 260], ['Pegasus 新作（候選）', 210], ['Delphinus 新作（候選）', 190]];
+  var rivals = [['Aquila 新作', 260], ['Pegasus 新作', 210], ['Delphinus 新作', 190]];
   var rows = rivals.concat([['ASTRA:INK《Ink the Stars》', mine]])
     .sort(function (a, b) { return b[1] - a[1]; });
   return rows.map(function (r, i) { return (i + 1) + '. ' + r[0] + '（' + r[1] + '）'; }).join('；');
@@ -99,7 +99,7 @@ function musicShow() { var today = new Date().toISOString().slice(0, 10);
   S.events['music-show'] = (S.events['music-show'] || 0) + 1;
   S.archive.push('音樂節目舞台紀錄（累計 ' + S.events['music-show'] + ' 次）');
   save();
-  return '本週舞台評分 ' + score + '（音源/銷量/舞台/粉絲候選權重）。一位與年度頒獎分開；獎盃進展示櫃與紀事累計。首次一位劇情待主線確認日期歌曲。';
+  return '本週舞台評分 ' + score + '（音源/銷量/舞台/粉絲綜合）。一位與年度頒獎分開；獎盃進展示櫃與紀事累計。首次一位劇情待主線確認日期歌曲。';
 }
 function advanceComeback() {
   if (S.comebackStage >= COMEBACK.length - 1) { S.comebackStage = 0; save();
@@ -111,7 +111,7 @@ function advanceComeback() {
 function advanceFan() {
   if (S.fanStage >= FAN_STAGES.length - 1) return 'ORBIT 已是共同成長階段，持續週年與紀念內容。';
   S.fanStage++; S.archive.push('ORBIT 粉絲文化：' + FAN_STAGES[S.fanStage]); save();
-  return 'ORBIT 進入「' + FAN_STAGES[S.fanStage] + '」。應援色與應援棒正式外觀待美術與製作人確認。';
+  return 'ORBIT 進入「' + FAN_STAGES[S.fanStage] + '」。應援色與應援棒正式外觀之後公布。';
 }
 function socialPost(text, visibility) {
   if (visibility === 'private') return '私人內容不進公開社群（戀愛、家世、住址、未公開企劃皆隔離）。';
@@ -142,7 +142,7 @@ document.head.appendChild(css);
 var panel = document.createElement('div'); panel.id = 'aid-panel'; panel.setAttribute('role', 'dialog');
 panel.setAttribute('aria-label', '偶像產業音樂與粉絲文化');
 panel.innerHTML = '<div id="aid-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0">產業與粉絲</h2><button class="aid-act" id="aid-close">關閉</button></div>' +
-'<p class="aid-muted">星瀾國娛樂產業・候選名稱數值 PENDING・公開屬共同世界線，私人戀愛隔離・不耗星墨</p>' +
+'<p class="aid-muted">星瀾國娛樂產業・不耗星墨</p>' +
 '<div class="aid-tabs" id="aid-tabs"></div><div id="aid-body"></div><p class="aid-muted" id="aid-msg" role="status"></p></div>';
 document.body.appendChild(panel);
 panel.querySelector('#aid-close').onclick = function () { panel.style.display = 'none'; };
@@ -173,23 +173,23 @@ function render() {
   } else if (cur === 'comeback') {
     b.innerHTML = '<h3>回歸週期</h3><p class="aid-muted">目前：' + esc(COMEBACK[S.comebackStage]) + '</p>' +
       '<button class="aid-act" id="aid-cb">推進回歸</button>' +
-      '<h3>音樂排行榜（邏輯計算，候選權重）</h3><p class="aid-muted">' + esc(CHARTS.join('、')) +
-      '（正式名稱 PENDING）<br>' + esc(chartRank()) + '</p>' +
+      '<h3>音樂排行榜</h3><p class="aid-muted">' + esc(CHARTS.join('、')) +
+      '<br>' + esc(chartRank()) + '</p>' +
       '<button class="aid-act" id="aid-promo">加強宣傳企劃</button>' +
-      '<h3>音樂節目</h3><p class="aid-muted">出道/回歸/合作/一位/安可/年末舞台；節目名主持 PENDING。</p>' +
+      '<h3>音樂節目</h3><p class="aid-muted">出道/回歸/合作/一位/安可/年末舞台；節目與主持之後公布。</p>' +
       '<button class="aid-act" id="aid-show">參加本週舞台</button>';
     b.querySelector('#aid-cb').onclick = function () { msg(advanceComeback()); render(); };
     b.querySelector('#aid-promo').onclick = function () {
-      if (S.promo >= 30) { msg('宣傳投入已達本期上限（候選值），榜單回到作品與舞台本身。'); return; }
+      if (S.promo >= 30) { msg('宣傳投入已達本期上限，榜單回到作品與舞台本身。'); return; }
       S.promo = Math.min(30, S.promo + 2); save();
       msg('宣傳投入提升，榜單依品質知名度粉絲舞台綜合計算，不刷榜。'); render(); };
     b.querySelector('#aid-show').onclick = function () { msg(musicShow()); render(); };
   } else if (cur === 'orbit') {
-    b.innerHTML = '<h3>ORBIT 粉絲俱樂部（候選 ORBIT OFFICIAL FANCLUB）</h3><p class="aid-muted">目前：' +
+    b.innerHTML = '<h3>ORBIT 粉絲俱樂部</h3><p class="aid-muted">目前：' +
       esc(FAN_STAGES[S.fanStage]) + '。玩家是經紀人，後台查看活動公告反應。</p>' +
       '<button class="aid-act" id="aid-fan">推進粉絲文化</button>' +
       '<h3>應援棒設計會議</h3><p class="aid-muted">夏曜安：「可以做成星星的形狀嗎？」陸燼：「不要太大。」' +
-      '白予澈：「星軌與標誌結合更有辨識度。」沈律衡：「先確認重量、續航和成本。」正式外觀應援色 PENDING。</p>' +
+      '白予澈：「星軌與標誌結合更有辨識度。」沈律衡：「先確認重量、續航和成本。」正式外觀與應援色之後公布。</p>' +
       '<h3>官方周邊</h3>' + boxes(MERCH.map(function (m) {
         return [m, S.merch[m] ? '已企劃收藏' : '成員參與設計，整合收藏紀事展示櫃',
           '<button class="aid-act" data-merch="' + esc(m) + '">企劃</button>']; }));
@@ -203,10 +203,10 @@ function render() {
       '<button class="aid-act" id="aid-post">發布日常動態</button>' +
       '<p class="aid-muted">夏曜安宿舍甜點照：「今天的練習結束！」陸燼：「冰箱裡剩下那個也是你的？」' +
       '沈律衡：「已經被吃掉了。」白予澈：「先確認燼的房間。」</p>' +
-      '<h3>ASTRA:ON 影音中心（候選名）</h3>' + boxes(VIDEO_CATS.map(function (v) {
+      '<h3>ASTRA:ON 影音中心</h3>' + boxes(VIDEO_CATS.map(function (v) {
         return [v[0], v[1] + '（紀錄 ' + (S.video[v[0]] || 0) + '）',
           '<button class="aid-act" data-vid="' + v[0] + '">新增紀錄</button>']; })) +
-      '<p class="aid-muted">無真影片不標完成；團綜候選《OFF ORBIT》、直播模擬聊天室、見面會簽名會整合於此與行程。許星遙為連續性粉絲NPC。</p>';
+      '<p class="aid-muted">團綜《OFF ORBIT》、直播聊天室、見面會簽名會整合於此與行程。</p>';
     b.querySelector('#aid-post').onclick = function () {
       msg(socialPost('成員日常動態（公開）', 'public')); render(); };
     b.querySelectorAll('[data-vid]').forEach(function (x) { x.onclick = function () {
@@ -219,7 +219,7 @@ function render() {
       '<h3>粉絲見面會與簽名會</h3><p class="aid-muted">專輯簽名・小型見面・問答・遊戲・生日・週年・城市巡迴；' +
       '玩家負責場地流程秩序休息問題紀錄。</p>' +
       '<button class="aid-act" id="aid-fanmeet">企劃見面會</button>' +
-      '<p class="aid-muted">場館正式名容量 PENDING；售票行政由公司執行，紀錄進星墨紀事。</p>';
+      '<p class="aid-muted">售票行政由公司執行，紀錄進星墨紀事。</p>';
     b.querySelectorAll('[data-city]').forEach(function (x) { x.onclick = function () {
       msg(planTour(x.dataset.city)); render(); }; });
     b.querySelector('#aid-fanmeet').onclick = function () {
@@ -229,7 +229,7 @@ function render() {
       msg('見面會已企劃：演出問答遊戲合照簽名來信，許星遙等粉絲有自己的生活成長。'); };
   } else {
     b.innerHTML = '<h3>年度頒獎（不包辦，他團也可得獎）</h3>' + boxes(AWARDS) +
-      '<p class="aid-muted">保留 AMA 年度最佳新人方向；資格日期規則 PENDING。</p>' +
+      '<p class="aid-muted">AMA 年度最佳新人是今年的方向。</p>' +
       '<h3>個人發展（非限制）</h3>' + boxes(SOLO) +
       '<h3>六組雙人與跨團</h3><p class="aid-muted">' + esc(DUOS.join('；')) +
       '。跨團：Aquila舞台、Pegasus音樂、Delphinus合唱、全藝人紀念曲、年末舞台。</p>' +

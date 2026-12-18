@@ -341,13 +341,15 @@ document.head.appendChild(css);
 var wrap=document.createElement('div');wrap.className='aev-wrap';wrap.id='aev-wrap';
 wrap.innerHTML='<div class="aev-panel" role="dialog" aria-label="特別活動與番外 VOL.01">'+
  '<div class="aev-head"><h2>特別活動・番外 VOL.01</h2><button class="aev-act" id="aev-close" style="min-width:76px">關閉</button></div>'+
- '<p class="aev-muted">長期活動儲備庫：先開放低成本三項可玩，其餘儲備分批製作；活動結束可回顧重讀，平行世界與現代記憶隔離。</p>'+
+ '<p class="aev-muted">活動結束可回顧重讀；平行世界與現代記憶隔離。</p>'+
  '<div class="aev-tabs" id="aev-tabs"></div><div id="aev-body"></div></div>';
 document.body.appendChild(wrap);
 wrap.querySelector('#aev-close').onclick=function(){wrap.style.display='none';};
-var TABS=[['all','十項總覽'],['play','可玩活動'],['reserve','儲備活動'],['review','回顧紀事']];
+function isProducerFlag(){try{return /[?&]producer=1/.test(location.search)||localStorage.getItem('astra-producer')==='1';}catch(e){return false;}}
+var TABS=isProducerFlag()?[['all','十項總覽'],['play','可玩活動'],['reserve','儲備活動'],['review','回顧紀事']]:[['play','可玩活動'],['review','回顧紀事']];
 var cur='all',openId=null,openCh=null,nodeIdx=0,extraNodes=[];
 function detail(e){
+  if(!isProducerFlag())return '<p class="aev-muted">'+esc(e.type)+'<br>開放：'+esc(e.unlock)+'<br>角色：'+esc(e.chars)+'</p>';
   return '<p class="aev-muted">'+e.cat+'｜'+esc(e.type)+'｜'+esc(e.status)+'｜'+e.priority+
    (e.worldline==='parallel'?'｜平行世界（隔離）':'｜共同世界線')+
    '<br>故事時間：'+esc(e.storyTime)+'<br>開放：'+esc(e.unlock)+'<br>角色：'+esc(e.chars)+
@@ -369,11 +371,13 @@ function render(){
       var p=progressOf(state,e.id);
       html+='<p class="aev-muted">進度 '+p.done+'／'+p.total+' 章（讀完可回顧重讀）</p><div class="aev-grid">'+
        STORIES[e.id].map(function(ch,i){
-         var done=(state.done[e.id]||{chapters:[]}).chapters.indexOf(i)>=0;
-         return '<button class="aev-card" data-ch="'+i+'"><b>'+esc(ch.title)+'</b><p class="aev-muted">'+(done?'已完成・可回顧':'未讀')+'</p></button>';
+         var doneCh=(state.done[e.id]||{chapters:[]}).chapters;
+         var done=doneCh.indexOf(i)>=0;
+         var open=isProducerFlag()||done||i===0||doneCh.indexOf(i-1)>=0;
+         return '<button class="aev-card" data-ch="'+i+'"'+(open?'':' disabled')+'><b>'+(open?esc(ch.title):'🔒 未解鎖章節')+'</b><p class="aev-muted">'+(done?'已完成・可回顧':open?'未讀':'讀完上一章後解鎖')+'</p></button>';
        }).join('')+'</div>';
     }else{
-      html+='<p class="aev-muted">儲備中：企劃已登錄，程式／美術／音樂尚未完成，不標記為可玩。</p>';
+      html+='<p class="aev-muted">尚未開放，之後公布。</p>';
     }
     b.innerHTML=html;
     b.querySelector('#aev-back').onclick=function(){openId=null;render();};
@@ -389,12 +393,12 @@ function render(){
     return;
   }
   var list=EVENTS.filter(function(e){
+    if(!isProducerFlag())return e.playable;
     return cur==='all'||(cur==='play'?e.playable:!e.playable);});
   b.innerHTML='<div class="aev-grid">'+list.map(function(e){
     var p=e.playable?progressOf(state,e.id):null;
     return '<button class="aev-card" data-ev="'+e.id+'"><b>'+esc(e.name)+'</b>'+
-     '<p class="aev-muted">'+e.cat+'｜'+esc(e.type)+'｜'+(e.playable?'可玩 '+p.done+'／'+p.total:'儲備 '+e.status)+
-     '<br>'+esc(e.chapters)+'</p></button>';
+     '<p class="aev-muted">'+esc(e.type)+'｜'+(e.playable?'可玩 '+p.done+'／'+p.total:'儲備 '+e.status)+'</p></button>';
   }).join('')+'</div>';
   b.querySelectorAll('[data-ev]').forEach(function(x){x.onclick=function(){openId=x.dataset.ev;render();};});
 }

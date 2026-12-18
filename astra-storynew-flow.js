@@ -37,6 +37,7 @@
   var OLD_IDS = ["prologue","ch1","ch2","ch3","ch4","ch5","ch6","ch7","ch8",
                  "ch9","ch10","ch11","ch12","finale"];
   var ALL4 = ["viren","silas","nova","noir"];
+  var CHAPTER_PEOPLE = {"ch00":ALL4,"ch01":["viren","silas"],"ch02":["viren","silas"]};
   var SIDE_PEOPLE = {
     "side.growth01":["viren"],"side.growth02":["silas"],
     "side.growth03":["nova"],"side.growth04":["noir"],
@@ -284,7 +285,7 @@
     return writeJSON(ls,PENDING_EVENT_KEY,q.slice(-60));
   }
   function memoryEvent(sec,title,choiceTexts){
-    var people=SIDE_PEOPLE[sec]||ALL4;
+    var people=CHAPTER_PEOPLE[sec]||SIDE_PEOPLE[sec]||ALL4;
     var content="讀完《"+title+"》";
     if(choiceTexts&&choiceTexts.length)
       content+="；你的選擇："+choiceTexts.join("；");
@@ -445,7 +446,8 @@
     var branchByGroup={};
     function registerBranch(gid,key,el){
       if(!branchByGroup[gid])branchByGroup[gid]={};
-      (branchByGroup[gid][key]=branchByGroup[gid][key]||[]).push(el);
+      var arr=(branchByGroup[gid][key]=branchByGroup[gid][key]||[]);
+      if(arr.indexOf(el)<0)arr.push(el);
       el.classList.add("sn-branch");el.dataset.branchKey=key;
       var saved=st.choices[gid];
       el.hidden=!(saved&&saved.key===key);
@@ -523,6 +525,7 @@
       groupsBySec[secId].push(gid);
       var wrap=document.createElement("div");wrap.className="sn-choices";
       wrap.dataset.choiceGroup=gid;
+      if(anchor.dataset&&anchor.dataset.snBranch)wrap.dataset.snBranch=anchor.dataset.snBranch;
       if(label){var lab=document.createElement("p");
         lab.className="sn-choice-label";lab.textContent=label;wrap.appendChild(lab);}
       options.forEach(function(o){
@@ -619,6 +622,12 @@
     }
     secs.concat(sideSecs).forEach(transformSection);
     secs.concat(sideSecs).forEach(hideBranches);
+    /* 資料層分支標註（成長/雙人多段反應、戀愛告白三分支與交往後日常）：
+       data-sn-branch="secId#groupIdx:key"，未選分支全隱藏、匯合段不標 */
+    document.querySelectorAll("[data-sn-branch]").forEach(function(el){
+      var m=/^(.+):([ABC])$/.exec(el.dataset.snBranch||"");
+      if(m)registerBranch(m[1],m[2],el);
+    });
     cleanDevCopy();
 
     /* ---- 完成列：讀完才標已讀＋發獎＋共同記憶 ---- */
@@ -627,7 +636,14 @@
       return h?h.textContent.trim():sec.id;
     }
     function choicesAnswered(secId){
-      return (groupsBySec[secId]||[]).every(function(g){return !!st.choices[g];});
+      return (groupsBySec[secId]||[]).every(function(g){
+        if(st.choices[g])return true;
+        /* 藏在未選分支裡的選項組（如戀愛交往後日常）不擋讀完 */
+        var w=document.querySelector('.sn-choices[data-choice-group="'+g+'"]');
+        var bm=w&&w.dataset.snBranch&&/^(.+):([ABC])$/.exec(w.dataset.snBranch);
+        if(bm){var sel=st.choices[bm[1]];if(!sel||sel.key!==bm[2])return true;}
+        return false;
+      });
     }
     function choiceTexts(secId){
       return (groupsBySec[secId]||[]).map(function(g){

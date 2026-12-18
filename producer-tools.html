@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ASTRA:INK 製作人測試工具（本機）</title>
+<style>
+  body{font-family:system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;
+    background:#14102a;color:#f2ecff;margin:0;padding:16px;line-height:1.6}
+  main{max-width:880px;margin:0 auto}
+  h1{font-size:1.3rem} h2{font-size:1.05rem;margin:0 0 8px}
+  section{background:#1f1740;border:1px solid #463a7d;border-radius:14px;
+    padding:14px;margin:12px 0}
+  .muted{color:#b9aede;font-size:.9rem}
+  .warn{background:#4a1430;border-color:#a83a6d}
+  button{background:#3a2c72;color:#fff;border:1px solid #8a76e8;border-radius:10px;
+    padding:9px 14px;margin:4px 4px 4px 0;cursor:pointer;font:inherit}
+  button:active{transform:scale(.98)}
+  input,select,textarea{background:#14102a;color:#f2ecff;border:1px solid #6d5bd0;
+    border-radius:8px;padding:8px;font:inherit;max-width:100%;box-sizing:border-box}
+  label{display:inline-block;margin:4px 8px 4px 0}
+  #log{white-space:pre-wrap;background:#0e0a20;border-radius:10px;padding:10px;
+    font-size:.88rem;max-height:260px;overflow:auto}
+  a{color:#d9ccff}
+  .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+</style>
+</head>
+<body>
+<main>
+  <h1>ASTRA:INK 製作人測試工具（測試服・本機）</h1>
+  <p class="muted">只改這台裝置的 localStorage，不連雲端、不影響其他玩家。
+    每次修改前自動快照，可「還原上一步」。一般玩家入口不會連到本頁。</p>
+  <p><a href="index.html">回主頁</a>｜<a href="story-new.html">新版主線</a>｜
+     <a href="studio.html">Story Studio</a></p>
+
+  <div id="locked" hidden>
+    <section class="warn"><h2>未啟用製作人模式</h2>
+      <p>請用 <code>producer-tools.html?producer=1</code> 開啟，或先在本機設定
+      <code>astra-producer=1</code>。這是入口閘門，不是安全邊界；
+      真正的隔離是本頁只寫本機、不寫雲端。</p></section>
+  </div>
+
+  <div id="app" hidden>
+    <section id="cloud-warn" class="warn" hidden>
+      <h2>偵測到雲端登入 session</h2>
+      <p>回主頁時雲端同步可能把本機測試存檔上傳、覆蓋雲端存檔。
+        請先登出，或確認目前是<b>測試帳號</b>再繼續。</p>
+      <label><input type="checkbox" id="ack-cloud">
+        我確認是測試帳號，知道同步可能上傳覆蓋該帳號雲端存檔</label>
+    </section>
+
+    <section><h2>目前狀態</h2><div id="summary" class="muted">讀取中…</div>
+      <div class="row"><button id="btn-refresh">重新讀取</button>
+      <button id="btn-undo">還原上一步</button>
+      <button id="btn-clear-mark">清除測試標記</button></div></section>
+
+    <section><h2>跳章（新版主線 ch00–ch12）</h2>
+      <label>章節 <select id="jump-sec"></select></label>
+      <label>模式 <select id="jump-mode">
+        <option value="read-up-to">讀到此章（含之前）</option>
+        <option value="only">只標此章已讀</option>
+        <option value="clear-all">清除全部章節已讀</option></select></label>
+      <label><input type="checkbox" id="jump-old"> 同步舊引擎章節指標</label>
+      <button id="btn-jump">套用跳章</button>
+      <div class="row" style="margin-top:8px">
+        <label>支線 <select id="side-id"></select></label>
+        <button id="btn-side-read">標支線已讀</button>
+        <button id="btn-side-unread">取消支線已讀</button></div>
+    </section>
+
+    <section><h2>事件觸發</h2>
+      <label>共同記憶內容 <input id="mem-text" size="36"
+        placeholder="例：製作人測試・一起完成彩排"></label>
+      <button id="btn-memory">排入共同記憶事件</button>
+      <p class="muted">回主頁後由聊天層併入共同記憶（id 去重）。</p>
+      <label>活動 <select id="event-id"></select></label>
+      <label>章數 <input id="event-chapters" type="number" value="3" min="1" max="99" style="width:5em"></label>
+      <button id="btn-event">標活動完成</button>
+      <p class="muted">只有 playable 活動可標；章數手動指定，與實際章數不符時進度顯示可能不滿。</p>
+    </section>
+
+    <section><h2>好感調整</h2>
+      <label>成員 <select id="aff-member"></select></label>
+      <label>好感值 <input id="aff-value" type="number" value="100" min="0" max="9999" style="width:7em"></label>
+      <button id="btn-aff">設定好感</button>
+      <span class="muted">同步主存檔 affinity 與 core-v2 affection。門檻參考：30／80／100 告白資格／150／250／400。</span>
+    </section>
+
+    <section><h2>資源調整</h2>
+      <label>模式 <select id="res-mode"><option value="set">設為</option>
+        <option value="add">增減</option></select></label>
+      <label>星墨 <input id="res-starInk" type="number" style="width:8em"></label>
+      <label>星幣 <input id="res-starCoins" type="number" style="width:7em"></label>
+      <label>碎片 <input id="res-shards" type="number" style="width:7em"></label>
+      <label>保底計數 <input id="res-pitySsr" type="number" style="width:6em"></label>
+      <label>行動點 <input id="res-ap" type="number" style="width:5em"></label>
+      <label>全員體力 <input id="res-energyAll" type="number" style="width:5em"></label>
+      <label>全員心情 <input id="res-moodAll" type="number" style="width:5em"></label>
+      <button id="btn-res">套用資源</button>
+      <p class="muted">空白欄位不改。星墨變動會寫 ledger，來源標「製作人測試工具（本機）」。</p>
+    </section>
+
+    <section><h2>時間推進</h2>
+      <label>天數 <input id="time-days" type="number" value="1" min="1" max="365" style="width:6em"></label>
+      <label>模式 <select id="time-mode">
+        <option value="direct">直接推進（行動點補滿）</option>
+        <option value="simulate">模擬跨日（下次開主頁自然結算）</option></select></label>
+      <button id="btn-time">推進時間</button>
+    </section>
+
+    <section><h2>結局測試預設</h2>
+      <button id="btn-end-main">主線全章完成</button>
+      <label>戀愛線成員 <select id="end-member"></select></label>
+      <button id="btn-end-romance">戀愛結局預設（好感400＋告白接受）</button>
+      <button id="btn-end-reset">取消完成標記</button>
+      <p class="muted">測試標記，非正史結局判定；完成獎勵不自動發放。</p>
+    </section>
+
+    <section><h2>測試存檔管理</h2>
+      <label>槽位名稱 <input id="slot-name" placeholder="例：ch08-好感100"></label>
+      <button id="btn-slot-save">存入槽位</button>
+      <div id="slot-list" class="muted"></div>
+      <div class="row">
+        <button id="btn-export">匯出全部本機存檔 JSON</button>
+        <label>匯入 <input id="import-file" type="file" accept="application/json"></label>
+      </div>
+      <p class="muted">槽位與匯出排除雲端 session 與私人設定鍵。還原前自動快照，可還原上一步。</p>
+    </section>
+
+    <section><h2>操作紀錄</h2><div id="log"></div></section>
+  </div>
+</main>
+<script src="astra-producer-tools.js"></script>
+<script>
+(function () {
+  "use strict";
+  var T = window.AstraProducerTools, ls = window.localStorage;
+  var locked = document.getElementById("locked"), app = document.getElementById("app");
+  if (!T.isProducer(location.search, ls)) { locked.hidden = false; return; }
+  app.hidden = false;
+  var $ = function (id) { return document.getElementById(id); };
+  function opts() { return { ackCloud: $("ack-cloud").checked }; }
+  function log(msg) {
+    var el = $("log");
+    el.textContent = "[" + new Date().toLocaleTimeString() + "] " + msg + "\n" + el.textContent;
+  }
+  function show(r) {
+    log(r && r.ok ? "完成：" + JSON.stringify(r) : "未執行：" + ((r && (r.message || r.error)) || r));
+    refresh();
+  }
+  function fill(sel, items) {
+    items.forEach(function (it) {
+      var o = document.createElement("option");
+      o.value = it[0]; o.textContent = it[1]; sel.appendChild(o);
+    });
+  }
+  fill($("jump-sec"), T.CHAPTERS.map(function (c, i) {
+    return [c, (i === 0 ? "序章" : "第" + i + "章") + "（" + c + "）"];
+  }));
+  fill($("side-id"), T.SIDES.map(function (s) { return [s, s]; }));
+  fill($("event-id"), T.EVENTS.map(function (e) {
+    return [e.id, e.name + (e.playable ? "" : "（未 playable）")];
+  }));
+  var memberItems = T.MEMBERS.map(function (m) { return [m.saveId, m.name]; });
+  fill($("aff-member"), memberItems); fill($("end-member"), memberItems);
+
+  function refresh() {
+    var s = T.summary(ls);
+    $("cloud-warn").hidden = !s.cloudSession;
+    $("summary").textContent = !s.hasSave
+      ? "尚無主存檔：先進遊戲登記一次，再回來調整。章節已讀：" +
+        (s.chaptersRead.join("、") || "無")
+      : "玩家「" + (s.playerName || "未登記") + "」｜第 " + s.day + " 天｜行動點 " + s.ap +
+        "｜星墨 " + s.starInk + "｜主線完成標記 " + (s.storyCompleted ? "是" : "否") +
+        "｜章節已讀 " + (s.chaptersRead.join("、") || "無") +
+        "｜續讀位置 " + (s.lastChapter || "無") +
+        "｜好感 " + s.affinity.map(function (a) { return a.name + " " + a.value; }).join("、") +
+        "｜測試標記 " + (s.marked ? "有" : "無") +
+        "｜可還原快照 " + s.backupCount + " 份" +
+        (s.lastBackup ? "（最近：" + s.lastBackup + "）" : "");
+    var list = $("slot-list"); list.innerHTML = "";
+    if (!s.slots.length) list.textContent = "尚無槽位。";
+    s.slots.forEach(function (slot) {
+      var row = document.createElement("div");
+      row.textContent = slot.name + "（" + slot.at + "，" + slot.keys + " 鍵）";
+      var rb = document.createElement("button"); rb.textContent = "還原";
+      rb.onclick = function () {
+        if (confirm("還原槽位「" + slot.name + "」？目前狀態會先快照，可還原上一步。"))
+          show(T.restoreSlot(ls, slot.name, opts()));
+      };
+      var db = document.createElement("button"); db.textContent = "刪除";
+      db.onclick = function () {
+        if (confirm("刪除槽位「" + slot.name + "」？")) show(T.deleteSlot(ls, slot.name, opts()));
+      };
+      row.appendChild(rb); row.appendChild(db); list.appendChild(row);
+    });
+  }
+  $("btn-refresh").onclick = refresh;
+  $("btn-undo").onclick = function () { show(T.undoLast(ls, opts())); };
+  $("btn-clear-mark").onclick = function () { show(T.clearMark(ls, opts())); };
+  $("btn-jump").onclick = function () {
+    var mode = $("jump-mode").value;
+    if (mode === "clear-all" && !confirm("清除全部章節已讀？（可還原上一步）")) return;
+    var o = opts(); o.oldEngine = $("jump-old").checked;
+    show(T.jumpChapter(ls, $("jump-sec").value, mode, o));
+  };
+  $("btn-side-read").onclick = function () { show(T.setSideRead(ls, $("side-id").value, true, opts())); };
+  $("btn-side-unread").onclick = function () { show(T.setSideRead(ls, $("side-id").value, false, opts())); };
+  $("btn-memory").onclick = function () { show(T.triggerMemory(ls, $("mem-text").value, null, opts())); };
+  $("btn-event").onclick = function () {
+    show(T.completeEvent(ls, $("event-id").value, $("event-chapters").value, opts()));
+  };
+  $("btn-aff").onclick = function () {
+    show(T.setAffinity(ls, $("aff-member").value, $("aff-value").value, opts()));
+  };
+  $("btn-res").onclick = function () {
+    var patch = {};
+    ["starInk", "starCoins", "shards", "pitySsr", "ap", "energyAll", "moodAll"]
+      .forEach(function (k) { patch[k] = $("res-" + k).value; });
+    show(T.setResources(ls, patch, $("res-mode").value, opts()));
+  };
+  $("btn-time").onclick = function () {
+    show(T.advanceTime(ls, $("time-days").value, $("time-mode").value, opts()));
+  };
+  $("btn-end-main").onclick = function () { show(T.endingPreset(ls, "main-complete", null, opts())); };
+  $("btn-end-romance").onclick = function () {
+    show(T.endingPreset(ls, "romance", $("end-member").value, opts()));
+  };
+  $("btn-end-reset").onclick = function () { show(T.endingPreset(ls, "reset", null, opts())); };
+  $("btn-slot-save").onclick = function () { show(T.saveSlot(ls, $("slot-name").value, opts())); };
+  $("btn-export").onclick = function () {
+    var blob = new Blob([JSON.stringify(T.exportAll(ls), null, 2)],
+      { type: "application/json" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "astra-producer-test-export.json"; a.click();
+    URL.revokeObjectURL(a.href); log("已匯出（不含 session/私人設定）");
+  };
+  $("import-file").onchange = function (e) {
+    var f = e.target.files[0]; if (!f) return;
+    f.text().then(function (txt) {
+      var data; try { data = JSON.parse(txt); } catch (err) { log("匯入失敗：JSON 解析錯誤"); return; }
+      if (confirm("匯入會覆蓋同名本機存檔鍵（先快照，可還原上一步）。確定？"))
+        show(T.importAll(ls, data, opts()));
+    });
+  };
+  refresh();
+  log("製作人模式已啟用（本機）。");
+})();
+</script>
+</body>
+</html>

@@ -22,19 +22,19 @@ var CAREER = [
 ];
 var OFFERS = [
   {id:'mag-xia',name:'時尚雜誌封面',partner:'星瀾時尚雜誌（虛構）',members:['夏曜安'],type:'個人工作',
-   time:'半天',gain:'個人人氣＋15、團體知名度＋3（候選）',stamina:-10,
+   time:'半天',gain:'個人人氣＋15、團體知名度＋3',stamina:-10,
    opinion:'夏曜安：「封面？！真的嗎？那我可以先看看拍攝概念嗎？」',risk:'造型概念需確認',negotiable:true,
    fx:{'大眾知名度':3,'商業影響力':2},ability:'商務能力',budget:6},
   {id:'night-lu-bai',name:'深夜音樂節目',partner:'澄曜音樂頻道（虛構）',members:['陸燼','白予澈'],type:'團體工作',
-   time:'深夜',gain:'音樂口碑＋12、團體知名度＋8（候選）',stamina:-20,
+   time:'深夜',gain:'音樂口碑＋12、團體知名度＋8',stamina:-20,
    opinion:'陸燼：「現場唱？那可以。別叫我對嘴就行。」',risk:'深夜錄製影響休息',negotiable:true,
    fx:{'音樂創作':4,'大眾知名度':3},ability:'企劃能力',budget:4},
   {id:'variety-all',name:'熱門團體綜藝',partner:'星瀾綜藝台（虛構）',members:['ASTRA:INK 全員'],type:'團體工作',
-   time:'一天',gain:'團體知名度＋18、粉絲活躍＋12（候選）',stamina:-25,
+   time:'一天',gain:'團體知名度＋18、粉絲活躍＋12',stamina:-25,
    opinion:'沈律衡：「先確認錄製時間，別跟下週的排練撞上。」',risk:'與排練衝突需協商',negotiable:true,
    fx:{'大眾知名度':5,'粉絲連結':4},ability:'溝通能力',budget:8},
   {id:'rest',name:'保留休假',partner:'—',members:['ASTRA:INK 全員'],type:'生活行程',
-   time:'一天',gain:'體力＋20、心情＋10（候選）',stamina:20,
+   time:'一天',gain:'體力＋20、心情＋10',stamina:20,
    opinion:'夏曜安：「真的放假？那我們要不要一起出去玩！」',risk:'無；休假有價值',negotiable:false,
    fx:{'粉絲連結':1},ability:'溝通能力',budget:0}
 ];

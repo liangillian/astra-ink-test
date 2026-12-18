@@ -45,8 +45,8 @@ var HEART = {
 };
 var GROUPS = [
   ['Aquila', 'SE125 出道的前輩團，力量、隊形與王者感；江春佐、韓翔真、顧蓮司、程燦、唐晴翔、姜綾人、羅仁、葉透真、白陽向、高理久。'],
-  ['Pegasus', '王子系男團；皇甫憐央、沈禮司、賀清聆、桐天朗。出道年份 PENDING。'],
-  ['Delphinus', '清新流線女團；江澪、林夏生、白小栞、沈蘭、蘇美琴。出道年份 PENDING。']
+  ['Pegasus', '王子系男團；皇甫憐央、沈禮司、賀清聆、桐天朗。出道年份待公開。'],
+  ['Delphinus', '清新流線女團；江澪、林夏生、白小栞、沈蘭、蘇美琴。出道年份待公開。']
 ];
 var NPCS = [['裴靜嵐', '創辦人兼董事長'], ['周明修', '總經理'], ['林知夏', '藝人經紀部主管'], ['方以諾', '行銷企劃部主管'], ['程曼音', '音樂總監'], ['高翔', '舞蹈指導老師'], ['陳柏哲（阿哲）', '舞台監督'], ['陳默', '錄音工程師'], ['唐小葵', '造型師'], ['許言寧', '法務主管'], ['梁承岳', '財務行政'], ['蘇以晴', '公關'], ['徐可昕', '隨團助理候選']];
 
@@ -171,9 +171,9 @@ css.textContent =
 document.head.appendChild(css);
 
 var btn = document.createElement('button'); btn.id = 'ac-btn'; btn.textContent = '新版核心';
-btn.setAttribute('aria-label', '開啟新版核心：主線架構、星墨日常、紀事、戀愛世界線、製作人工具');
+btn.setAttribute('aria-label', '開啟新版核心：主線、星墨日常、紀事、戀愛世界線');
 var panel = document.createElement('div'); panel.id = 'ac-panel'; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'ASTRA:INK 新版核心');
-panel.innerHTML = '<div id="ac-card"><div id="ac-head"><div><h2 style="margin:0">ASTRA:INK 新版核心</h2><div class="ac-muted">測試服施工中｜正式台詞與數值未確認處標示 DRAFT／候選，不冒充完成</div></div><button id="ac-close">關閉</button></div><div class="ac-tabs" id="ac-tabs"></div><div id="ac-body"></div></div>';
+panel.innerHTML = '<div id="ac-card"><div id="ac-head"><div><h2 style="margin:0">ASTRA:INK 新版核心</h2><div class="ac-muted">陪他們從招募走到出道，日常與紀事都在這裡</div></div><button id="ac-close">關閉</button></div><div class="ac-tabs" id="ac-tabs"></div><div id="ac-body"></div></div>';
 document.body.appendChild(btn); document.body.appendChild(panel);
 function openPanel() { panel.style.display = 'flex'; render(); }
 api.open = openPanel; global.AstraCore = api;
@@ -181,7 +181,9 @@ btn.onclick = openPanel;
 panel.querySelector('#ac-close').onclick = function () { panel.style.display = 'none'; };
 panel.addEventListener('click', function (e) { if (e.target === panel) panel.style.display = 'none'; });
 
-var TABS = [['story', '新版主線'], ['life', '星墨日常'], ['archive', '紀事'], ['romance', '戀愛世界線'], ['world', '城市與團體'], ['producer', '製作人工具'], ['data', '資料與遷移']];
+function isProducerFlag(){try{return /[?&]producer=1/.test(location.search)||localStorage.getItem('astra-producer')==='1';}catch(e){return false;}}
+var TABS = [['story', '新版主線'], ['life', '星墨日常'], ['archive', '紀事'], ['romance', '戀愛世界線'], ['world', '城市與團體']];
+if (isProducerFlag()) TABS = TABS.concat([['producer', '製作人工具'], ['data', '資料與遷移']]);
 var cur = 'story', curMember = 'lujin';
 function boxes(items) { return '<div class="ac-grid">' + items.map(function (x) { return '<div class="ac-box"><h4>' + esc(x[0]) + '</h4><p class="ac-muted">' + esc(x[1]) + '</p></div>'; }).join('') + '</div>'; }
 
@@ -193,8 +195,8 @@ function render() {
   });
   var b = panel.querySelector('#ac-body');
   if (cur === 'story') {
-    b.innerHTML = '<p class="ac-muted">APPROVED DRAFT 大綱架構。正式場景台詞須經蓮審查與 85 分自檢＋複審後才上線；以下為已確認節拍，不是正式正文。</p>' +
-      CHAPTERS.map(function (c) { return '<details class="ac-box"><summary><strong>' + esc(c[0]) + '《' + esc(c[1]) + '》</strong> <span class="ac-muted">DRAFT，點開看節拍</span></summary><p class="ac-muted">' + esc(c[2]) + '</p></details>'; }).join('');
+    b.innerHTML = '<p class="ac-muted">主線章節目錄；未讀到的章節先不展開，避免劇透。</p>' +
+      CHAPTERS.map(function (c) { return '<details class="ac-box"><summary><strong>' + esc(c[0]) + '《' + esc(c[1]) + '》</strong> <span class="ac-muted">點開看本章概要</span></summary><p class="ac-muted">' + esc(c[2]) + '</p></details>'; }).join('');
   } else if (cur === 'life') {
     var cols = [['work', 'WORK 工作', ['確認通告', '企劃進度', '跨部門聯繫']], ['life', 'LIFE 生活', ['宿舍日常', '城市探索', '休假安排']], ['bond', 'BOND 情感', ['私人訊息', '陪伴互動', '共同回憶']]];
     b.innerHTML = '<p class="ac-muted">不強迫每日全完成、未登入不扣分；角色有獨立作息與拒絕權。</p><div class="ac-grid">' +
@@ -210,10 +212,10 @@ function render() {
   } else if (cur === 'romance') {
     var m = MEMBERS.filter(function (x) { return x.id === curMember; })[0], w = S.worldlines[curMember];
     b.innerHTML = '<div class="ac-tabs">' + MEMBERS.map(function (x) { return '<button class="ac-tab' + (curMember === x.id ? ' on' : '') + '" data-m="' + x.id + '">' + x.name + '</button>'; }).join('') + '</div>' +
-      '<div class="ac-box"><h3>' + m.name + '｜' + m.core + '</h3><p class="ac-muted">告白篇《' + m.confession + '》｜約會方向：' + m.dateSpot + '<br>目前世界線：' + esc(S.currentWorldline) + '｜關係：' + esc(w.confession) + (w.anniversary ? '｜紀念日 ' + esc(w.anniversary) : '') + '<br>好感 ' + w.affection + '（告白門檻 ' + confessThreshold(S) + '，候選值未定案）｜階段 ' + stageFor(w.affection, S.config.thresholds) + '</p>' +
+      '<div class="ac-box"><h3>' + m.name + '｜' + m.core + '</h3><p class="ac-muted">約會方向：' + m.dateSpot + '<br>目前世界線：' + esc(S.currentWorldline) + '｜關係：' + esc(w.confession) + (w.anniversary ? '｜紀念日 ' + esc(w.anniversary) : '') + '<br>好感 ' + w.affection + '｜階段 ' + stageFor(w.affection, S.config.thresholds) + '</p>' +
       '<p class="ac-muted">告白須綜合主線、個人故事與玩家意願，不因數值自動交往；拒絕不扣分、不封鎖。' +
       ((Number(w.affection) || 0) < confessThreshold(S)
-        ? '距離告白階段還差 ' + (confessThreshold(S) - (Number(w.affection) || 0)) + ' 好感。' : '') + '</p>' +
+        ? '感情還在慢慢累積，不用急著定義。' : '') + '</p>' +
       '<button class="ac-act" data-confess="accept"' +
       ((Number(w.affection) || 0) < confessThreshold(S) ? ' disabled' : '') +
       '>接受告白</button><button class="ac-act" data-confess="defer">需要時間</button><button class="ac-act" data-confess="reject">維持原本關係</button>' +

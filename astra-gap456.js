@@ -914,7 +914,7 @@ function renderRomance() {
     '<p class="ag4-muted">' + (cur.eligible
       ? '好感已達告白階段。告白與否由你決定，拒絕不扣分、不封鎖。'
       : '距離告白階段還差 ' + (confessThreshold() - cur.affinity) +
-        ' 好感（門檻 ' + confessThreshold() + '，測試候選值）。主線、日常互動與聊天都會累積。') +
+        ' 好感（門檻 ' + confessThreshold() + '）。主線、日常互動與聊天都會累積。') +
     '</p>' +
     (cur.confession === 'accepted'
       ? '<p class="ag4-muted">約會與紀念日可在「星墨日常・約會與紀念日」查看。</p>'

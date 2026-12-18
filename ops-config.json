@@ -1,7 +1,7 @@
 {
   "aiChat": {
     "dailyLimitPerPlayer": 120,
-    "note": "實際上限在 Supabase chat-relay，這裡僅紀錄製作人設定"
+    "note": "每日上限由伺服器執行"
   },
   "announcement": {
     "body": "",

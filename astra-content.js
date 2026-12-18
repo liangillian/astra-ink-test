@@ -160,7 +160,8 @@ function render(){
      '<p class="act-muted">EXPANSION（自由家具・住宅客製・完整衣櫃・大量商店・複雜旅行・完整家庭模擬・深度產業數值・大量其他團玩法・完整影音）保留企劃，先以場景劇情既有系統呈現。</p>';
   }
 }
-function openPanel(){wrap.style.display='flex';render();}
+function isProducerFlag(){try{return /[?&]producer=1/.test(location.search)||localStorage.getItem('astra-producer')==='1';}catch(e){return false;}}
+function openPanel(){if(!isProducerFlag())return false;wrap.style.display='flex';render();}
 global.AstraContent={open:openPanel,REGISTRY:REGISTRY,CATEGORIES:CATEGORIES,BUILT:BUILT,
   CORE_LOOP:CORE_LOOP,byCat:byCat,counts:counts,validate:validate};
 })(typeof window!=='undefined'?window:globalThis);

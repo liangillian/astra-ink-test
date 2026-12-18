@@ -147,7 +147,8 @@ if(origFetch&&!global.__astraBatch3Fetch){
 }
 
 /* ---------- state & UI ---------- */
-function load(){ var d={role:'producer',flags:{},eventsDone:{},dates:{},audit:[]};
+function isProducerFlag(){try{return /[?&]producer=1/.test(location.search)||localStorage.getItem('astra-producer')==='1';}catch(e){return false;}}
+function load(){ var d={role:'viewer',flags:{},eventsDone:{},dates:{},audit:[]};
   try{ var s=JSON.parse(localStorage.getItem(KEY)||'null');
     if(s&&typeof s==='object'){ if(ROLES[s.role])d.role=s.role;
       ['flags','eventsDone','dates'].forEach(function(k){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k]))d[k]=s[k];});
@@ -181,12 +182,14 @@ document.body.appendChild(panel);
 panel.querySelector('#ab3-close').onclick=function(){panel.style.display='none';};
 panel.addEventListener('click',function(e){if(e.target===panel)panel.style.display='none';});
 
-var TABS=[['life','日常事件'],['dates','約會與紀念日'],['producer','製作人後台'],['migrate','遷移盤點']];
+var TABS=[['life','日常事件'],['dates','約會與紀念日']];
+if(isProducerFlag())TABS=TABS.concat([['producer','製作人後台'],['migrate','遷移盤點']]);
 var cur='life', curMember='lujin';
 function openPanel(){ panel.style.display='flex'; render(); }
 function boxes(items){return '<div class="ab3-grid">'+items.map(function(x){return '<div class="ab3-box"><h4 style="margin:0 0 6px">'+esc(x[0])+'</h4><p class="ab3-muted">'+esc(x[1])+'</p>'+(x[2]||'')+'</div>';}).join('')+'</div>';}
 
 function render(){
+  if(!isProducerFlag()&&(cur==='producer'||cur==='migrate'))cur='life';
   var t=panel.querySelector('#ab3-tabs');
   var keep=Array.prototype.slice.call(t.querySelectorAll('#amg-entry,#aid-entry,#apl-entry,#afm-entry,#ab4-entry'));
   t.innerHTML='';

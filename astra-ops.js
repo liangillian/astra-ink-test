@@ -225,7 +225,8 @@ function render(){
      NOW.map(function(n,i){return card((i+1)+'. '+n,'');}).join('')+'</div>';
   }
 }
-function openPanel(){wrap.style.display='flex';render();}
+function isProducerFlag(){try{return /[?&]producer=1/.test(location.search)||localStorage.getItem('astra-producer')==='1';}catch(e){return false;}}
+function openPanel(){if(!isProducerFlag())return false;wrap.style.display='flex';render();}
 global.AstraOps={open:openPanel,SCALES:SCALES,STATUSES:STATUSES,CALENDAR:CALENDAR,
  BIRTHDAYS:BIRTHDAYS,POOLS:POOLS,WORKFLOW:WORKFLOW,VERSIONS:VERSIONS,
  statusOf:statusOf,setStatus:setStatus,validate:validate};

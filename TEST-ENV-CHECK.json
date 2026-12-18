@@ -2,17 +2,10 @@
   "prod_supabase_host": 0,
   "test_supabase_host": 3,
   "publishable_key_pattern": 2,
-  "private_names": {
-    "林祈": 0,
-    "林祁": 0,
-    "蒼蒼": 0,
-    "譚雅勻": 0,
-    "月洛": 0,
-    "緹巫": 0
-  },
   "test_banner": 1,
   "size": 4968876,
   "sha256": "a36aff03c53a9d754c13a490eb2c060dc5731588465e898492fe1d8b223eee16",
   "checkedAt": "2026-12-17",
-  "note": "2026-12-17 接上測試 Supabase（dcdpsrnrvxjptwzactyn）+雲端帳號層；正式主機0、私人名字0。待推送。"
+  "note": "2026-12-18 分級檢查：私人名字鍵名已移除，只留命中數。",
+  "private_name_hits": 0
 }

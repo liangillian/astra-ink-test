@@ -112,9 +112,10 @@ document.head.appendChild(css);
 var wrap = document.createElement('div'); wrap.className = 'afm-wrap'; wrap.id = 'afm-wrap';
 wrap.innerHTML = '<div class="afm-panel" role="dialog" aria-label="成員家庭">' +
  '<div class="afm-head"><h2>成員家庭</h2><button class="afm-act" id="afm-close" style="min-width:76px">關閉</button></div>' +
- '<p class="afm-muted">候選姓名／年齡／職業／城市皆 PENDING，核對 SSOT 後才正式；同姓不推親屬。</p>' +
+ '<p class="afm-muted">家人會隨主線與關係慢慢認識；還沒見過的人，先不提前介紹。</p>' +
  '<div class="afm-tabs" id="afm-tabs"></div><p class="afm-msg" id="afm-msg"></p><div id="afm-body"></div></div>';
 document.body.appendChild(wrap);
+function isProducerFlag(){try{return /[?&]producer=1/.test(location.search)||localStorage.getItem('astra-producer')==='1';}catch(e){return false;}}
 var TABS = [['fam','四人家庭'],['time','時間軸・場所'],['love','戀愛知情'],['arch','紀事・資料']];
 var cur = 'fam';
 function msg(t) { wrap.querySelector('#afm-msg').textContent = t; }
@@ -125,7 +126,14 @@ function render() {
     return '<button class="afm-tab' + (cur === t[0] ? ' on' : '') + '" data-tab="' + t[0] + '">' + t[1] + '</button>'; }).join('');
   wrap.querySelectorAll('[data-tab]').forEach(function (b) { b.onclick = function () { cur = b.dataset.tab; render(); }; });
   var b = wrap.querySelector('#afm-body');
-  if (cur === 'fam') {
+  if (cur === 'fam' && !isProducerFlag()) {
+    b.innerHTML = FAMILIES.map(function (f) {
+      return '<div class="afm-card"><b>' + esc(f.member) + '的家人</b>' +
+       '<p class="afm-muted">' + (S.knowledge && S.knowledge.common && S.knowledge.common[f.memberId] && S.knowledge.common[f.memberId].metFamily ? '已經認識了，之後的相處會記在紀事裡。' : '還沒正式認識，隨主線進度慢慢來。') + '</p>' +
+       '<button class="afm-act" data-meet="' + f.memberId + '">以經紀人身分認識' + esc(f.member) + '家人</button></div>';
+    }).join('');
+    b.querySelectorAll('[data-meet]').forEach(function (x) { x.onclick = function () { msg(meetFamily(x.dataset.meet)); render(); }; });
+  } else if (cur === 'fam') {
     b.innerHTML = FAMILIES.map(function (f) {
       return '<h3>' + esc(f.member) + '｜' + esc(f.kind) + '（所在地候選：' + esc(f.cityCandidate) + ' PENDING）</h3>' +
        '<p class="afm-muted">' + esc(f.note) + '</p>' +
@@ -140,23 +148,23 @@ function render() {
     b.querySelectorAll('[data-meet]').forEach(function (x) { x.onclick = function () { msg(meetFamily(x.dataset.meet)); }; });
   } else if (cur === 'time') {
     b.innerHTML = '<h3>家庭與主線時間軸</h3>' + cards(TIMELINE) +
-     '<h3>家庭場所（候選・ART PENDING）</h3>' + cards(PLACES.map(function (p) { return [p, '名稱格局所在地統一管理，優先重要劇情場景']; })) +
-     '<h3>家庭日常</h3><p class="afm-muted">' + esc(DAILY.join('、')) + '。優先劇情與事件池，不要求全員即時 AI 聊天，NPC 不每天無條件聯絡。</p>';
+     '<h3>家庭場所</h3>' + cards(PLACES.map(function (p) { return [p, '隨主線慢慢認識']; })) +
+     '<h3>家庭日常</h3><p class="afm-muted">' + esc(DAILY.join('、')) + '。家人不會每天無條件聯絡，各自有自己的生活。</p>';
   } else if (cur === 'love') {
     b.innerHTML = '<p class="afm-muted">共同主線以經紀人／朋友認識家人；交往後家庭知情只記該戀愛世界線，切換不帶入共同劇情。家庭認同非強制門檻，不催婚、不強制婚姻同居生育。</p>' +
      FAMILIES.map(function (f) { return '<p><button class="afm-act" data-love="' + f.memberId + '">' + esc(f.member) +
        '世界線：家人已知交往（' + (romanceKnown(f.memberId, f.memberId) ? '已記錄' : '未記錄') + '）</button></p>'; }).join('') +
-     '<p class="afm-muted">同姓檢查：白予澈×白陽向＝' + (relationOf('白予澈','白陽向') || '無親屬關係') +
+     (isProducerFlag() ? '<p class="afm-muted">同姓檢查：白予澈×白陽向＝' + (relationOf('白予澈','白陽向') || '無親屬關係') +
      '；沈律衡×沈禮司＝' + (relationOf('沈律衡','沈禮司') || '無') +
      '；沈律衡×沈蘭＝' + (relationOf('沈律衡','沈蘭') || '無') +
-     '；玩家顧姓×顧蓮司＝' + (relationOf('顧','顧蓮司') || '無') + '。</p>';
+     '；玩家顧姓×顧蓮司＝' + (relationOf('顧','顧蓮司') || '無') + '。</p>' : '');
     b.querySelectorAll('[data-love]').forEach(function (x) { x.onclick = function () {
       msg(setRomanceKnown(x.dataset.love, x.dataset.love)); render(); }; });
   } else {
-    b.innerHTML = '<h3>家庭紀事（星墨紀事）</h3>' + cards(ARCHIVE.map(function (a) { return [a, '守知情權限，公開社群不得自動取得私人家庭照片']; })) +
+    b.innerHTML = '<h3>家庭紀事（星墨紀事）</h3>' + cards(ARCHIVE.map(function (a) { return [a, '私人家庭照片不公開']; })) +
      '<p class="afm-muted">已記錄：' + esc(S.archive.slice(-10).join('；') || '尚無') + '</p>' +
-     '<h3>正式資料欄位</h3><p class="afm-muted">' + esc(RECORD_FIELDS.join('、')) +
-     '。年齡與星曆同步，候選年齡不套用所有年份。</p><p class="afm-muted">' + esc(aiContext()) + '</p>';
+     (isProducerFlag() ? '<h3>正式資料欄位</h3><p class="afm-muted">' + esc(RECORD_FIELDS.join('、')) +
+     '。年齡與星曆同步，候選年齡不套用所有年份。</p><p class="afm-muted">' + esc(aiContext()) + '</p>' : '');
   }
 }
 function openPanel() { wrap.style.display = 'flex'; render(); }

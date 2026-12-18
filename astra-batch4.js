@@ -105,7 +105,8 @@ panel.addEventListener('click',function(e){if(e.target===panel)panel.style.displ
 var TABS=[['groups','其他團體'],['npc','公司 NPC'],['assets','音樂美術'],['status','遷移與系統狀態']];
 var cur='groups';
 function boxes(items){return '<div class="ab4-grid">'+items.map(function(x){return '<div class="ab4-box"><h4 style="margin:0 0 6px">'+esc(x[0])+'</h4><p class="ab4-muted">'+esc(x[1])+'</p>'+(x[2]||'')+'</div>';}).join('')+'</div>';}
-function openPanel(){panel.style.display='flex';render();}
+function isProducerFlag(){try{return /[?&]producer=1/.test(location.search)||localStorage.getItem('astra-producer')==='1';}catch(e){return false;}}
+function openPanel(){if(!isProducerFlag())return false;panel.style.display='flex';render();}
 
 function render(){
   var t=panel.querySelector('#ab4-tabs');t.innerHTML='';

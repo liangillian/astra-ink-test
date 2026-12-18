@@ -44,7 +44,7 @@ var GOODS = [['general','一般商品'],['city','城市限定商品'],['season',
 var WARDROBE = ['工作服裝','商務正式服裝','日常休閒服裝','晚宴服裝','旅行服裝','季節服裝','約會服裝','特殊活動服裝'];
 var MEMBER_WARDROBE = ['宿舍日常','公司工作','練習服','舞台服','私服','正式禮服','季節服裝','專輯概念服裝','旅行服裝','特殊世界觀服裝'];
 var FRIENDS = [['唐小葵','服裝、工作與生活話題'],['林知夏','主管之外，適當情境的職涯建議'],
-  ['徐可昕','工作夥伴逐漸成為互相信任的朋友'],['大學同學（候選）','新增私人朋友先建候選設定 PENDING'],
+  ['徐可昕','工作夥伴逐漸成為互相信任的朋友'],['大學同學（候選）','慢慢認識的新朋友'],
   ['童年朋友（候選）','不全是公司員工，女性 NPC 不全是戀愛競爭者']];
 var FAMILY_ACTS = ['回家吃飯','家庭聚餐','父母生日','節日團聚','陪母親看展覽','與父親討論工作','與姑姑私人聚餐','家庭旅行','酒店活動'];
 var VISITS = { lujin:'一起聽音樂・客廳打遊戲・帶外食・聊以前・分享未完成的歌',
@@ -117,12 +117,12 @@ function explore(cityId, place, dateStr) {
 }
 function unlockCity(cityId) { var city = CITIES.filter(function (c) { return c.id === cityId; })[0];
   if (!city) return '找不到城市'; S.explored[cityId + ':unlock'] = true; save();
-  return city.name + ' 已依進度開放探索（測試開關，正式依主線）。'; }
+  return city.name + ' 已開放探索。'; }
 function earnLifeCoins(n, why) { n = Math.max(0, Math.min(100, parseInt(n, 10) || 0));
   S.lifeCoins += n; save(); return '生活幣 +' + n + (why ? '（' + why + '）' : '') + '，目前 ' + S.lifeCoins + '。'; }
 function buy(kind, shop) { var price = CONFIG.shopPrices[kind];
   if (price === undefined || SHOPS.indexOf(shop) < 0) return '未知商品或商店';
-  if (S.lifeCoins < price) return '生活幣不足（候選資源，不耗星墨、不阻斷主線）。首次探索新場所可獲得生活幣。';
+  if (S.lifeCoins < price) return '生活幣不足（不耗星墨、不阻斷主線）。首次探索新場所可獲得生活幣。';
   S.lifeCoins -= price; var key = shop + '/' + kind;
   S.purchases[key] = (S.purchases[key] || 0) + 1; save();
   return '在' + shop + '買了' + kind + '商品，花生活幣 ' + price + '，剩 ' + S.lifeCoins + '。限定商品不是主線必要條件。'; }
@@ -134,7 +134,7 @@ function familyAct(act) { if (!familyVisible())
   if(S.archive.indexOf('家庭回憶：' + act)<0)S.archive.push('家庭回憶：' + act); if(S.archive.length>200)S.archive=S.archive.slice(-200); save();
   return act + '完成。裴文謙、顧清棠、裴靜嵐都有自己的生活，不只圍繞玩家。'; }
 function setReveal(stage) { S.revealStage = Math.max(0, Math.min(2, stage | 0)); save();
-  return '家世揭露階段 ' + S.revealStage + '（0未揭露/1酒店家世/2董事長親屬，測試開關）。'; }
+  return '已記錄。'; }
 function inviteVisit(memberId, consent) { var m = MEMBERS.filter(function (x) { return x[0] === memberId; })[0];
   if (!m) return '未知成員';
   if (!consent) return '未經玩家同意，' + m[1] + '不會擅自進入住宅。';
@@ -197,11 +197,12 @@ document.head.appendChild(css);
 var panel = document.createElement('div'); panel.id = 'apl-panel'; panel.setAttribute('role', 'dialog');
 panel.setAttribute('aria-label', '玩家個人生活住宅與城市探索');
 panel.innerHTML = '<div id="apl-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0">玩家生活</h2><button class="apl-act" id="apl-close">關閉</button></div>' +
-'<p class="apl-muted">澄曜獨立住宅・不與四人同住・家世依階段揭露・私人生活不被監控・候選價格 PENDING</p>' +
+'<p class="apl-muted">澄曜獨立住宅・不與四人同住・私人生活不被監控</p>' +
 '<div class="apl-tabs" id="apl-tabs"></div><div id="apl-body"></div><p class="apl-muted" id="apl-msg" role="status"></p></div>';
 document.body.appendChild(panel);
 panel.querySelector('#apl-close').onclick = function () { panel.style.display = 'none'; };
 panel.addEventListener('click', function (e) { if (e.target === panel) panel.style.display = 'none'; });
+function isProducerFlag(){try{return /[?&]producer=1/.test(location.search)||localStorage.getItem('astra-producer')==='1';}catch(e){return false;}}
 var TABS = [['home','住宅布置'],['city','五城探索'],['shop','商店衣櫃'],
   ['social','朋友家庭'],['trip','旅行節日'],['archive','生活紀事']];
 var cur = 'home';
@@ -216,7 +217,7 @@ function render() {
     b.onclick = function () { cur = x[0]; render(); }; tabs.appendChild(b); });
   var b = panel.querySelector('#apl-body');
   if (cur === 'home') {
-    b.innerHTML = '<h3>澄曜住宅（現代輕奢候選，所有權位置坪數 PENDING）</h3>' +
+    b.innerHTML = '<h3>澄曜住宅</h3>' +
       '<p class="apl-muted">目前風格：' + esc(S.style) + '。宿舍休息室僅工作留宿，不長期同住。</p>' +
       STYLES.map(function (s) { return '<button class="apl-act" data-style="' + esc(s) + '">' + esc(s) + '</button>'; }).join('') +
       boxes(ROOMS) + '<h3>家具與展示</h3><p class="apl-muted">' + esc(FURNITURE.join('、')) +
@@ -237,13 +238,13 @@ function render() {
       return [c.name, c.role + (open ? '' : '・未解鎖不揭露細節'),
         open ? c.places.slice(0, 6).map(function (p) {
           return '<button class="apl-act" data-place="' + esc(c.id + '|' + p) + '">' + esc(p) + '</button>'; }).join('')
-          : '<button class="apl-act" data-unlock="' + c.id + '">測試解鎖</button>'];
+          : (isProducerFlag() ? '<button class="apl-act" data-unlock="' + c.id + '">測試解鎖</button>' : '<span class="apl-muted">隨主線進度開放</span>')];
     })) + '<p class="apl-muted">偶遇依城市行程興趣主線星曆關係世界線權重，不保證出現；一個人逛也完整。</p>';
     b.querySelectorAll('[data-place]').forEach(function (x) { x.onclick = function () {
       var parts = x.dataset.place.split('|'); msg(explore(parts[0], parts[1])); render(); }; });
     b.querySelectorAll('[data-unlock]').forEach(function (x) { x.onclick = function () { msg(unlockCity(x.dataset.unlock)); render(); }; });
   } else if (cur === 'shop') {
-    b.innerHTML = '<h3>城市商店（生活幣 ' + S.lifeCoins + '，候選不耗星墨）</h3>' +
+    b.innerHTML = '<h3>城市商店（生活幣 ' + S.lifeCoins + '）</h3>' +
       boxes(SHOPS.map(function (s) { return [s, '一般/城市限定/季節/活動/紀念',
         '<button class="apl-act" data-shop="' + esc(s) + '">買一般商品</button>']; })) +
       '<h3>玩家衣櫃（第一人稱，不定臉）</h3><p class="apl-muted">' + esc(WARDROBE.join('、')) +
@@ -259,26 +260,26 @@ function render() {
   } else if (cur === 'social') {
     b.innerHTML = '<h3>朋友與私人社交</h3>' + boxes(FRIENDS.map(function (f) {
         return [f[0], f[1], '<button class="apl-act" data-friend="' + esc(f[0]) + '">下午茶</button>']; })) +
-      '<h3>家庭生活（揭露階段 ' + S.revealStage + '）</h3>' +
+      '<h3>家庭生活</h3>' +
       (familyVisible() ? FAMILY_ACTS.map(function (a) {
           return '<button class="apl-act" data-fam="' + esc(a) + '">' + esc(a) + '</button>'; }).join('') +
         '<p class="apl-muted">姑姑：「我也不想休假還要聽員工回報。」「那妳先把手機放下來吃飯。」</p>'
         : '<p class="apl-muted">尚未解鎖，不提前揭露家世。</p>') +
-      '<button class="apl-act" id="apl-reveal">測試推進揭露階段</button>' +
+      (isProducerFlag() ? '<button class="apl-act" id="apl-reveal">測試推進揭露階段</button>' : '') +
       '<h3>成員拜訪（須同意）</h3>' + MEMBERS.map(function (m) {
         return '<button class="apl-act" data-visit="' + m[0] + '">邀請' + m[1] + '</button>'; }).join('');
     b.querySelectorAll('[data-friend]').forEach(function (x) { x.onclick = function () {
       S.friends[x.dataset.friend] = (S.friends[x.dataset.friend] || 0) + 1; save(); render();
       msg('和' + x.dataset.friend + '下午茶，非戀愛社交也重要。'); }; });
     b.querySelectorAll('[data-fam]').forEach(function (x) { x.onclick = function () { msg(familyAct(x.dataset.fam)); render(); }; });
-    b.querySelector('#apl-reveal').onclick = function () { msg(setReveal(S.revealStage + 1)); render(); };
+    var rv = b.querySelector('#apl-reveal'); if (rv) rv.onclick = function () { msg(setReveal(S.revealStage + 1)); render(); };
     b.querySelectorAll('[data-visit]').forEach(function (x) { x.onclick = function () { msg(inviteVisit(x.dataset.visit, true)); render(); }; });
   } else if (cur === 'trip') {
     b.innerHTML = '<h3>旅行</h3>' + boxes(TRIPS.map(function (t) {
         return [t, '目的地同行時間住宿活動紀念品',
           '<button class="apl-act" data-trip="' + esc(t) + '">去澄曜</button>']; })) +
       '<h3>四季城市變化</h3>' + boxes(SEASONS) +
-      '<h3>節日（正式名 PENDING，錯過不永久失去核心）</h3>' +
+      '<h3>節日（錯過不永久失去核心）</h3>' +
       FESTIVALS.map(function (f) { return '<button class="apl-act" data-fest="' + esc(f) + '">' +
         (S.festivals[f] ? '✓ ' : '') + esc(f) + '</button>'; }).join('');
     b.querySelectorAll('[data-trip]').forEach(function (x) { x.onclick = function () { msg(planTrip(x.dataset.trip, 'celoria')); render(); }; });
@@ -291,8 +292,8 @@ function render() {
     b.innerHTML = '<h3>生活紀事（整合星墨紀事）</h3><p class="apl-muted">分類：' +
       esc(ARCHIVE_CATS.join('、')) + '<br>' + esc(S.archive.slice(-10).join('；') || '尚無紀錄') + '</p>' +
       '<button class="apl-act" id="apl-share">主動分享今天看展</button>' +
-      '<h3>AI 知情預覽</h3><p class="apl-muted">' + esc(aiContext()).replace(/\n/g, '<br>') + '</p>' +
-      '<p class="apl-muted">美術住宅商店旅行季節家庭生活CG為 ART PENDING，先查既有資產不重複；離線不損住宅關係。</p>';
+      (isProducerFlag() ? '<h3>AI 知情預覽</h3><p class="apl-muted">' + esc(aiContext()).replace(/\n/g, '<br>') + '</p>' : '') +
+      '<p class="apl-muted">離線不損住宅關係。</p>';
     b.querySelector('#apl-share').onclick = function () { msg(shareLife('今天休假去看展覽')); render(); };
   }
 }
