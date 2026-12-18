@@ -109,9 +109,19 @@
     read=read||[];
     return read.indexOf(sec)>=0||read.indexOf(CHAPTERS[i-1])>=0;
   }
+  /* 支線逐篇門檻防劇透：戀愛/家世/歌曲後期內容不因讀完第二章全開 */
+  var SIDE_REQ={"side.growth01":"ch08","side.growth02":"ch08",
+    "side.growth03":"ch08","side.growth04":"ch08",
+    "side.duo01":"ch09","side.duo02":"ch09","side.duo03":"ch09",
+    "side.duo04":"ch09","side.duo05":"ch09","side.duo06":"ch09",
+    "side.romance01":"ch12","side.romance02":"ch12",
+    "side.romance03":"ch12","side.romance04":"ch12",
+    "side.life01":"ch12","side.life02":"ch05","side.life03":"ch06",
+    "side.life04":"ch11","side.life05":"ch12"};
+  function sideRequiredChapter(sideId){return SIDE_REQ[sideId]||"ch12";}
   function sideUnlocked(sideId,read,sideRead){
     if(sideRead&&sideRead[sideId])return true;
-    return (read||[]).indexOf("ch02")>=0;
+    return (read||[]).indexOf(sideRequiredChapter(sideId))>=0;
   }
   function nextUnread(read){
     for(var i=0;i<CHAPTERS.length;i++)
@@ -314,7 +324,7 @@
     PENDING_REWARD_KEY:PENDING_REWARD_KEY,PENDING_EVENT_KEY:PENDING_EVENT_KEY,
     ONBOARDED_KEY:ONBOARDED_KEY,REWARDS:REWARDS,CHAPTERS:CHAPTERS,
     CH_TITLES:CH_TITLES,SIDES:SIDES,OLD_IDS:OLD_IDS,
-    chapterUnlocked:chapterUnlocked,sideUnlocked:sideUnlocked,
+    chapterUnlocked:chapterUnlocked,sideUnlocked:sideUnlocked,sideRequiredChapter:sideRequiredChapter,
     nextUnread:nextUnread,parseOptionLine:parseOptionLine,
     parseCombined:parseCombined,parseEmbedded:parseEmbedded,
     isChoiceLabel:isChoiceLabel,grantDirect:grantDirect,queueReward:queueReward,
@@ -736,7 +746,7 @@
           /* 未解鎖不顯示原標題，避免家世/戀愛等標題本身劇透 */
           if(h)h.textContent="🔒 支線故事 "+(idx+1)+"（未解鎖）";
           sec.setAttribute("aria-label","支線故事 "+(idx+1)+"，未解鎖");
-          lockNote(sec,"🔒 支線在讀完第二章後解鎖，標題與內容解鎖後才顯示，避免劇透。");
+          lockNote(sec,"🔒 這篇支線在讀完主線"+CH_TITLES[CHAPTERS.indexOf(sideRequiredChapter(sec.id))]+"後解鎖，標題與內容解鎖後才顯示，避免劇透。");
         }else{
           if(h&&h.dataset.snTitle)h.textContent=h.dataset.snTitle;
           sec.removeAttribute("aria-label");
