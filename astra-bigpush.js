@@ -74,11 +74,13 @@ function fixMusic(){
     if(label)el.textContent=(t.indexOf('/')>=0?'0:00 / ':'')+label;
   });
 }
-/* 三套主線非破壞銜接：預設入口可切換（新版招募／經典八章），
-   只改標示與排序，不刪舊主線、不改主存檔進度；新版進度讀 story-new 自己的鍵。 */
+/* 主線決策（任務A）：story-new 為唯一正式主線預設；舊 FIRST ORBIT 封存
+   不刪、不混、不再提供切換預設（舊偏好鍵保留不動，供回滾）。
+   進度讀統一層 astra-story-progress.js，缺席時退回 story-new 舊鍵。 */
 var PREF_KEY='astra-mainline-pref-v1',PROG_KEY='astra-storynew-progress-v1';
-function mainlinePref(){try{return localStorage.getItem(PREF_KEY)==='classic'?'classic':'new';}catch(e){return 'new';}}
-function storyProgress(){try{var p=JSON.parse(localStorage.getItem(PROG_KEY)||'null');
+function mainlinePref(){return 'new';}
+function storyProgress(){if(window.AstraStoryProgress)return AstraStoryProgress.legacyView(localStorage);
+ try{var p=JSON.parse(localStorage.getItem(PROG_KEY)||'null');
  return p&&Array.isArray(p.read)?p:{read:[],last:''};}catch(e){return{read:[],last:''};}}
 var CH_TITLES=['序章','第一章','第二章','第三章','第四章','第五章','第六章','第七章','第八章','第九章','第十章','第十一章','第十二章'];
 function addStoryEntry(){
@@ -91,19 +93,13 @@ function addStoryEntry(){
     var a=bar.querySelector('[data-aef="storynew"]');
     if(!a){a=document.createElement('a');a.className='aef-btn abp-story-link';a.dataset.aef='storynew';}
     var t=bar.querySelector('[data-aef="mainlinepref"]');
-    if(!t){t=document.createElement('button');t.type='button';t.className='aef-btn';t.dataset.aef='mainlinepref';
-      t.onclick=function(ev){ev.preventDefault();ev.stopPropagation();
-        try{localStorage.setItem(PREF_KEY,mainlinePref()==='new'?'classic':'new');}catch(e){}
-        addStoryEntry();};}
-    if(bar.dataset.abpSig===sig&&a.parentNode===bar&&t.parentNode===bar)return;
+    if(t)t.remove();t=null; /* 舊版封存：移除切換預設鈕，舊主線本體保留不刪 */
+    if(bar.dataset.abpSig===sig&&a.parentNode===bar)return;
     bar.dataset.abpSig=sig;
     a.href='story-new.html'+(prog.last?'#'+prog.last:'');
-    a.innerHTML='新版主線・招募篇'+(pref==='new'?'<small>★ 預設入口・'+sub+'</small>':'<small>'+sub+'</small>');
-    a.setAttribute('aria-label','開啟新版主線招募篇'+(pref==='new'?'（預設入口）':'')+'，'+sub);
-    t.innerHTML='主線預設<small>'+(pref==='new'?'新版招募 ⇄ 切經典':'經典八章 ⇄ 切新版')+'</small>';
-    t.setAttribute('aria-label','切換主線預設入口，目前'+(pref==='new'?'新版招募篇':'經典八章'));
-    if(pref==='new'){bar.insertBefore(a,bar.firstChild);}else{bar.appendChild(a);}
-    bar.appendChild(t);
+    a.innerHTML='新版主線・招募篇<small>★ 正式主線・'+sub+'</small>';
+    a.setAttribute('aria-label','開啟新版主線招募篇（正式主線），'+sub);
+    bar.insertBefore(a,bar.firstChild);
   });
 }
 function fixBanner(){
@@ -146,10 +142,10 @@ function qaScan(){
   if(name){try{var u=JSON.parse(localStorage.getItem('astra-units-v1')||'{}');
     var stage=(sv.player&&sv.player.preferredNickname)||'';
     if(!u.profile||u.profile.name!==name||u.profile.stage!==stage){
-      u.profile={name:name,stage:stage};localStorage.setItem('astra-units-v1',JSON.stringify(u));}}catch(e){}}
+      u.profile={name:String(name).replace(/^顧/,''),stage:stage};localStorage.setItem('astra-units-v1',JSON.stringify(u));}}catch(e){}}
   /* 重置偵測：曾有名字、主存檔消失/名字清空 -> 清新模組存檔，防繼承與隱私殘留 */
   if(hadName&&!name){hadName=false;
-    Object.keys(localStorage).filter(function(k){return /^astra-(core-v2|batch3|batch4|management|industry|playerlife|family|events|ops|units|member-games|first-orbit|mailbox|private-chat|staff-guide|rel-dims|mainline-pref|storynew-progress)/.test(k);})
+    Object.keys(localStorage).filter(function(k){return /^astra-(core-v2|batch3|batch4|management|industry|playerlife|family|events|ops|units|member-games|first-orbit|mailbox|private-chat|staff-guide|rel-dims|mainline-pref|storynew-progress|story-progress)/.test(k);})
     .forEach(function(k){localStorage.removeItem(k);});}
   /* 舊文案玩家可見替換 */
   var map={'希望被叫的稱呼':'經紀人藝名','改名字、經紀人藝名與專屬暱稱':'改名字與經紀人藝名',
