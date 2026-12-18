@@ -23368,21 +23368,26 @@ document.addEventListener("click",function(e){
   }
 },true);
 
-/* 圖片路徑兩種放法都通：group/ 找不到就試 assets/ 本層與 scene-bg- 名 */
+/* 圖片修復鏈：原圖重試一次→正確備援路徑→星軌佔位，永不透明隱藏 */
 document.addEventListener("error",function(e){
   var img=e.target;
-  if(!img||img.tagName!=="IMG"||img.dataset.astraFallback)return;
+  if(!img||img.tagName!=="IMG")return;
   var src=img.getAttribute("src")||"";
-  var alt=null;
-  if(src.indexOf("https://liangillian.github.io/astra-ink-game/assets/group/scene-")>=0)
-    alt=src.replace("https://liangillian.github.io/astra-ink-game/assets/group/scene-","https://liangillian.github.io/astra-ink-game/assets/scene-bg-")
-           .replace("scene-bg-bg-","scene-bg-").replace("-alt.jpg",".jpg");
-  else if(src.indexOf("https://liangillian.github.io/astra-ink-game/assets/group/ui-")>=0)
-    alt=src.replace("https://liangillian.github.io/astra-ink-game/assets/group/","https://liangillian.github.io/astra-ink-game/assets/");
-  else if(src.indexOf("https://liangillian.github.io/astra-ink-game/assets/group/")>=0)
-    alt=src.replace("https://liangillian.github.io/astra-ink-game/assets/group/","https://liangillian.github.io/astra-ink-game/assets/");
-  if(alt&&alt!==src){img.dataset.astraFallback="1";img.src=alt;}
-  else{img.dataset.astraFallback="1";img.style.opacity="0";}
+  if(!src||src.indexOf("data:")===0)return;
+  var step=parseInt(img.dataset.imgStep||"0",10);
+  var base=src.split("?")[0];
+  if(step===0){img.dataset.imgStep="1";setTimeout(function(){img.src=base+"?r=1";},700);return;}
+  if(step===1){
+    img.dataset.imgStep="2";
+    var alt=null;
+    if(base.indexOf("/assets/scene-bg-")>=0)alt=base.replace("/assets/scene-bg-","/assets/group/scene-");
+    else if(/\/assets\/(avatar-|ui-|staff-|scene-|group-|daily-|meeting-|backstage-|astral-|overheat-)/.test(base))alt=base.replace("/assets/","/assets/group/");
+    if(alt&&alt!==base){img.src=alt;return;}
+  }
+  if(step>=1){
+    img.dataset.imgDone="1";img.style.opacity="";
+    img.src='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6d4fc2"/><stop offset="1" stop-color="#17102c"/></linearGradient></defs><rect width="96" height="96" fill="url(#g)"/><path fill="#e9ddff" d="M48 14l7 19 20 2-15 13 5 20-17-11-17 11 5-20-15-13 20-2z"/></svg>');
+  }
 },true);
 /* 主頁音樂鍵自己接管（window capture 先於舊守衛）：按暫停就是暫停 */
 window.addEventListener("click",function(e){
@@ -24679,18 +24684,18 @@ document.addEventListener('click',function(){setTimeout(fix,50);setTimeout(fix,3
 document.addEventListener('DOMContentLoaded',fix);setTimeout(fix,600);setInterval(fix,2000);
 })();
 </script>
-<script src="astra-canon.js?v=20261218e"></script>
-<script src="astra-core-v2.js?v=20261218e"></script>
-<script src="astra-batch3.js?v=20261218e"></script>
-<script src="astra-batch4.js?v=20261218e"></script>
-<script src="astra-management.js?v=20261218e"></script>
-<script src="astra-industry.js?v=20261218e"></script>
-<script src="astra-playerlife.js?v=20261218e"></script>
-<script src="astra-family.js?v=20261218e"></script>
-<script src="astra-content.js?v=20261218e"></script>
-<script src="astra-events.js?v=20261218e"></script>
-<script src="astra-ops.js?v=20261218e"></script>
-<script src="astra-entryfix.js?v=20261218e"></script><script src="astra-bigpush.js?v=20261218e"></script>
-<script src="astra-qa3.js?v=20261218e"></script>
+<script src="astra-canon.js?v=20261218f"></script>
+<script src="astra-core-v2.js?v=20261218f"></script>
+<script src="astra-batch3.js?v=20261218f"></script>
+<script src="astra-batch4.js?v=20261218f"></script>
+<script src="astra-management.js?v=20261218f"></script>
+<script src="astra-industry.js?v=20261218f"></script>
+<script src="astra-playerlife.js?v=20261218f"></script>
+<script src="astra-family.js?v=20261218f"></script>
+<script src="astra-content.js?v=20261218f"></script>
+<script src="astra-events.js?v=20261218f"></script>
+<script src="astra-ops.js?v=20261218f"></script>
+<script src="astra-entryfix.js?v=20261218f"></script><script src="astra-bigpush.js?v=20261218f"></script>
+<script src="astra-qa3.js?v=20261218f"></script>
 </body>
 </html>
