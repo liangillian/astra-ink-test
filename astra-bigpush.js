@@ -3,8 +3,25 @@
    只修測試服顯示，不改存檔、好感、星墨或正式服。 */
 var css=document.createElement('style');css.id='astra-bigpush-css';
 css.textContent=
-'.aef-bar{grid-template-columns:repeat(3,minmax(0,1fr))}'+
-'@media(max-width:640px){.aef-bar{grid-template-columns:repeat(2,minmax(0,1fr))}}'+
+/* 全站手機版：遮罩滿版置中無黑邊（舊全域 dialog max-width:430 左偏） */
+'html,body{overflow-x:hidden!important;width:100%}'+
+'[role="dialog"].fixed,[role="dialog"][aria-label^="演唱會"],.fo-wrap{max-width:none!important;width:100vw!important;left:0!important;right:0!important;margin-inline:0!important;box-sizing:border-box!important}'+
+'[role="dialog"].fixed>form,[role="dialog"].fixed>div{margin-inline:auto;max-width:min(92vw,32rem);box-sizing:border-box}'+
+'#astra-main-home,.ly-sheet-wrap{max-width:100vw!important;box-sizing:border-box}'+
+'#astra-main-home header{box-sizing:border-box;max-width:100%;padding-right:.65rem!important;overflow:visible}'+
+'#astra-main-home .mh-icon-btn{flex:none!important}'+
+'@media(max-width:480px){#astra-main-home header{gap:.3rem!important;padding-inline:.55rem!important}'+
+'#astra-main-home .mh-logo{font-size:.92rem!important;flex:none}'+
+'#astra-main-home .mh-capsule,#astra-main-home [class*="capsule"]{padding-inline:.45rem!important;gap:.25rem!important}'+
+'#astra-main-home .mh-icon-btn{width:2rem!important;height:2rem!important}}'+
+'.ac-avatar{width:2.9rem!important;height:2.9rem!important;max-width:2.9rem;flex:none!important}'+
+'.ac-avatar.sm{width:2.35rem!important;height:2.35rem!important}'+
+/* 主視覺：四人完整露出不裁臉，contain＋星軌底填滿 */
+'.mh-hero{height:auto!important;aspect-ratio:16/9;max-height:36dvh;width:100%!important;margin-inline:auto!important;'+
+'background:url("https://liangillian.github.io/astra-ink-game/assets/group/ui-bg-star-orbit-v2.jpg") 50% 50%/cover no-repeat #17102c!important}'+
+'.mh-hero img{width:100%!important;height:100%!important;object-fit:contain!important;object-position:50% 50%!important;background:transparent!important}'+
+'.mh-hero-blur{inset:0!important;width:100%}'+
+'@media(min-width:768px){.mh-hero{aspect-ratio:21/9;max-height:42dvh}}'+
 '.mg-shop-panel{max-width:min(54rem,calc(100vw - 1rem))!important;box-sizing:border-box}'+
 '.mg-shop-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}'+
 '@media(max-width:700px){.mg-shop-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}'+

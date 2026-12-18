@@ -4,35 +4,39 @@
    收藏回憶標題防重疊。 */
 var css=document.createElement('style');css.id='astra-entryfix-css';
 css.textContent=
-'.aef-bar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;margin:.7rem 0;width:100%;box-sizing:border-box}'+
-'.aef-btn{min-height:3.4rem;padding:.65rem .5rem;border-radius:1rem;border:1px solid rgba(196,167,255,.55);'+
-'background:linear-gradient(145deg,rgba(88,62,160,.92),rgba(34,24,68,.96));color:#fff;font-weight:800;'+
-'font-size:1rem;letter-spacing:.08em;cursor:pointer;box-shadow:0 10px 26px rgba(0,0,0,.35)}'+
-'.aef-btn small{display:block;margin-top:.18rem;font-size:.72rem;font-weight:600;letter-spacing:.04em;color:#d8cff5}'+
-'.aef-btn:focus-visible{outline:3px solid #e9ddff;outline-offset:2px}'+
-'@media (max-width:420px){.aef-bar{gap:.45rem}.aef-btn{font-size:.92rem;padding:.6rem .25rem}}'+
-/* 電腦版：探索(map)/行程(missions) 所在 max-w-3xl 窄欄展開至可用寬 */
+/* 精緻星軌紫銀小卡：整合六宮格風格，手機四欄小卡不擠 */
+'.aef-bar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.45rem;margin:.55rem 0;width:100%;box-sizing:border-box}'+
+'@media(min-width:768px){.aef-bar{grid-template-columns:repeat(6,minmax(0,1fr))}}'+
+'.aef-btn{min-height:3.6rem;padding:.5rem .2rem;border-radius:.9rem;'+
+'border:1px solid rgba(214,209,232,.42);color:#f4f1ff;font-weight:800;font-size:.8rem;letter-spacing:.04em;'+
+'background:linear-gradient(160deg,rgba(64,44,112,.72),rgba(18,13,36,.88));'+
+'box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 6px 16px rgba(0,0,0,.32);cursor:pointer;'+
+'display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.22rem;text-align:center}'+
+'.aef-btn::before{content:"✦";font-size:.95rem;line-height:1;color:#d9ccff;text-shadow:0 0 10px rgba(167,139,250,.8)}'+
+'.aef-btn[data-aef="mg"]::before{content:"♟"}.aef-btn[data-aef="ind"]::before{content:"♪"}'+
+'.aef-btn[data-aef="life"]::before{content:"☾"}.aef-btn[data-aef="player"]::before{content:"⌂"}'+
+'.aef-btn[data-aef="family"]::before{content:"♡"}.aef-btn[data-aef="content"]::before{content:"▤"}'+
+'.aef-btn[data-aef="events"]::before{content:"✧"}.aef-btn[data-aef="ops"]::before{content:"◷"}'+
+'.aef-btn[data-aef="core"]::before{content:"◎"}.aef-btn[data-aef="cross"]::before{content:"✦"}'+
+'.aef-btn[data-aef="storynew"]::before{content:"☰"}'+
+'.aef-btn small{display:none}'+
+'@media(min-width:768px){.aef-btn small{display:block;font-size:.66rem;font-weight:600;color:#c9bfe8;letter-spacing:.02em}}'+
+'.aef-btn:active{transform:scale(.97)}'+
+'.aef-btn:focus-visible{outline:2px solid #e9ddff;outline-offset:2px}'+
 '@media (min-width:1024px){'+
 'div.max-w-3xl:has(>main .pg-missions),div.max-w-3xl:has(>main .mg-gate),'+
 'div.max-w-3xl:has(>main [data-mh="map"]),div.max-w-3xl:has(>main .pg-explore){'+
 'max-width:min(90rem,calc(100vw - 5.5rem))!important;width:100%!important}'+
 'main .pg-missions,main .mg-gate{max-width:min(90rem,100%)!important;margin-inline:auto!important;padding-inline:1.6rem!important}'+
-'main .pg-missions .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}'+
-'}'+
-/* 平板 768-1023 探索/行程也放寬，不卡 768 */
+'main .pg-missions .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}'+
 '@media (min-width:768px) and (max-width:1023px){'+
-'div.max-w-3xl:has(>main .pg-missions),div.max-w-3xl:has(>main .mg-gate){max-width:min(64rem,100%)!important}'+
-'}'+
-/* 收藏回憶標題重疊：hero 標題與卡片標題分層、卡片文字不壓圖標題 */
+'div.max-w-3xl:has(>main .pg-missions),div.max-w-3xl:has(>main .mg-gate){max-width:min(64rem,100%)!important}}'+
 '.ly-sheet.pg-collect .pg-collect-hero{z-index:0}'+
 '.ly-sheet.pg-collect .pg-collect-hero h2{position:relative;z-index:1;line-height:1.25;flex-wrap:wrap}'+
 '.ly-sheet.pg-collect .ly-items{position:relative;z-index:1}'+
 '.ly-sheet.pg-collect .ly-item[data-kind="memories"]{align-items:flex-start}'+
 '.ly-sheet.pg-collect .ly-item b{white-space:normal!important;line-height:1.3;overflow-wrap:anywhere}'+
 '.ly-sheet.pg-collect .ly-item b::after{letter-spacing:.28em}'+
-/* 收藏 COLLECTION 被齒輪/關閉遮：h2 是 flex，::after 原本排在齒輪之後
-   被推到最右與絕對定位的關閉鈕重疊。改順序：標題→COLLECTION→齒輪→關閉，
-   關閉鈕回正常流不再絕對定位，四者同一列互不遮。 */
 '.ly-sheet.pg-collect .pg-collect-hero h2{display:flex!important;align-items:center;'+
 'gap:.45rem;flex-wrap:nowrap;position:relative;z-index:2;background:transparent!important}'+
 '.ly-sheet.pg-collect .pg-collect-hero h2::after{order:2;flex:none;margin-left:.3rem}'+
@@ -43,7 +47,6 @@ css.textContent=
 '@media (max-width:420px){.ly-sheet.pg-collect .pg-collect-hero h2::after{'+
 'font-size:.48rem;letter-spacing:.18em}'+
 '.ly-sheet.pg-collect .pg-collect-hero h2 .astra-gear-btn{width:1.9rem;height:1.9rem}}'+
-/* 行程通告徽章遮字：紅點原在卡片右上壓住圖卡標籤字，移到右下角空位 */
 '#astra-main-home .mh-entry[data-mh="missions"] .mh-badge{top:auto!important;'+
 'bottom:.35rem!important;right:.35rem!important;transform:none!important;z-index:3}';
 document.head.appendChild(css);
@@ -62,7 +65,12 @@ function open(which){
 function bar(id){
   var d=document.createElement('div');d.className='aef-bar';d.id=id;
   d.setAttribute('aria-label','經紀經營、產業粉絲、星墨日常與玩家生活入口');
-  [['mg','經紀經營','工作台・邀約'],['ind','產業粉絲','音樂・ORBIT'],['life','星墨日常','生活・情感'],['player','玩家生活','住宅・城市'],['family','成員家庭','家人・紀事'],['content','內容儲備','分流・優先級'],['events','特別活動','番外・VOL.01'],['ops','年度營運','行事曆・後台'],['core','新版核心','世界線・紀事'],['cross','跨團盤點','其他團・NPC']]
+  /* 玩家端只放玩家功能；內容儲備/年度營運/跨團盤點/新版核心屬製作人後台，
+     僅 ?producer=1 或本機 astra-producer=1 時顯示，不暴露給一般玩家 */
+  (function(){var items=[['mg','經紀經營','工作台・邀約'],['ind','產業粉絲','音樂・ORBIT'],['life','星墨日常','生活・情感'],['player','玩家生活','住宅・城市'],['family','成員家庭','家人・紀事'],['events','特別活動','番外・VOL.01']];
+  var prod=false;try{prod=/[?&]producer=1/.test(location.search)||localStorage.getItem('astra-producer')==='1';}catch(e){}
+  if(prod)items=items.concat([['content','內容儲備','製作人'],['ops','年度營運','製作人'],['core','新版核心','製作人'],['cross','跨團盤點','製作人']]);
+  return items;})()
   .forEach(function(x){
     var b=document.createElement('button');b.type='button';b.className='aef-btn';
     b.dataset.aef=x[0];b.innerHTML=x[1]+'<small>'+x[2]+'</small>';
