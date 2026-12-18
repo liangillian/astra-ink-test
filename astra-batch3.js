@@ -9,10 +9,10 @@ var KEY = 'astra-batch3-v1';
 var MEMBER_MAP = { lujin:'lujin', viren:'lujin', baiyuche:'baiyuche', silas:'baiyuche',
   xiayaoan:'xiayaoan', nova:'xiayaoan', shenluheng:'shenluheng', noir:'shenluheng' };
 var MEMBERS = [
-  { id:'lujin', name:'陸燼', core:'從習慣到心動', spots:['澄曜・音樂創作室','澄曜・遊戲廳','澄曜・深夜散步'] },
-  { id:'baiyuche', name:'白予澈', core:'從欣賞到偏愛', spots:['晞和・音樂廳庭園','澄曜・美術館','澄曜・品茶與觀星'] },
-  { id:'xiayaoan', name:'夏曜安', core:'從信任到並肩', spots:['澄曜・遊樂園','澄曜・甜點店','澄曜・拍照散步'] },
-  { id:'shenluheng', name:'沈律衡', core:'從理性到例外', spots:['澄曜・安靜晚餐','澄曜・爵士演出','澄曜・私人觀景露臺'] }
+  { id:'lujin', name:'陸燼', core:'主唱・Center', spots:['澄曜・音樂創作室','澄曜・遊戲廳','澄曜・深夜散步'] },
+  { id:'baiyuche', name:'白予澈', core:'隊長・製作人', spots:['晞和・音樂廳庭園','澄曜・美術館','澄曜・品茶與觀星'] },
+  { id:'xiayaoan', name:'夏曜安', core:'主舞・門面', spots:['澄曜・遊樂園','澄曜・甜點店','澄曜・拍照散步'] },
+  { id:'shenluheng', name:'沈律衡', core:'主 Rapper・低音', spots:['澄曜・安靜晚餐','澄曜・爵士演出','澄曜・私人觀景露臺'] }
 ];
 var EVENTS = {
   work: [
@@ -176,8 +176,8 @@ css.textContent=
 '#ab3-nav-entry{cursor:pointer}';
 document.head.appendChild(css);
 
-var panel=document.createElement('div'); panel.id='ab3-panel'; panel.setAttribute('role','dialog'); panel.setAttribute('aria-label','星墨日常與新版核心');
-panel.innerHTML='<div id="ab3-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 style="margin:0">星墨日常・新版核心</h2><button class="ab3-act" id="ab3-close">關閉</button></div><div class="ab3-tabs" id="ab3-tabs"></div><div id="ab3-body"></div></div>';
+var panel=document.createElement('div'); panel.id='ab3-panel'; panel.setAttribute('role','dialog'); panel.setAttribute('aria-label','星墨日常');
+panel.innerHTML='<div id="ab3-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 style="margin:0">星墨日常</h2><button class="ab3-act" id="ab3-close">關閉</button></div><div class="ab3-tabs" id="ab3-tabs"></div><div id="ab3-body"></div></div>';
 document.body.appendChild(panel);
 panel.querySelector('#ab3-close').onclick=function(){panel.style.display='none';};
 panel.addEventListener('click',function(e){if(e.target===panel)panel.style.display='none';});
@@ -200,7 +200,7 @@ function render(){
   var today=new Date(Date.now()+288e5).toISOString().slice(0,10);
   if(cur==='life'){
     var daily=pickDaily(today);
-    b.innerHTML='<p class="ab3-muted">今日事件（依日期輪替，不強迫完成、未完成不扣分；完成只記錄，不自動改好感數值，正式數值待平衡）。</p>'+
+    b.innerHTML='<p class="ab3-muted">今天的澄曜天氣晴朗。挑幾件順手的事做就好，忙不過來也沒關係，明天還會有新的日常。</p>'+
       [['work','WORK 工作'],['life','LIFE 生活'],['bond','BOND 情感']].map(function(c){
         return '<h3>'+c[1]+'</h3>'+boxes(daily[c[0]].map(function(ev){
           var done=!!S.eventsDone[today+':'+ev.id];
@@ -215,11 +215,11 @@ function render(){
     var info=anniversaryInfo(wl.anniversary,today);
     var myDates=S.dates[curMember]||[];
     b.innerHTML='<div class="ab3-tabs">'+MEMBERS.map(function(x){return '<button class="ab3-tab'+(curMember===x.id?' on':'')+'" data-m="'+x.id+'">'+x.name+'</button>';}).join('')+'</div>'+
-      '<div class="ab3-box"><h3 style="margin-top:0">'+m.name+'｜'+m.core+'</h3><p class="ab3-muted">關係狀態：'+esc(wl.confession)+
-      (info?'｜紀念日 '+esc(info.date)+'，交往第 '+info.daysTogether+' 天；里程碑 '+info.milestones.map(function(x){return x.days+'天'+(x.reached?'✓':'');}).join('、'):'｜尚未正式交往，約會先以日常陪伴為主')+
-      '<br>已記錄約會 '+myDates.length+' 次。核心告白與紀念內容不付費限定，未登入不永久失去。</p>'+
-      boxes(m.spots.map(function(s,i){return [s,'日常約會地點（澄曜為主，晞和依主線解鎖）。','<button class="ab3-act" data-date="'+i+'">記錄一次約會</button>'];}))+
-      '<p class="ab3-muted">親密互動須雙方同意，拒絕不扣分、不等於感情下降。</p>'+
+      '<div class="ab3-box"><h3 style="margin-top:0">'+m.name+'｜'+m.core+'</h3><p class="ab3-muted">'+esc({accepted:'正式交往中',deferred:'告白先擱置，慢慢來',rejected_reopenable:'維持原本的關係'}[wl.confession]||'還在慢慢熟悉彼此')+
+      (info?'｜紀念日 '+esc(info.date)+'，交往第 '+info.daysTogether+' 天':'｜先從日常陪伴開始')+
+      '<br>一起去過的地方，已經記下 '+myDates.length+' 次。</p>'+
+      boxes(m.spots.map(function(s,i){return [s,['音樂與燈光都很剛好的地方。','適合慢慢走、慢慢聊的角落。','他私下常去、也很放鬆的地方。'][i%3],'<button class="ab3-act" data-date="'+i+'">記錄一次約會</button>'];}))+
+      '<p class="ab3-muted">想靠近的時候先問一聲，他的回答就是答案。</p>'+
       '<button class="ab3-act" data-touch="hand">問他：可以牽手嗎？</button><button class="ab3-act" data-touch="hug">問他：可以抱一下嗎？</button><p class="ab3-muted" id="ab3-touch"></p></div>';
     b.querySelectorAll('[data-m]').forEach(function(x){x.onclick=function(){curMember=x.dataset.m;render();};});
     b.querySelectorAll('[data-date]').forEach(function(x){x.onclick=function(){
@@ -268,7 +268,7 @@ function injectNav(){
   var navBtn=btns.filter(function(x){return labels.indexOf((x.textContent||'').trim())>=0;})[0];
   if(!navBtn||!navBtn.parentElement)return;
   var e=navBtn.cloneNode(false); e.id='ab3-nav-entry'; e.textContent='日常';
-  e.setAttribute('aria-label','星墨日常與新版核心');
+  e.setAttribute('aria-label','星墨日常');
   e.onclick=function(ev){ev.preventDefault();openPanel();};
   navBtn.parentElement.appendChild(e);
 }

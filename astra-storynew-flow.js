@@ -253,15 +253,15 @@
   function chapterReward(sec){
     var i=CHAPTERS.indexOf(sec);
     return {claimId:claimIdFor("chapter",sec),amount:REWARDS.chapter,
-      source:"新版主線・"+(CH_TITLES[i]||sec)+"完成獎勵"};
+      source:"主線・"+(CH_TITLES[i]||sec)+"完成獎勵"};
   }
   function sideReward(sideId,title){
     return {claimId:claimIdFor("side",sideId),amount:REWARDS.side,
-      source:"新版支線・"+(title||sideId)+"完成獎勵"};
+      source:"支線・"+(title||sideId)+"完成獎勵"};
   }
   function completeReward(){
     return {claimId:claimIdFor("complete"),amount:REWARDS.complete,
-      source:"FIRST ORBIT 新版主線全章完成獎勵"};
+      source:"FIRST ORBIT 主線全章完成獎勵"};
   }
   /* 舊版封存補發計畫：只算真的讀完（skipped 不算），全讀完再加完成獎勵 */
   function archiveRewardPlan(oldFo){
@@ -269,10 +269,10 @@
     var plan=[];
     OLD_IDS.forEach(function(id){
       if(read[id]===true)plan.push({claimId:claimIdFor("archive",id),
-        amount:REWARDS.archiveChapter,source:"FIRST ORBIT 封存章節・完成獎勵補發"});
+        amount:REWARDS.archiveChapter,source:"FIRST ORBIT 先前的篇章・完成獎勵"});
     });
     if(plan.length===OLD_IDS.length)plan.push({claimId:claimIdFor("archiveComplete"),
-      amount:REWARDS.archiveComplete,source:"FIRST ORBIT 封存章節・全章完成獎勵補發"});
+      amount:REWARDS.archiveComplete,source:"FIRST ORBIT 先前的篇章・全章完成獎勵"});
     return plan;
   }
 
@@ -408,15 +408,15 @@
 
     /* ---- 開發文案清理：字數/複審/DRAFT 不外露給玩家 ---- */
     function cleanDevCopy(){
-      document.title="FIRST ORBIT・新版主線";
+      document.title="FIRST ORBIT・主線故事";
       var h1=document.querySelector("main h1");
-      if(h1)h1.textContent="FIRST ORBIT・新版主線";
+      if(h1)h1.textContent="FIRST ORBIT 主線故事";
       document.querySelectorAll("main > p").forEach(function(p){
         var t=p.textContent||"";
         if(t.indexOf("測試服")>=0&&t.indexOf("舊版保留")>=0)
           p.textContent="從招募開始，一步一步陪他們走到出道舞台。";
         var a=p.querySelector('a[href="#side-stories"]');
-        if(a)a.textContent="↓ 支線故事（19 篇）";
+        if(a)a.textContent="↓ 支線故事";
       });
       var sideLink=document.querySelector('#sn-nav a[href="#side-stories"]');
       if(sideLink)sideLink.textContent="支線故事";
@@ -519,7 +519,15 @@
 
     /* ---- 選項可點化 ---- */
     var groupsBySec={};
+    function cleanChoiceLabel(label){
+      var t=String(label||"").replace(/\*\*/g,"").trim();
+      if(!t||/背景：|音樂：|CG|分支|世界線|知情|存檔/.test(t))return "";
+      var m=t.match(/^選項[一二三四五](?:（([^）]*)）)?$/);
+      if(m)return (m[1]&&!/操作者|玩家|影響|記憶/.test(m[1]))?m[1]:"";
+      return t.replace(/^選項[：:]/,"").replace(/[—\-]+\s*$/,"").trim();
+    }
     function makeChoices(secId,label,options,anchor){
+      label=cleanChoiceLabel(label);
       var idx=(groupsBySec[secId]=groupsBySec[secId]||[]).length;
       var gid=secId+"#"+idx;
       groupsBySec[secId].push(gid);
@@ -658,8 +666,8 @@
     }
     function awardMsg(r,amount){
       if(r.ok)return "星墨 +"+amount+" 已入帳（餘額 "+r.balance+"）";
-      if(r.already)return "獎勵已領過，不重複發放";
-      return "星墨 +"+amount+" 已排隊，登記／回主頁後自動入帳";
+      if(r.already)return "這份獎勵已經領過了";
+      return "星墨 +"+amount+"，回到主頁後入帳";
     }
     function completeChapter(sec){
       var secId=sec.id;
@@ -689,7 +697,7 @@
       var rw=sideReward(sec.id,titleOf(sec));
       var r=award(ls,rw.claimId,rw.amount,rw.source);
       recordMemory(sec.id,titleOf(sec));
-      toast("支線讀完・"+awardMsg(r,rw.amount));
+      toast("這篇讀完了・"+awardMsg(r,rw.amount));
       refreshLocks();refreshDoneBars();
     }
     var doneBars={};
@@ -727,8 +735,8 @@
         var answered=choicesAnswered(id);
         d.btn.disabled=done||!answered;
         d.btn.textContent=done?"✓ 已讀完（獎勵已領）"
-          :(!answered?"先完成本章選項，再按讀完"
-            :(d.isSide?"讀完支線・領星墨 +"+REWARDS.side
+          :(!answered?"先做出選擇，再按讀完"
+            :(d.isSide?"讀完這篇・領星墨 +"+REWARDS.side
                       :"讀完本章・領星墨 +"+REWARDS.chapter));
         d.tag.textContent=done?"已讀":"";
       });
@@ -749,8 +757,17 @@
         var open=chapterUnlocked(sec.id,read);
         sec.classList.toggle("sn-locked",!open);
         sec.dataset.snLocked=open?"":"1";
-        if(!open)lockNote(sec,"🔒 讀完"+CH_TITLES[i-1]+"後解鎖這一章。");
-        else{var n=sec.querySelector(".sn-lock-note");if(n)n.remove();}
+        var h=sec.querySelector("h2");
+        if(h&&!h.dataset.snTitle)h.dataset.snTitle=h.textContent;
+        if(!open){
+          if(h)h.textContent="🔒 故事尚未展開";
+          sec.setAttribute("aria-label","故事尚未展開");
+          lockNote(sec,"這段故事尚未展開。先陪他們走完眼前的路吧。");
+        }else{
+          if(h&&h.dataset.snTitle)h.textContent=h.dataset.snTitle;
+          sec.removeAttribute("aria-label");
+          var n=sec.querySelector(".sn-lock-note");if(n)n.remove();
+        }
       });
       sideSecs.forEach(function(sec,idx){
         var open=sideUnlocked(sec.id,read,st.sideRead);
@@ -760,9 +777,9 @@
         if(h&&!h.dataset.snTitle)h.dataset.snTitle=h.textContent;
         if(!open){
           /* 未解鎖不顯示原標題，避免家世/戀愛等標題本身劇透 */
-          if(h)h.textContent="🔒 支線故事 "+(idx+1)+"（未解鎖）";
-          sec.setAttribute("aria-label","支線故事 "+(idx+1)+"，未解鎖");
-          lockNote(sec,"🔒 這篇支線在讀完主線"+CH_TITLES[CHAPTERS.indexOf(sideRequiredChapter(sec.id))]+"後解鎖，標題與內容解鎖後才顯示，避免劇透。");
+          if(h)h.textContent="🔒 故事尚未展開";
+          sec.setAttribute("aria-label","故事尚未展開");
+          lockNote(sec,"這段故事尚未展開。隨著主線往前走，會在合適的時候遇見它。");
         }else{
           if(h&&h.dataset.snTitle)h.textContent=h.dataset.snTitle;
           sec.removeAttribute("aria-label");
@@ -773,18 +790,20 @@
         var open=chapterUnlocked(a.dataset.ch,read);
         a.classList.toggle("sn-nav-locked",!open);
         a.setAttribute("aria-disabled",open?"false":"true");
+        if(open)a.removeAttribute("aria-label");
+        else a.setAttribute("aria-label","故事尚未展開");
       });
       var sideHead=document.getElementById("side-stories");
       if(sideHead){
         var doneCount=SIDES.filter(function(id){return st.sideRead[id];}).length;
-        sideHead.textContent="支線故事（已讀 "+doneCount+"／19）";
+        sideHead.textContent="支線故事（已讀 "+doneCount+"／19 篇）";
       }
     }
     document.addEventListener("click",function(e){
       var a=e.target.closest&&e.target.closest("#sn-nav a[data-ch]");
       if(a&&a.getAttribute("aria-disabled")==="true"){
         e.preventDefault();
-        toast("這一章還沒解鎖，先讀完上一章。");
+        toast("這段故事尚未展開。");
       }
     },true);
 
@@ -865,7 +884,7 @@
     flushing=true;
     flushQueue(ls,grantOne,savePlayerName(ls)).then(function(r){
       flushing=false;releaseFlushLock();
-      if(r&&r.granted>0)toast("劇情獎勵補發：星墨 +"+r.granted+" 已入帳");
+      if(r&&r.granted>0)toast("星墨 +"+r.granted+" 已入帳");
     },function(){flushing=false;releaseFlushLock();});
   }
   var backfilling=false;
@@ -893,7 +912,7 @@
     backfilling=true;
     grantViaActions(plan,function(total){
       backfilling=false;
-      if(total>0)toast("主線獎勵補發：星墨 +"+total+" 已入帳");
+      if(total>0)toast("星墨 +"+total+" 已入帳");
     });
   }
   function storyNewHref(){
@@ -938,7 +957,7 @@
         bypassArchive=true;
         var btn=document.querySelector('[data-mh="story"]');
         if(btn)btn.click();
-        else toast("舊版主線（封存）入口暫時找不到，請從主頁故事篇章進入");
+        else toast("先前的篇章暫時打不開，請從主頁故事篇章進入");
         setTimeout(function(){bypassArchive=false;},600);
         return;
       }
@@ -973,8 +992,8 @@
       document.querySelectorAll('[data-mh="story"]').forEach(function(btn){
         var read=mainRead(),nx=nextUnread(read);
         var sub=read.length>=CHAPTERS.length
-          ?"新版主線・全章讀完，可重看"
-          :"新版主線・已讀 "+read.length+"／"+CHAPTERS.length+" 章"+
+          ?"主線・全章讀完，可重看"
+          :"主線・已讀 "+read.length+"／"+CHAPTERS.length+" 章"+
            (nx?"・續"+CH_TITLES[CHAPTERS.indexOf(nx)]:"");
         var lab=btn.querySelector(".mh-rename-main");
         if(!lab){
@@ -987,31 +1006,31 @@
         }
         var sm=lab.querySelector("small");
         if(sm&&sm.textContent!==sub)sm.textContent=sub;
-        var aria="故事篇章，新版主線 FIRST ORBIT，"+sub;
+        var aria="故事篇章，FIRST ORBIT 主線，"+sub;
         if(btn.getAttribute("aria-label")!==aria)
           btn.setAttribute("aria-label",aria);
       });
       /* 重看序章是舊開場，標封存（功能保留、仍可重看） */
       document.querySelectorAll("button").forEach(function(btn){
         var tx=(btn.textContent||"").trim();
-        if(/^重看序章/.test(tx)&&tx.indexOf("封存")<0){
-          btn.textContent=tx.replace(/\s*▶\s*$/,"")+"（舊版封存）▶";
+        if(/^重看序章/.test(tx)&&tx.indexOf("先前的篇章")<0){
+          btn.textContent=tx.replace(/\s*▶\s*$/,"")+"（先前的篇章）▶";
           btn.setAttribute("aria-label",
-            "重看舊版序章〈群星為此刻而亮〉（封存）");
+            "重看序章〈群星為此刻而亮〉（先前的篇章）");
         }
         if(tx==="返回故事目錄（進度已保留）")
-          btn.textContent="返回舊版目錄（封存，進度已保留）";
+          btn.textContent="返回先前的篇章目錄（進度已保留）";
       });
       /* 舊目錄標題標封存（refreshStory 重寫 innerHTML 後由 observer 補） */
       var box=document.getElementById("fo-story");
       if(box){
-        box.setAttribute("aria-label","舊版主線 FIRST ORBIT 章節（封存）");
+        box.setAttribute("aria-label","FIRST ORBIT 先前的篇章");
         var en=box.querySelector(".fo-en");
-        if(en&&en.textContent.indexOf("封存")<0)
-          en.textContent="FIRST ORBIT・舊版封存";
+        if(en&&en.textContent.indexOf("先前的篇章")<0)
+          en.textContent="FIRST ORBIT・先前的篇章";
         var h=box.querySelector("h3");
-        if(h&&h.textContent.indexOf("封存")<0)
-          h.textContent=h.textContent.trim()+"（舊版封存）";
+        if(h&&h.textContent.indexOf("先前的篇章")<0)
+          h.textContent=h.textContent.trim()+"（先前的篇章）";
       }
     }
 
@@ -1021,8 +1040,8 @@
         if(bar.querySelector('[data-aef="archive"]'))return;
         var b=document.createElement("button");b.type="button";
         b.className="aef-btn";b.dataset.aef="archive";
-        b.innerHTML="舊版主線<small>封存・可重看</small>";
-        b.setAttribute("aria-label","開啟舊版主線（封存，可重看）");
+        b.innerHTML="先前的篇章<small>可重看</small>";
+        b.setAttribute("aria-label","開啟先前的篇章（可重看）");
         bar.appendChild(b);
       });
     }

@@ -148,10 +148,10 @@ function openLockModal(name){
   var m=document.createElement("div");
   m.id="astra-lock-modal";m.setAttribute("role","dialog");
   m.setAttribute("aria-modal","true");
-  m.setAttribute("aria-label",(name||"這個功能")+"尚未解鎖");
+  m.setAttribute("aria-label",(name||"這個地方")+"完成第一章後開放");
   m.innerHTML='<div class="alm-card"><div aria-hidden="true" style="font-size:1.6rem">🔒</div>'+
-    "<h2>完成第一章後解鎖</h2>"+
-    "<p>「"+(name||"這個功能")+"」還沒打開。先去故事頁把第一章讀完，這裡就會解鎖。</p>"+
+    "<h2>完成第一章後開放</h2>"+
+    "<p>「"+(name||"這個地方")+"」還沒打開。先去故事頁把第一章讀完，再回來看看。</p>"+
     '<div class="alm-row"><button type="button" class="alm-close">知道了</button>'+
     '<button type="button" class="alm-go">去讀主線</button></div></div>';
   document.body.appendChild(m);

@@ -67,7 +67,7 @@ function bar(id){
   d.setAttribute('aria-label','經紀經營、產業粉絲、星墨日常與玩家生活入口');
   /* 玩家端只放玩家功能；內容儲備/年度營運/跨團盤點/新版核心屬製作人後台，
      僅 ?producer=1 或本機 astra-producer=1 時顯示，不暴露給一般玩家 */
-  (function(){var items=[['mg','經紀經營','工作台・邀約'],['ind','產業粉絲','音樂・ORBIT'],['life','星墨日常','生活・情感'],['player','玩家生活','住宅・城市'],['family','成員家庭','家人・紀事'],['events','特別活動','番外・VOL.01']];
+  (function(){var items=[['mg','經紀經營','工作台・邀約'],['ind','產業粉絲','音樂・ORBIT'],['life','星墨日常','生活・情感'],['player','玩家生活','住宅・城市'],['family','成員家庭','家人・紀事'],['events','特別活動','番外故事']];
   var prod=false;try{prod=/[?&]producer=1/.test(location.search)||localStorage.getItem('astra-producer')==='1';}catch(e){}
   if(prod)items=items.concat([['content','內容儲備','製作人'],['ops','年度營運','製作人'],['core','新版核心','製作人'],['cross','跨團盤點','製作人']]);
   return items;})()

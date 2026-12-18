@@ -38,12 +38,12 @@ var FAMILIES = [
    events:['家族晚餐','職涯選擇討論','兄弟私人談話','父母首次觀看舞台','家庭群組日常','分享個人音樂作品','家人理解偶像事業','家庭工作責任協調'] }
 ];
 var TIMELINE = [
- ['SE126','招募組團：陸家童年友誼自然出現；白家音樂背景與宴會伏筆；夏家練習生轉籍適當出現；沈家職涯選擇關聯；不要求四家同階段全登場'],
+ ['SE126','招募組團：陸燼的家人是自幼相識的舊友，白予澈在宴會上留下了印象，夏曜安與沈律衡也各自帶著家人的期待走來'],
  ['SE127','正式出道：家人訊息、觀看舞台、私人聚餐表達支持，反應各異'],
  ['SE128','新人成長：家庭了解偶像工作；返家、探班、私人活動'],
- ['SE129','個人發展：思考職涯未來；家庭給觀點，不代替決定人生'],
- ['SE130','三週年演唱會：家人依行程參與觀看，共同成長回收；不搶玩家觀眾席與終章核心']];
-var PLACES = ['陸家住宅','陸承遠音樂工作室','白家住宅','白家音樂室','夏家住宅','家庭烘焙工作室','沈家住宅','沈氏企業辦公空間'];
+ ['SE129','個人發展：思考職涯未來，家人會給意見，但決定始終是他們自己的'],
+ ['SE130','三週年演唱會：家人也來到現場，看著他們站上更大的舞台']];
+var PLACES = ['陸家住宅','陸家音樂工作室','白家住宅','白家音樂室','夏家住宅','家庭烘焙工作室','沈家住宅','沈氏企業辦公空間'];
 var DAILY = ['個人工作行程','家庭聚餐','生日','節日活動','私人興趣','家庭群組','通訊互動','旅行','探班','觀看演出','贈送禮物'];
 var ARCHIVE = ['童年照片','第一件樂器','家庭手寫留言','舞蹈練習影片','家庭聚餐照片','家庭旅行紀錄','父母觀看演出紀念物','成員分享的家庭故事'];
 var RECORD_FIELDS = ['角色ID','正式姓名','年齡基準','出生日期','家庭關係','職業','居住城市','外貌','性格','興趣','個人生活','與玩家關係','首次登場','知情權限','公開資訊','私人資訊','戀愛世界線知情狀態','美術資產狀態'];
@@ -73,20 +73,20 @@ function know(wl, memberId) {
 function meetFamily(memberId) {
   if (!FAMILIES.some(function (f) { return f.memberId === memberId; })) return '找不到這位成員的家庭資料。';
   var k = know('common', memberId);
-  if (k.metFamily) return '已經以經紀人／朋友身分認識過家人，不重複結算。';
+  if (k.metFamily) return '已經認識過他的家人了，之後見面就熟門熟路了。';
   k.metFamily = true; save();
-  return '以經紀人／朋友身分認識家人（共同主線），不涉及戀愛知情。'; }
+  return '以經紀人的身分，正式和他的家人打了招呼。'; }
 function setRomanceKnown(memberId, wl) { /* only that worldline; common untouched */
-  if (!wl || wl === 'common') return '戀愛知情只能記在獨立戀愛世界線。';
+  if (!wl || wl === 'common') return '等你們正式交往之後，再把這件事告訴家人吧。';
   know(wl, memberId).romanceKnown = true; save();
-  return '已記錄於該戀愛世界線；其他世界線與共同主線不受影響，不催婚、不強制婚姻同居生育。'; }
+  return '家人已經知道你們在交往了，反應比想像中平靜，還約了下次一起吃飯。'; }
 function romanceKnown(memberId, wl) { var k = S.knowledge[wl] && S.knowledge[wl][memberId];
   return !!(k && k.romanceKnown); }
 function doEvent(memberId, ev) { var f = FAMILIES.filter(function (x) { return x.memberId === memberId; })[0];
   if (!f || f.events.indexOf(ev) < 0) return '事件不存在。';
-  var id = memberId + ':' + ev; if (S.doneEvents[id]) return '已記錄，不重複結算。';
+  var id = memberId + ':' + ev; if (S.doneEvents[id]) return '這段回憶已經記下來了。';
   S.doneEvents[id] = true; S.archive.push(f.member + '家庭・' + ev); save();
-  return '已納入星墨紀事（家庭）：' + ev + '。私人童年資料守知情，粉絲社群不得自動取得。'; }
+  return '已記進星墨紀事：' + ev + '。這是只屬於你們的私人回憶。'; }
 function aiContext() { return '家庭成員姓名年齡職業城市皆候選 PENDING，不得當正式設定；同姓不推親屬；' +
   '戀愛家庭知情依世界線隔離（目前 ' + S.worldline + '）；未成年僅家庭學業日常；不催婚不強制婚姻同居生育。'; }
 var api = { CONFIG:CONFIG, FAMILIES:FAMILIES, TIMELINE:TIMELINE, PLACES:PLACES, DAILY:DAILY,
@@ -116,7 +116,7 @@ wrap.innerHTML = '<div class="afm-panel" role="dialog" aria-label="成員家庭"
  '<div class="afm-tabs" id="afm-tabs"></div><p class="afm-msg" id="afm-msg"></p><div id="afm-body"></div></div>';
 document.body.appendChild(wrap);
 function isProducerFlag(){try{return /[?&]producer=1/.test(location.search)||localStorage.getItem('astra-producer')==='1';}catch(e){return false;}}
-var TABS = [['fam','四人家庭'],['time','時間軸・場所'],['love','戀愛知情'],['arch','紀事・資料']];
+var TABS = [['fam','四人家庭'],['time','這些年・場所'],['love','告訴家人'],['arch','家庭紀事']];
 var cur = 'fam';
 function msg(t) { wrap.querySelector('#afm-msg').textContent = t; }
 function cards(list) { return '<div class="afm-grid">' + list.map(function (c) {
@@ -129,7 +129,7 @@ function render() {
   if (cur === 'fam' && !isProducerFlag()) {
     b.innerHTML = FAMILIES.map(function (f) {
       return '<div class="afm-card"><b>' + esc(f.member) + '的家人</b>' +
-       '<p class="afm-muted">' + (S.knowledge && S.knowledge.common && S.knowledge.common[f.memberId] && S.knowledge.common[f.memberId].metFamily ? '已經認識了，之後的相處會記在紀事裡。' : '還沒正式認識，隨主線進度慢慢來。') + '</p>' +
+       '<p class="afm-muted">' + (S.knowledge && S.knowledge.common && S.knowledge.common[f.memberId] && S.knowledge.common[f.memberId].metFamily ? '已經認識了，之後的相處會記在紀事裡。' : '還沒正式認識，等時機到了自然會見面。') + '</p>' +
        '<button class="afm-act" data-meet="' + f.memberId + '">以經紀人身分認識' + esc(f.member) + '家人</button></div>';
     }).join('');
     b.querySelectorAll('[data-meet]').forEach(function (x) { x.onclick = function () { msg(meetFamily(x.dataset.meet)); render(); }; });
@@ -147,13 +147,13 @@ function render() {
       var p = x.dataset.ev.split('|'); msg(doEvent(p[0], p[1])); render(); }; });
     b.querySelectorAll('[data-meet]').forEach(function (x) { x.onclick = function () { msg(meetFamily(x.dataset.meet)); }; });
   } else if (cur === 'time') {
-    b.innerHTML = '<h3>家庭與主線時間軸</h3>' + cards(TIMELINE) +
-     '<h3>家庭場所</h3>' + cards(PLACES.map(function (p) { return [p, '隨主線慢慢認識']; })) +
-     '<h3>家庭日常</h3><p class="afm-muted">' + esc(DAILY.join('、')) + '。家人不會每天無條件聯絡，各自有自己的生活。</p>';
+    b.innerHTML = '<h3>家人與這些年</h3>' + cards(TIMELINE) +
+     '<h3>家庭場所</h3>' + cards(PLACES.map(function (p) { return [p, '等拜訪那天再慢慢看']; })) +
+     '<h3>家庭日常</h3><p class="afm-muted">' + esc(DAILY.join('、')) + '。每家人都有自己的日子，聯絡的節奏也各不相同。</p>';
   } else if (cur === 'love') {
-    b.innerHTML = '<p class="afm-muted">共同主線以經紀人／朋友認識家人；交往後家庭知情只記該戀愛世界線，切換不帶入共同劇情。家庭認同非強制門檻，不催婚、不強制婚姻同居生育。</p>' +
+    b.innerHTML = '<p class="afm-muted">先以經紀人的身分認識家人；正式交往之後，再找個好時機告訴他們。</p>' +
      FAMILIES.map(function (f) { return '<p><button class="afm-act" data-love="' + f.memberId + '">' + esc(f.member) +
-       '世界線：家人已知交往（' + (romanceKnown(f.memberId, f.memberId) ? '已記錄' : '未記錄') + '）</button></p>'; }).join('') +
+       '的家人：' + (romanceKnown(f.memberId, f.memberId) ? '已經知道你們在交往' : '還不知道，找個好時機再說') + '</button></p>'; }).join('') +
      (isProducerFlag() ? '<p class="afm-muted">同姓檢查：白予澈×白陽向＝' + (relationOf('白予澈','白陽向') || '無親屬關係') +
      '；沈律衡×沈禮司＝' + (relationOf('沈律衡','沈禮司') || '無') +
      '；沈律衡×沈蘭＝' + (relationOf('沈律衡','沈蘭') || '無') +
@@ -161,7 +161,7 @@ function render() {
     b.querySelectorAll('[data-love]').forEach(function (x) { x.onclick = function () {
       msg(setRomanceKnown(x.dataset.love, x.dataset.love)); render(); }; });
   } else {
-    b.innerHTML = '<h3>家庭紀事（星墨紀事）</h3>' + cards(ARCHIVE.map(function (a) { return [a, '私人家庭照片不公開']; })) +
+    b.innerHTML = '<h3>家庭紀事</h3>' + cards(ARCHIVE.map(function (a) { return [a, '收在家裡的相簿裡，只給親近的人看']; })) +
      '<p class="afm-muted">已記錄：' + esc(S.archive.slice(-10).join('；') || '尚無') + '</p>' +
      (isProducerFlag() ? '<h3>正式資料欄位</h3><p class="afm-muted">' + esc(RECORD_FIELDS.join('、')) +
      '。年齡與星曆同步，候選年齡不套用所有年份。</p><p class="afm-muted">' + esc(aiContext()) + '</p>' : '');

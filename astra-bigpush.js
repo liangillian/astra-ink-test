@@ -97,8 +97,8 @@ function addStoryEntry(){
     if(bar.dataset.abpSig===sig&&a.parentNode===bar)return;
     bar.dataset.abpSig=sig;
     a.href='story-new.html'+(prog.last?'#'+prog.last:'');
-    a.innerHTML='新版主線・招募篇<small>★ 正式主線・'+sub+'</small>';
-    a.setAttribute('aria-label','開啟新版主線招募篇（正式主線），'+sub);
+    a.innerHTML='主線・招募篇<small>★ '+sub+'</small>';
+    a.setAttribute('aria-label','開啟主線招募篇，'+sub);
     bar.insertBefore(a,bar.firstChild);
   });
 }

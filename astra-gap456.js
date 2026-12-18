@@ -46,10 +46,10 @@ var CONFLICT_BACKUP_KEY = 'astra-cloud-conflict-backup-v1';
 var CHAPTER_TITLES = ['序章','第一章','第二章','第三章','第四章','第五章','第六章',
   '第七章','第八章','第九章','第十章','第十一章','第十二章'];
 var MEMBERS = [
-  { core:'lujin', main:'viren', name:'陸燼', coreLine:'從習慣到心動' },
-  { core:'baiyuche', main:'silas', name:'白予澈', coreLine:'從欣賞到偏愛' },
-  { core:'xiayaoan', main:'nova', name:'夏曜安', coreLine:'從信任到並肩' },
-  { core:'shenluheng', main:'noir', name:'沈律衡', coreLine:'從理性到例外' }
+  { core:'lujin', main:'viren', name:'陸燼', coreLine:'主唱・Center' },
+  { core:'baiyuche', main:'silas', name:'白予澈', coreLine:'隊長・製作人' },
+  { core:'xiayaoan', main:'nova', name:'夏曜安', coreLine:'主舞・門面' },
+  { core:'shenluheng', main:'noir', name:'沈律衡', coreLine:'主 Rapper・低音' }
 ];
 var CONFESS_AFFINITY = 100; /* 沿用既有 intimate 門檻；候選值，待平衡定案 */
 var WEEKLY_BUDGET_GRANT = 30; /* 候選值，待平衡定案 */
@@ -307,7 +307,7 @@ function offerLockReason(offerId, readSections) {
   (readSections || []).forEach(function (s) { read[s] = true; });
   var sec = 'ch' + (need < 10 ? '0' : '') + need;
   if (read[sec]) return '';
-  return '主線讀到' + CHAPTER_TITLES[need] + '後開放（成員招募進度未到，先完成主線）。';
+  return '讀到' + CHAPTER_TITLES[need] + '、認識他之後，這份邀約就會送到工作台。';
 }
 function storyProgressText(readSections, lastSection) {
   var read = (readSections || []).filter(function (s) {
@@ -751,7 +751,7 @@ function wrapManagement() {
     syncManagement();
     var prog = readSections();
     var lock = offerLockReason(id, prog.read);
-    if (lock && action !== 'hold') return '「邀約」尚未開放：' + lock;
+    if (lock && action !== 'hold') return '這份邀約還沒送到：' + lock;
     var r = origDecide.call(M.logic, id, action);
     persistManagement(M.logic.state());
     return r;
@@ -761,14 +761,14 @@ function wrapManagement() {
     syncManagement();
     var S = M.logic.state();
     if (S.budgetApplied)
-      return '本週公司預算已申請核准過，下週一刷新後可再申請；先用現有預算安排。';
+      return '本週公司預算已經申請過了，下週一再申請新的；先用現有預算安排。';
     n = Math.max(0, Math.min(50, parseInt(n, 10) || 0));
     S.budgetApplied = true;
     S.budget = Math.min(BUDGET_CAP, (S.budget || 0) + n);
     if (!Array.isArray(S.budgetLog)) S.budgetLog = [];
     S.budgetLog.push(weekKeyOf(new Date()) + ' 公司預算申請核准 +' + n);
     persistManagement(S);
-    return '公司企劃預算 +' + n + '（公司審核分配，與玩家星墨／星幣完全隔離；每週可申請一次）。';
+    return '公司企劃預算 +' + n + '，財務行政部已經核准撥款。每週可以申請一次。';
   };
 }
 
@@ -850,12 +850,10 @@ function confess(memberCore, choice) {
   var data = romanceData().filter(function (r) { return r.core === memberCore; })[0];
   if (!data) return '找不到這位成員。';
   if (choice === 'accept' && !data.eligible)
-    return data.name + '的好感還沒到告白階段（目前 ' + data.affinity +
-      '，需要 ' + confessThreshold() + '，還差 ' +
-      (confessThreshold() - data.affinity) + '）。先在主線與日常裡慢慢累積。';
+    return '和' + data.name + '還沒走到那一步。再多一起經歷一些日常，慢慢來。';
   var core = coreState();
   if (!isObj(core) || !isObj(core.worldlines) || !isObj(core.worldlines[memberCore]))
-    return '戀愛資料尚未建立，請先開啟一次星墨日常後再試。';
+    return '先去星墨日常走走，之後再回來這裡。';
   var today = new Date(Date.now() + 288e5).toISOString().slice(0, 10);
   /* 先鏡像好感再走 core 門檻，兩邊同尺度不誤擋 */
   if (isObj(core.worldlines[memberCore]))
@@ -863,8 +861,7 @@ function confess(memberCore, choice) {
   if (global.AstraCore && global.AstraCore.confess) {
     var wAfter = global.AstraCore.confess(core, memberCore, choice, today);
     if (choice === 'accept' && wAfter && wAfter.confessBlocked)
-      return data.name + '的好感還沒到告白階段，還差 ' +
-        wAfter.confessBlocked + '。';
+      return '和' + data.name + '還沒走到那一步，慢慢來。';
   } else {
     var w = core.worldlines[memberCore];
     if (choice === 'accept') {
@@ -879,11 +876,11 @@ function confess(memberCore, choice) {
   try { LS.setItem('astra-core-v2', JSON.stringify(core)); } catch (e) {}
   syncCoreAffinity();
   if (choice === 'accept')
-    return '你和' + data.name + '正式交往了，紀念日 ' + today +
-      '。之後的私聊會記得這條世界線，其他成員不會知道。';
+    return '你和' + data.name + '正式交往了，紀念日是 ' + today +
+      '。這是只屬於你們兩個人的事。';
   if (choice === 'defer')
     return '先把話放在心裡，慢慢來。' + data.name + '不會因此疏遠你。';
-  return '維持原本的關係也很好，不扣好感，之後想清楚了還可以再談。';
+  return '維持原本的關係也很好。之後想清楚了，還可以再談。';
 }
 
 var panel = null, curMember = 'lujin';
@@ -908,13 +905,11 @@ function renderRomance() {
   panel.querySelector('#ag4-body').innerHTML =
     '<div class="ag4-box"><h3 style="margin:0 0 6px">' + esc(cur.name) +
     '｜' + esc(cur.coreLine) + '</h3>' +
-    '<p class="ag4-muted">好感 ' + cur.affinity + '（主存檔）｜熟悉度 ' + cur.fam +
-    '（聊天）｜階段：' + esc(cur.stage) + '<br>關係：' + relText + '</p>' +
+    '<p class="ag4-muted">' + esc({'特別親近':'你們已經特別親近，說話不用繞彎子。','親近，專屬暱稱已解鎖':'你們很親近，他有只對你用的稱呼。','漸漸熟悉，私人話題已解鎖':'漸漸熟悉起來，私下也會聊些心裡話。','剛認識不久，保持客氣':'剛認識不久，還帶著一點客氣。','還不熟，公事公辦':'還在互相認識的階段，先從工作開始。'}[cur.stage]||cur.stage) + '<br>關係：' + relText + '</p>' +
     '<div class="ag4-bar"><i style="width:' + pct + '%"></i></div>' +
     '<p class="ag4-muted">' + (cur.eligible
-      ? '好感已達告白階段。告白與否由你決定，拒絕不扣分、不封鎖。'
-      : '距離告白階段還差 ' + (confessThreshold() - cur.affinity) +
-        ' 好感（門檻 ' + confessThreshold() + '）。主線、日常互動與聊天都會累積。') +
+      ? '時機似乎到了。要不要接受告白，由你決定。'
+      : '感情還在慢慢累積。一起工作、聊天、度過日常，關係會自然變近。') +
     '</p>' +
     (cur.confession === 'accepted'
       ? '<p class="ag4-muted">約會與紀念日可在「星墨日常・約會與紀念日」查看。</p>'
@@ -924,13 +919,11 @@ function renderRomance() {
         '<button type="button" class="ag4-act" data-confess="reject">維持原本關係</button>') +
     '<p class="ag4-muted" id="ag4-msg" role="status"></p></div>' +
     '<div class="ag4-box"><h4 style="margin:0 0 6px">進度與備份</h4>' +
-    '<p class="ag4-muted">' + esc(storyProgressText(prog.read, prog.last)) + '<br>' +
-    '雲端同步 rev：' + (syncState.knownRev == null ? '尚未同步' : syncState.knownRev) +
-    '（登入後聊天紀錄會一併上雲，私人對話除外）<br>' +
-    '本機備份：' + (backup ? esc(backup.at) + '（' + esc(backup.reason || '自動') + '）'
-      : '尚無') + '</p>' +
+    '<p class="ag4-muted">主線招募篇已讀 ' + prog.read.filter(function (s) { return /^ch\d{2}$/.test(s); }).length + '／13 章。<br>' +
+    '雲端同步：' + (syncState.knownRev == null ? '尚未同步，登入後會自動備份進度' : '已同步') + '<br>' +
+    '本機備份：' + (backup ? esc(String(backup.at).slice(0, 16).replace('T', ' ')) : '尚無') + '</p>' +
     '<button type="button" class="ag4-act" id="ag4-backup-now">立即備份本機進度</button>' +
-    '<button type="button" class="ag4-act" id="ag4-download">下載備份 JSON</button>' +
+    '<button type="button" class="ag4-act" id="ag4-download">下載備份檔</button>' +
     (backup ? '<button type="button" class="ag4-act" id="ag4-restore">還原最近備份</button>' : '') +
     '</div>';
   panel.querySelectorAll('[data-m]').forEach(function (b) {
@@ -964,7 +957,7 @@ function renderRomance() {
   if (rs) rs.onclick = function () {
     var bk = readJSON(LOCAL_BACKUP_KEY);
     if (!bk || !isObj(bk.data)) return;
-    if (!global.confirm('還原 ' + bk.at + ' 的本機備份？目前進度會先另存一份備份，還原後重新整理。'))
+    if (!global.confirm('還原 ' + String(bk.at).slice(0, 16).replace('T', ' ') + ' 的本機備份？目前進度會先另存一份，還原後頁面會重新整理。'))
       return;
     snapshotLocal('before-restore');
     Object.keys(bk.data).forEach(function (k) {
@@ -1022,8 +1015,8 @@ function injectRomanceEntry() {
     b.type = 'button';
     b.className = 'aef-btn';
     b.dataset.aef = 'romance';
-    b.innerHTML = '戀愛・心動<small>好感・告白・交往</small>';
-    b.setAttribute('aria-label', '開啟戀愛與心動：好感、告白與交往狀態');
+    b.innerHTML = '戀愛・心動<small>告白・交往・紀念日</small>';
+    b.setAttribute('aria-label', '開啟戀愛與心動：告白、交往與紀念日');
     b.onclick = function (ev) {
       ev.preventDefault(); ev.stopPropagation(); openRomance();
     };
@@ -1041,7 +1034,7 @@ document.addEventListener('click', function (e) {
       var lock = offerLockReason(offerBtn.dataset.offer, readSections().read);
       if (lock && offerBtn.dataset.act !== 'hold') {
         e.preventDefault(); e.stopPropagation();
-        showBanner('這份邀約尚未開放：' + lock, '知道了', function () {
+        showBanner('這份邀約還沒送到：' + lock, '知道了', function () {
           var b = document.getElementById('astra-gap456-banner');
           if (b) b.remove();
         });

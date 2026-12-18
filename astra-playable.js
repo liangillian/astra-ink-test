@@ -28,18 +28,18 @@ function journey(ls){
   var cards=save&&((save.gacha&&save.gacha.cards)||save.cards||save.collection||save.ownedCards);
   var cardCount=Array.isArray(cards)?cards.length:(cards&&typeof cards==='object'?Object.keys(cards).length:0);
   var steps=[
-    {id:'register',label:'經紀人登記（顧＋名字1–2字＋藝名）',done:!!name,href:'index.html'},
+    {id:'register',label:'經紀人登記',done:!!name,href:'index.html',note:'寫下你的名字與經紀人藝名'},
     {id:'prologue',label:'序章',done:read.indexOf('ch00')>=0,href:'story-new.html#ch00'},
-    {id:'mainline',label:'新版主線（已讀 '+read.length+'/'+CHAPTERS+' 章）',done:read.length>=CHAPTERS,href:'story-new.html'},
-    {id:'side',label:'支線19篇（個人/雙人/戀愛/生活，已讀 '+sideReadCount+'/19）',done:sideReadCount>=19,href:'story-new.html#side-stories',
-     note:read.indexOf('ch02')>=0?'已解鎖可讀':'讀完第二章後解鎖，避免劇透',locked:read.indexOf('ch02')<0&&sideReadCount===0},
-    {id:'chat',label:'角色互動與聊天',done:false,href:'index.html',note:'訊息分頁；AI聊天需登入，未登入為關鍵字回覆'},
-    {id:'romance',label:'戀愛養成（好感/告白/交往）',done:false,href:'index.html',
-     note:'依主線與好感進度逐步開放',unfinished:true},
-    {id:'management',label:'經紀經營',done:!!mgmt,href:'index.html',note:'主頁「經紀經營」入口，進度獨立保存'},
-    {id:'gacha',label:'抽卡（SSR3%/SR17%/R80%，真扣星墨）',done:cardCount>0,href:'index.html',note:'抽卡分頁；餘額不足不能抽'},
-    {id:'collection',label:'收藏（已持有 '+cardCount+'）',done:cardCount>0,href:'index.html',note:'收藏分頁，未持有調暗不可放大'},
-    {id:'events',label:'特別活動',done:!!events,href:'index.html',note:'活動依進度逐步開放'}
+    {id:'mainline',label:'主線・招募篇（已讀 '+read.length+'/'+CHAPTERS+' 章）',done:read.length>=CHAPTERS,href:'story-new.html',note:'從相遇、招募，一路走到出道舞台'},
+    {id:'side',label:'支線故事（已讀 '+sideReadCount+'/19 篇）',done:sideReadCount>=19,href:'story-new.html#side-stories',
+     note:read.indexOf('ch02')>=0?'個人、雙人與生活的小故事都在這裡':'讀完第二章後，這些小故事就會展開',locked:read.indexOf('ch02')<0&&sideReadCount===0},
+    {id:'chat',label:'訊息與聊天',done:false,href:'index.html',note:'在訊息裡和四人聊聊日常'},
+    {id:'romance',label:'戀愛・心動',done:false,href:'index.html',
+     note:'感情慢慢累積，告白與交往都在這裡',unfinished:true},
+    {id:'management',label:'經紀經營',done:!!mgmt,href:'index.html',note:'工作台、邀約與專輯會議'},
+    {id:'gacha',label:'抽卡（SSR 3%・SR 17%・R 80%）',done:cardCount>0,href:'index.html',note:'單抽 100 星墨、十連 1000 星墨；餘額不足不能抽'},
+    {id:'collection',label:'收藏（已持有 '+cardCount+' 張）',done:cardCount>0,href:'index.html',note:'卡面與回憶都收在這裡'},
+    {id:'events',label:'特別活動',done:!!events,href:'index.html',note:'宿舍日常、休假日與未寄出的信'}
   ];
   var next=steps.filter(function(s){return !s.done&&!s.locked&&!s.unfinished;})[0]||null;
   return {name:name,readCount:read.length,cardCount:cardCount,steps:steps,next:next};
@@ -52,7 +52,7 @@ function render(){
     var a=bar.querySelector('[data-aef="journey"]');
     if(!a){a=document.createElement('button');a.type='button';a.className='aef-btn';a.dataset.aef='journey';
       a.addEventListener('click',openPanel);bar.appendChild(a);}
-    a.innerHTML='完整體驗旅程<small>'+(j.next?('下一步：'+j.next.label):'主線已讀完，自由體驗')+'</small>';
+    a.innerHTML='你的旅程<small>'+(j.next?('下一步：'+j.next.label):'主線已讀完，慢慢享受日常')+'</small>';
   });
 }
 function openPanel(){
@@ -61,12 +61,12 @@ function openPanel(){
   var d=document.createElement('div');d.id='astra-journey-panel';d.setAttribute('role','dialog');
   d.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(10,8,24,.72);display:flex;align-items:center;justify-content:center;padding:16px';
   var rows=j.steps.map(function(s){
-    var tag=s.done?'✓ 已完成':(s.unfinished?'◐ 未完成（已標記）':(s.locked?'🔒 尚未解鎖':'○ 可進行'));
+    var tag=s.done?'✓ 已完成':(s.locked?'🔒 還沒展開':'○ 可以去看看');
     return '<li style="margin:10px 0"><a href="'+s.href+'" style="color:#e8c87a">'+s.label+'</a>　'+tag+
       (s.note?'<div style="opacity:.75;font-size:13px">'+s.note+'</div>':'')+'</li>';
   }).join('');
   d.innerHTML='<div style="background:#1d1738;color:#f2eefc;max-width:560px;width:100%;max-height:88vh;overflow:auto;border-radius:16px;padding:20px">'+
-    '<h2 style="margin-top:0">完整體驗旅程</h2><p>從登記、主線、支線到互動、經紀、抽卡收藏，進度都會保存。未完成項目會明確標記，不會假裝能玩。</p><ul style="padding-left:18px">'+rows+'</ul>'+
+    '<h2 style="margin-top:0">你的旅程</h2><p>從登記成為經紀人開始，陪四人走過招募、出道與日常。走到哪裡，這裡都記得。</p><ul style="padding-left:18px">'+rows+'</ul>'+
     '<button id="astra-journey-close" style="padding:10px 18px;border-radius:999px;border:0;background:#e8c87a;color:#241b45;font-weight:700">關閉</button></div>';
   document.body.appendChild(d);
   d.querySelector('#astra-journey-close').addEventListener('click',function(){d.remove();});

@@ -10,7 +10,7 @@
    worldline(common|parallel)/priority/playable */
 var EVENTS = [
  {id:'event.vol01.before-orbit',name:'BEFORE ORBIT 星軌之前',type:'常駐個人前傳',cat:'EXTRA',
-  storyTime:'SE126 前（四人成長）',unlock:'依共同主線進度逐步開放，不提前揭露家世與未公開背景',
+  storyTime:'SE126 前（四人成長）',unlock:'隨著你們相識的故事，一篇篇翻開',
   chars:'陸燼／白予澈／夏曜安／沈律衡',chapters:'四篇個人故事各四章共16章（陸燼《最初的旋律》、白予澈《未完成的樂章》、夏曜安《追逐光芒的人》、沈律衡《另一種未來》）',
   choices:'劇情閱讀為主，少量日常選擇',cards:'未成年時期不製作戀愛或成人化卡面',
   music:'沿用既有個人曲氛圍，候選未定',art:'童年少年CG、家庭與早期音樂場景 ART PENDING',
@@ -18,7 +18,7 @@ var EVENTS = [
   rewards:'紀事收藏（數值待經濟確認）',visibility:'私人背景，守知情權限',
   romance:'不強制童年戀愛',review:'常駐番外收藏回顧',status:'RESERVE',worldline:'common',priority:'P2',playable:false},
  {id:'event.vol01.off-orbit-dorm',name:'OFF ORBIT 宿舍禁止事項',type:'常駐團綜系列',cat:'EVENT',
-  storyTime:'宿舍共同生活期',unlock:'搬入宿舍後（測試服先開放閱讀）',
+  storyTime:'宿舍共同生活期',unlock:'搬進宿舍、開始共同生活之後',
   chars:'四人＋玩家',chapters:'八集可獨立閱讀：冰箱所有權爭議／凌晨兩點的音樂／誰負責洗碗／禁止進入的房間／宿舍遊戲之夜／今日主廚／一日交換興趣／宿舍公約',
   choices:'協助調查、制定規則、分工方式等分支',cards:'候選：陸燼《凌晨的旋律》、白予澈《安靜的午後》、夏曜安《布丁保衛戰》、沈律衡《宿舍秩序管理員》（稀有度未定）',
   music:'沿用既有日常音樂',art:'沿用宿舍場景，團綜花絮 ART PENDING',
@@ -26,7 +26,7 @@ var EVENTS = [
   rewards:'紀事收藏（數值待經濟確認）',visibility:'公開團綜與私人宿舍分開標記',
   romance:'共同世界線，私人附加獨立管理',review:'活動回顧／番外收藏重讀',status:'LIVE_TEST',worldline:'common',priority:'P1',playable:true},
  {id:'event.vol01.summer',name:'海風與盛夏',type:'夏季大型特別活動',cat:'EVENT',
-  storyTime:'夏季（霽洲）',unlock:'城市與季節條件，依主線進度',
+  storyTime:'夏季（霽洲）',unlock:'盛夏來臨、前往霽洲的時候',
   chars:'四人＋玩家',chapters:'六章共同＋四篇個人附加（海岸線上的旋律／日落的顏色／夏日再一局／海風中的假期）',
   choices:'工作休假安排、拍攝概念、夜市組合',cards:'候選夏日休閒與海岸拍攝造型，可泳裝主題不影響主線服裝',
   music:'候選《Summer Orbit》未製作',art:'霽洲海岸場景 ART PENDING',
@@ -35,7 +35,7 @@ var EVENTS = [
   romance:'個人附加依關係階段友情版或戀愛版，世界線隔離；住宿不強制同房',
   review:'活動回顧重讀，核心回憶不永久消失',status:'RESERVE',worldline:'common',priority:'P2',playable:false},
  {id:'event.vol01.winter',name:'雪落之時',type:'冬季特別活動',cat:'EVENT',
-  storyTime:'冬季（霧嶺）',unlock:'城市與季節條件，依主線進度',
+  storyTime:'冬季（霧嶺）',unlock:'冬雪落下、前往霧嶺的時候',
   chars:'四人＋玩家',chapters:'六章共同＋四篇個人附加（冬夜耳機／雪落無聲／熱可可與雪人／暖意停留）',
   choices:'市集互動、聚餐聊天、旅行時刻分享',cards:'候選冬季大衣圍巾針織雪景造型',
   music:'候選《Winter Resonance》未製作',art:'霧嶺雪景溫泉街 ART PENDING',
@@ -43,7 +43,7 @@ var EVENTS = [
   rewards:'紀事與候選紀念卡（數值待確認）',visibility:'溫泉尊重私人空間，不用偷窺情節',
   romance:'個人附加依關係階段，世界線隔離',review:'活動回顧重讀',status:'RESERVE',worldline:'common',priority:'P2',playable:false},
  {id:'event.vol01.off-camera',name:'鏡頭之外',type:'品牌合作及時尚拍攝特輯',cat:'EVENT',
-  storyTime:'出道後商業合作期',unlock:'知名度與品牌邀約階段',
+  storyTime:'出道後商業合作期',unlock:'品牌邀約陸續找上門的時候',
   chars:'四人＋玩家＋唐小葵',chapters:'兩章共同＋四篇個人拍攝（陸燼NOISE／白予澈SILENT ART／夏曜安PLAYFUL LIGHT／沈律衡MIDNIGHT FORM）',
   choices:'合作適性與拍攝方向，不以價格收益為唯一標準',cards:'候選四張高規格時尚SSR，最終稀有度依卡池平衡',
   music:'沿用既有作品',art:'時尚拍攝場景 ART PENDING，品牌優先虛構名稱',
@@ -51,7 +51,7 @@ var EVENTS = [
   rewards:'紀事與候選卡（核心劇情不要求抽中SSR）',visibility:'公開合作資訊，私人討論分開',
   romance:'共同世界線',review:'活動回顧重讀',status:'PLANNED',worldline:'common',priority:'P2',playable:false},
  {id:'event.vol01.day-off',name:'今天不營業',type:'輕量生活特輯',cat:'EVENT',
-  storyTime:'團體休假日',unlock:'宿舍生活階段（測試服先開放閱讀）',
+  storyTime:'團體休假日',unlock:'宿舍生活安定下來、迎來第一個休假日',
   chars:'四人＋玩家',chapters:'五章：終於放假／早餐時間／各自的午後／晚餐集合／明天再說',
   choices:'早餐方式、陪伴對象或獨自休息、工作訊息處理',cards:'候選：陸燼《再睡五分鐘》、白予澈《午後的書頁》、夏曜安《今日甜點》、沈律衡《一杯咖啡的時間》',
   music:'沿用既有日常音樂',art:'沿用宿舍場景',
@@ -59,7 +59,7 @@ var EVENTS = [
   rewards:'紀事收藏（數值待經濟確認）',visibility:'私人休假，不公開',
   romance:'共同世界線，陪伴選擇不強制戀愛',review:'活動回顧重讀',status:'LIVE_TEST',worldline:'common',priority:'P1',playable:true},
  {id:'event.vol01.sports',name:'星蝕運動會',type:'公司全藝人大型特別活動',cat:'EVENT',
-  storyTime:'年度公司活動',unlock:'四團登場進度',
+  storyTime:'年度公司活動',unlock:'公司全藝人齊聚的那一天',
   chars:'ASTRA:INK／Aquila／Pegasus／Delphinus',chapters:'七章：公司公告至今天的冠軍',
   choices:'隊伍與混合組合、活動協調',cards:'候選運動服隊服跨團合照',
   music:'候選《ONE TEAM》全藝人合作曲未製作',art:'運動場館 ART PENDING',
@@ -67,7 +67,7 @@ var EVENTS = [
   rewards:'紀事與候選紀念（名次可依表現不同）',visibility:'公開活動',
   romance:'不強制戀愛或競爭關係',review:'活動回顧重讀',status:'RESERVE',worldline:'common',priority:'P2',playable:false},
  {id:'event.vol01.masquerade',name:'午夜假面',type:'平行世界特殊番外',cat:'EXTRA',
-  storyTime:'平行世界午夜舞會',unlock:'番外解鎖條件',
+  storyTime:'平行世界午夜舞會',unlock:'午夜鐘聲響起的平行世界',
   chars:'四人（平行身分）＋玩家',chapters:'共同序章＋四條個人路線（赤焰／銀月／晨星／夜幕假面）＋共同結語',
   choices:'最後一支舞對象或獨自欣賞，不強制戀愛結局',cards:'候選四張假面舞會SSR',
   music:'候選《Masquerade at Midnight》未製作',art:'假面舞會場景 ART PENDING',
@@ -75,15 +75,15 @@ var EVENTS = [
   rewards:'紀事與候選卡（數值待確認）',visibility:'平行世界資訊與現代隔離',
   romance:'平行路線獨立，不寫入現代記憶',review:'番外收藏回顧',status:'RESERVE',worldline:'parallel',priority:'P2',playable:false},
  {id:'event.vol01.unsent',name:'未寄出的信',type:'個人情感特輯',cat:'EVENT',
-  storyTime:'依關係階段',unlock:'個人故事進度（測試服先開放閱讀，友情／戀愛版切換）',
-  chars:'四人各自私人視角',chapters:'四篇：陸燼《寫了又刪》、白予澈《留在樂譜背面》、夏曜安《想讓妳知道》、沈律衡《沒有列入計畫的事》',
+  storyTime:'某個安靜的夜晚',unlock:'與他們漸漸熟悉之後',
+  chars:'陸燼／白予澈／夏曜安／沈律衡',chapters:'四篇：陸燼《寫了又刪》、白予澈《留在樂譜背面》、夏曜安《想讓妳知道》、沈律衡《沒有列入計畫的事》',
   choices:'閱讀視角與版本；信是否送出依故事與關係階段',cards:'候選四張書信主題卡',
   music:'候選《Words Unsent》可四種配器版本，未製作',art:'私人生活場景沿用既有',
   minigame:'無',archive:'信件、樂譜、照片、手寫筆記',
   rewards:'紀事收藏（數值待經濟確認）',visibility:'私人視角：操作者可讀，遊戲內玩家不自動知道未收到的信',
   romance:'友情／戀愛版依世界線隔離，不強制提前告白',review:'活動回顧重讀',status:'LIVE_TEST',worldline:'common',priority:'P1',playable:true},
  {id:'event.vol01.anniversary',name:'與星同行',type:'年度週年特別活動',cat:'EVENT',
-  storyTime:'每年8月12日，依星曆年度更新',unlock:'出道週年與對應年度主線',
+  storyTime:'每年8月12日，依星曆年度更新',unlock:'每年 8 月 12 日，出道紀念日',
   chars:'四人＋玩家＋ORBIT',chapters:'六章：一年前的今天至下一段軌跡',
   choices:'週年企劃方向、職涯願望',cards:'每年一組週年紀念造型候選',
   music:'優先既有《Orbit Line》，後續紀念曲候選',art:'沿用既有照片紀事，年度新圖 ART PENDING',
@@ -260,28 +260,28 @@ var STORIES = {
   ['','他把手機放下，拿起吉他，彈了一段還沒寫完的旋律。'],
   {c:[['友情版結尾',[['','最後他只傳了一句：明天見，別遲到。'],['','有些話不用寫成信，每天都在說。']]],
       ['戀愛版結尾',[['','最後他傳了那段旋律的錄音，附上一句：寫給妳的，還沒寫完。'],['','沒寄出的信，變成了歌。']]]]},
-  ['','（私人視角：遊戲內的玩家不會自動知道這封沒寄出的信。）']]},
+  ['','（這封信沒有寄出，靜靜躺在抽屜深處。）']]},
  {title:'白予澈篇｜留在樂譜背面',nodes:[
   ['','白予澈在樂譜背面寫了幾行字，又停下筆。'],
   ['白予澈','有些感受，寫下來就好，不必急著交出去。'],
   ['','他把樂譜收進抽屜，位置擺得整整齊齊。'],
   {c:[['友情版結尾',[['','背面寫的是對團隊的感謝，和一句難得的坦白：有妳在，事情總能回到正軌。']]],
       ['戀愛版結尾',[['','背面寫的是想邀請她去聽一場音樂會的草稿，改了三次日期。']]]]},
-  ['','（私人視角：這頁樂譜，還沒有被任何人看見。）']]},
+  ['','（這頁樂譜，還沒有被任何人看見。）']]},
  {title:'夏曜安篇｜想讓妳知道',nodes:[
   ['','夏曜安整理手機裡的照片，從練習生時期一路翻到現在。'],
   ['夏曜安','這張是第一次被誇跳得好……這張是出道那天。'],
   ['夏曜安','她每次都看得到我有沒有進步欸。'],
   {c:[['友情版結尾',[['','他挑了一張合照傳過去：謝謝妳一直看著我努力！']]],
       ['戀愛版結尾',[['','他錄了一段短影片，練習了三次才說出口：以後，也想讓妳一直看著我。']]]]},
-  ['','（私人視角：照片背後的故事，只有他自己知道。）']]},
+  ['','（照片背後的故事，只有他自己知道。）']]},
  {title:'沈律衡篇｜沒有列入計畫的事',nodes:[
   ['','沈律衡整理工作計畫，條列清楚，唯獨有一格空著。'],
   ['沈律衡','有些事，沒辦法用時間表安排。'],
   ['','他拿出紙筆，慢慢寫下幾行字，字跡比平常慢。'],
   {c:[['友情版結尾',[['','紙上寫著對夥伴的信任，和一句：謝謝妳尊重我的步調。']]],
       ['戀愛版結尾',[['','紙上寫著未來的計畫裡，留了一個位置，名字還沒寫，意思已經很清楚。']]]]},
-  ['','（私人視角：這張紙被收進了抽屜最裡層。）']]}
+  ['','（這張紙被收進了抽屜最裡層。）']]}
 ]
 };
 /* ---- 狀態：獨立存檔，不碰既有進度/好感/星墨。
@@ -341,15 +341,15 @@ document.head.appendChild(css);
 var wrap=document.createElement('div');wrap.className='aev-wrap';wrap.id='aev-wrap';
 wrap.innerHTML='<div class="aev-panel" role="dialog" aria-label="特別活動與番外 VOL.01">'+
  '<div class="aev-head"><h2>特別活動・番外 VOL.01</h2><button class="aev-act" id="aev-close" style="min-width:76px">關閉</button></div>'+
- '<p class="aev-muted">活動結束可回顧重讀；平行世界與現代記憶隔離。</p>'+
+ '<p class="aev-muted">和四人一起經歷的特別日子，都收在這裡，隨時可以重溫。</p>'+
  '<div class="aev-tabs" id="aev-tabs"></div><div id="aev-body"></div></div>';
 document.body.appendChild(wrap);
 wrap.querySelector('#aev-close').onclick=function(){wrap.style.display='none';};
 function isProducerFlag(){try{return /[?&]producer=1/.test(location.search)||localStorage.getItem('astra-producer')==='1';}catch(e){return false;}}
 var TABS=isProducerFlag()?[['all','十項總覽'],['play','可玩活動'],['reserve','儲備活動'],['review','回顧紀事']]:[['play','可玩活動'],['review','回顧紀事']];
-var cur='all',openId=null,openCh=null,nodeIdx=0,extraNodes=[];
+var cur=isProducerFlag()?'all':'play',openId=null,openCh=null,nodeIdx=0,extraNodes=[];
 function detail(e){
-  if(!isProducerFlag())return '<p class="aev-muted">'+esc(e.type)+'<br>開放：'+esc(e.unlock)+'<br>角色：'+esc(e.chars)+'</p>';
+  if(!isProducerFlag())return '<p class="aev-muted">'+esc(e.type)+'・'+esc(e.storyTime)+'<br>'+esc(e.unlock)+'<br>登場：'+esc(e.chars)+'</p>';
   return '<p class="aev-muted">'+e.cat+'｜'+esc(e.type)+'｜'+esc(e.status)+'｜'+e.priority+
    (e.worldline==='parallel'?'｜平行世界（隔離）':'｜共同世界線')+
    '<br>故事時間：'+esc(e.storyTime)+'<br>開放：'+esc(e.unlock)+'<br>角色：'+esc(e.chars)+
@@ -369,15 +369,15 @@ function render(){
     var html='<button class="aev-act" id="aev-back">← 返回列表</button><h3>'+esc(e.name)+'</h3>'+detail(e);
     if(e.playable){
       var p=progressOf(state,e.id);
-      html+='<p class="aev-muted">進度 '+p.done+'／'+p.total+' 章（讀完可回顧重讀）</p><div class="aev-grid">'+
+      html+='<p class="aev-muted">已讀 '+p.done+'／'+p.total+' 章，讀過的隨時可以重溫</p><div class="aev-grid">'+
        STORIES[e.id].map(function(ch,i){
          var doneCh=(state.done[e.id]||{chapters:[]}).chapters;
          var done=doneCh.indexOf(i)>=0;
          var open=isProducerFlag()||done||i===0||doneCh.indexOf(i-1)>=0;
-         return '<button class="aev-card" data-ch="'+i+'"'+(open?'':' disabled')+'><b>'+(open?esc(ch.title):'🔒 未解鎖章節')+'</b><p class="aev-muted">'+(done?'已完成・可回顧':open?'未讀':'讀完上一章後解鎖')+'</p></button>';
+         return '<button class="aev-card" data-ch="'+i+'"'+(open?'':' disabled')+'><b>'+(open?esc(ch.title):'🔒 未解鎖章節')+'</b><p class="aev-muted">'+(done?'已讀完・可重溫':open?'未讀':'讀完上一章再繼續')+'</p></button>';
        }).join('')+'</div>';
     }else{
-      html+='<p class="aev-muted">尚未開放，之後公布。</p>';
+      html+='<p class="aev-muted">這段故事還沒開始，等那一天到來。</p>';
     }
     b.innerHTML=html;
     b.querySelector('#aev-back').onclick=function(){openId=null;render();};
@@ -388,8 +388,8 @@ function render(){
   if(cur==='review'){
     b.innerHTML=state.archive.length?'<div class="aev-grid">'+state.archive.map(function(a){
       return '<div class="aev-card"><b>'+esc(a.name)+'</b><p class="aev-muted">紀事：'+esc(a.archive)+
-       '<br>'+(a.worldline==='parallel'?'平行世界獨立保存':'共同世界線')+'・可回可玩活動重讀</p></div>';
-    }).join('')+'</div>':'<p class="aev-muted">尚無完成紀事。讀完一項可玩活動後，紀事會收進這裡，之後隨時回顧。</p>';
+       '<br>回到特別活動列表就能重溫</p></div>';
+    }).join('')+'</div>':'<p class="aev-muted">還沒有紀事。讀完一段特別活動，紀念就會收進這裡。</p>';
     return;
   }
   var list=EVENTS.filter(function(e){
@@ -398,7 +398,7 @@ function render(){
   b.innerHTML='<div class="aev-grid">'+list.map(function(e){
     var p=e.playable?progressOf(state,e.id):null;
     return '<button class="aev-card" data-ev="'+e.id+'"><b>'+esc(e.name)+'</b>'+
-     '<p class="aev-muted">'+esc(e.type)+'｜'+(e.playable?'可玩 '+p.done+'／'+p.total:'儲備 '+e.status)+'</p></button>';
+     '<p class="aev-muted">'+esc(e.type)+(e.playable?'｜已讀 '+p.done+'／'+p.total+' 章':'')+'</p></button>';
   }).join('')+'</div>';
   b.querySelectorAll('[data-ev]').forEach(function(x){x.onclick=function(){openId=x.dataset.ev;render();};});
 }
@@ -419,7 +419,7 @@ function renderChapter(b,state){
   }else if(next){
     html+='<button class="aev-act" id="aev-next">下一段（'+(nodeIdx+1)+'／'+ch.nodes.length+'）</button>';
   }else{
-    html+='<p class="aev-muted">本章完成，紀事已記錄，可隨時回顧重讀。</p>'+
+    html+='<p class="aev-muted">本章讀完了，這段回憶會好好收著。</p>'+
      '<button class="aev-act" id="aev-done">完成並返回</button>';
   }
   b.innerHTML=html;
