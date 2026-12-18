@@ -49,25 +49,29 @@
   };
 
   /* ---- 音樂定義：id／音檔與 index 音樂表一致（新增 id 必須同步補表，
-     2026-12-17 bgm2/unspoken 缺表曾讓主頁崩潰的教訓）。音檔相對路徑，
-     與 story-new 既有 assets/ui 引用同一慣例；載入失敗靜默停播。 ---- */
+     2026-12-17 bgm2/unspoken 缺表曾讓主頁崩潰的教訓）。音檔用與 index
+     相同的正式服 assets 絕對路徑：測試服 repo 沒有 assets/，相對路徑
+     會解析到 astra-ink-test/assets/... 全數 404（2026-12-18 驗收實測
+     16 首＋3 封面皆 404，正式服同路徑皆 200）；載入失敗靜默停播。 ---- */
+  var MUSIC_ASSET_BASE =
+    "https://liangillian.github.io/astra-ink-game/assets/music/";
   var MUSIC = {
-    "bgm":{title:"星夜輕音樂",src:"assets/music/bgm-starry-night.mp3",volume:0.32},
-    "bgm2":{title:"星夜輕音樂 2",src:"assets/music/bgm-starry-night-2.mp3",volume:0.3},
-    "ink":{title:"Ink the Stars",src:"assets/music/ink-the-stars.mp3",volume:0.85},
-    "orbit":{title:"Orbit Line",src:"assets/music/orbit-line.mp3",volume:0.85},
-    "velvet":{title:"Velvet Eclipse",src:"assets/music/velvet-eclipse.mp3",volume:0.5},
-    "lunar":{title:"Lunar Code",src:"assets/music/lunar-code.mp3",volume:0.5},
-    "shine":{title:"Shine Brighter",src:"assets/music/shine-brighter.mp3",volume:0.5},
-    "crown":{title:"Silent Crown",src:"assets/music/silent-crown.mp3",volume:0.5},
-    "eclipse":{title:"ECLIPSE",src:"assets/music/eclipse.mp3",volume:0.6},
-    "overheat":{title:"OVERHEAT",src:"assets/music/overheat.mp3",volume:0.6},
-    "checkmate-v1":{title:"CHECKMATE",src:"assets/music/checkmate-v1.mp3",volume:0.6},
-    "checkmate-v2":{title:"CHECKMATE",src:"assets/music/checkmate-v2.mp3",volume:0.6},
-    "sunday-v1":{title:"SUNDAY｜把今天留給自己",src:"assets/music/sunday-v1-activity.mp3",volume:0.6},
-    "sunday-v2":{title:"SUNDAY｜把今天留給自己",src:"assets/music/sunday-v2-stage.mp3",volume:0.6},
-    "unspoken":{title:"UNSPOKEN",src:"assets/music/unspoken.mp3",volume:0.6},
-    "perfect-plan":{title:"PERFECT PLAN",src:"assets/music/perfect-plan.mp3",volume:0.6}
+    "bgm":{title:"星夜輕音樂",src:MUSIC_ASSET_BASE+"bgm-starry-night.mp3",volume:0.32},
+    "bgm2":{title:"星夜輕音樂 2",src:MUSIC_ASSET_BASE+"bgm-starry-night-2.mp3",volume:0.3},
+    "ink":{title:"Ink the Stars",src:MUSIC_ASSET_BASE+"ink-the-stars.mp3",volume:0.85},
+    "orbit":{title:"Orbit Line",src:MUSIC_ASSET_BASE+"orbit-line.mp3",volume:0.85},
+    "velvet":{title:"Velvet Eclipse",src:MUSIC_ASSET_BASE+"velvet-eclipse.mp3",volume:0.5},
+    "lunar":{title:"Lunar Code",src:MUSIC_ASSET_BASE+"lunar-code.mp3",volume:0.5},
+    "shine":{title:"Shine Brighter",src:MUSIC_ASSET_BASE+"shine-brighter.mp3",volume:0.5},
+    "crown":{title:"Silent Crown",src:MUSIC_ASSET_BASE+"silent-crown.mp3",volume:0.5},
+    "eclipse":{title:"ECLIPSE",src:MUSIC_ASSET_BASE+"eclipse.mp3",volume:0.6},
+    "overheat":{title:"OVERHEAT",src:MUSIC_ASSET_BASE+"overheat.mp3",volume:0.6},
+    "checkmate-v1":{title:"CHECKMATE",src:MUSIC_ASSET_BASE+"checkmate-v1.mp3",volume:0.6},
+    "checkmate-v2":{title:"CHECKMATE",src:MUSIC_ASSET_BASE+"checkmate-v2.mp3",volume:0.6},
+    "sunday-v1":{title:"SUNDAY｜把今天留給自己",src:MUSIC_ASSET_BASE+"sunday-v1-activity.mp3",volume:0.6},
+    "sunday-v2":{title:"SUNDAY｜把今天留給自己",src:MUSIC_ASSET_BASE+"sunday-v2-stage.mp3",volume:0.6},
+    "unspoken":{title:"UNSPOKEN",src:MUSIC_ASSET_BASE+"unspoken.mp3",volume:0.6},
+    "perfect-plan":{title:"PERFECT PLAN",src:MUSIC_ASSET_BASE+"perfect-plan.mp3",volume:0.6}
   };
   /* 雙人支線→雙人歌。解鎖旗標寫 index 既有判定讀的鍵（不另造一套）：
      metKey=astra-duet-met-<k>:<saveId>（ECLIPSE/SUNDAY/CHECKMATE，
@@ -85,11 +89,11 @@
   /* 既有封面圖（僅三首有定案封面；其餘雙人 CG/背景 ART PENDING，不勉強用圖）。
      完整顯示不裁切、圖中無主人公；載入失敗整塊移除不留破圖。 */
   var DUO_COVERS = {
-    "side.duo02":{src:"assets/music/overheat-cover-v2.png",
+    "side.duo02":{src:MUSIC_ASSET_BASE+"overheat-cover-v2.png",
       alt:"《OVERHEAT》封面：陸燼與夏曜安踩著滑板衝過夜晚霓虹街道"},
-    "side.duo05":{src:"assets/music/unspoken-cover.jpg",
+    "side.duo05":{src:MUSIC_ASSET_BASE+"unspoken-cover.jpg",
       alt:"《UNSPOKEN》封面：白予澈與沈律衡"},
-    "side.duo06":{src:"assets/music/perfect-plan-cover-v1.png",
+    "side.duo06":{src:MUSIC_ASSET_BASE+"perfect-plan-cover-v1.png",
       alt:"《PERFECT PLAN》封面：夕陽街道的便利商店門口，沈律衡與夏曜安"}
   };
   /* 章節→星墨紀事（astra-core-v2 ARCHIVE 索引）：只接名稱與章節
@@ -574,7 +578,8 @@
     chapterReward:chapterReward,sideReward:sideReward,
     completeReward:completeReward,archiveRewardPlan:archiveRewardPlan,
     queueMemory:queueMemory,memoryEvent:memoryEvent,
-    MUSIC:MUSIC,DUO_SONGS:DUO_SONGS,DUO_COVERS:DUO_COVERS,
+    MUSIC:MUSIC,MUSIC_ASSET_BASE:MUSIC_ASSET_BASE,
+    DUO_SONGS:DUO_SONGS,DUO_COVERS:DUO_COVERS,
     CHAPTER_ARCHIVE:CHAPTER_ARCHIVE,CHOICE_EFFECTS:CHOICE_EFFECTS,
     CORE_KEY:CORE_KEY,MUSIC_PREF_KEY:MUSIC_PREF_KEY,
     canPlayDuo:canPlayDuo,sceneMusicFor:sceneMusicFor,
@@ -981,7 +986,12 @@
       curMusicKey=key;curSecId=secId;curAnchorIdx=anchorIdx;
       var songId=musicAtPosition(secId,anchorIdx,musicCtx());
       if(songId===curSongId){
-        if(songId&&musicOn){tryPlay();fadeTo(MUSIC[songId].volume);}
+        if(songId&&musicOn){
+          /* 淡出中被切背景/關音樂打斷時 src 可能還停在上一首，
+             同歌分支也要核對 src，否則會播錯歌且同位置永不自癒 */
+          if(audio.src!==MUSIC[songId].src)loadSong(songId);
+          else{tryPlay();fadeTo(MUSIC[songId].volume);}
+        }
         return;
       }
       curSongId=songId;
@@ -992,11 +1002,7 @@
       }
       var def=MUSIC[songId];
       if(!def){audio.pause();return;}
-      var swap=function(){
-        audio.src=def.src;audio.volume=0;
-        audio.onerror=function(){audio.pause();};
-        tryPlay();if(musicOn)fadeTo(def.volume);
-      };
+      var swap=function(){loadSong(songId);};
       if(audio.paused||!audio.src)swap();
       else fadeTo(0,swap);
     }
@@ -1022,7 +1028,36 @@
       }
       playPosition(cur.id,idx,force);
     }
-    function stopMusic(){clearInterval(fadeTimer);audio.pause();}
+    /* 載入指定歌並淡入。同 src 不重設（silence 後回同一首輕音樂
+       不從頭重播）；src 不同才換檔。 */
+    function loadSong(songId){
+      var def=MUSIC[songId];if(!def){audio.pause();return;}
+      if(audio.src!==def.src){
+        audio.src=def.src;
+        audio.onerror=function(){audio.pause();};
+      }
+      audio.volume=0;
+      tryPlay();if(musicOn)fadeTo(def.volume);
+    }
+    /* 回前景/回頁面恢復：核對 src 與目前歌一致、音量補回目標值
+       （淡入中被打斷時音量會停在中途，不補就一直小聲）。 */
+    function resumeMusic(){
+      if(!musicOn||!curSongId)return;
+      var def=MUSIC[curSongId];if(!def)return;
+      if(audio.src!==def.src)loadSong(curSongId);
+      else{tryPlay();fadeTo(def.volume);}
+    }
+    function stopMusic(){
+      clearInterval(fadeTimer);audio.pause();
+      /* 淡出換歌中途被停（切背景/關音樂/pagehide）：swap 回呼已被
+         clearInterval 吃掉，先把 src 對齊目前歌（保持暫停、音量 0），
+         回來才播對歌，不停在上一首。 */
+      var def=curSongId?MUSIC[curSongId]:null;
+      if(def&&audio.src!==def.src){
+        audio.src=def.src;audio.volume=0;
+        audio.onerror=function(){audio.pause();};
+      }
+    }
     musicBtn.addEventListener("click",function(){
       musicOn=!musicOn;paintMusicBtn();
       try{ls.setItem(MUSIC_PREF_KEY,musicOn?"on":"off");}catch(e){}
@@ -1052,12 +1087,10 @@
     window.addEventListener("resize",queueMusicEval);
     document.addEventListener("visibilitychange",function(){
       if(document.hidden)stopMusic();
-      else if(musicOn&&curSongId)tryPlay();
+      else resumeMusic();
     });
     window.addEventListener("pagehide",stopMusic);
-    window.addEventListener("pageshow",function(){
-      if(musicOn&&curSongId)tryPlay();
-    });
+    window.addEventListener("pageshow",resumeMusic);
 
     /* ---- 已完成進度回補：接線前讀完的雙人支線/章節，旗標與紀事
        補寫（冪等、不跳提示、不重領獎勵） ---- */

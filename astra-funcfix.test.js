@@ -168,6 +168,10 @@ t("接線：多分頁擋寫入、經紀回工作台、重置全清", () => {
   assert.ok(bp.includes("astra-reset-at-v1"));
   assert.ok(bp.includes("astra-private-config-v1"),
     "私人設定保留不清");
+  ["astra-producer-slots-v1", "astra-producer-backup-v1",
+   "astra-producer-audit-v1", "astra-story-studio-stage1-drafts-v1"]
+    .forEach(k => assert.ok(bp.includes("'" + k + "':1"),
+      "重置保留製作人資料 " + k));
   const gap = read("astra-gap456.js");
   assert.ok(gap.includes("astra-reset-at-v1"),
     "雲端舊檔不合併復活已刪紀錄");
@@ -176,13 +180,13 @@ t("接線：多分頁擋寫入、經紀回工作台、重置全清", () => {
 t("版本號：改過的 overlay 已 bump，story-new 同步", () => {
   const idx = read("index.html"), sn = read("story-new.html");
   ["astra-bigpush", "astra-qa3", "astra-storynew-flow"].forEach(f =>
-    assert.ok(idx.includes(f + ".js?v=20261218r"), f));
+    assert.ok(idx.includes(f + ".js?v=20261219a"), f));
   ["astra-core-v2", "astra-management", "astra-playable", "astra-gap456",
    "astra-canon", "astra-batch3", "astra-batch4", "astra-industry",
    "astra-playerlife", "astra-family", "astra-content", "astra-events",
    "astra-ops"].forEach(f =>
-    assert.ok(idx.includes(f + ".js?v=20261218r"), f));
-  assert.ok(sn.includes("astra-storynew-flow.js?v=20261218r"));
+    assert.ok(idx.includes(f + ".js?v=20261219a"), f));
+  assert.ok(sn.includes("astra-storynew-flow.js?v=20261219a"));
 });
 
 console.log("\n" + passed + " tests passed");

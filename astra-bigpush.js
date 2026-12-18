@@ -14,6 +14,10 @@ css.textContent=
 '#astra-main-home .mh-logo{font-size:.92rem!important;flex:none}'+
 '#astra-main-home .mh-capsule,#astra-main-home [class*="capsule"]{padding-inline:.45rem!important;gap:.25rem!important}'+
 '#astra-main-home .mh-icon-btn{width:2rem!important;height:2rem!important}}'+
+/* 聊天面板是固定全屏層（role=dialog），不可吃通用 dialog 的
+   margin-top:44px/max-height，否則整層被推下、輸入列沉出畫面（390x844 底邊864） */
+'#astra-chat{margin-top:0!important;margin-bottom:0!important;max-height:none!important;'+
+'overflow:hidden!important;top:30px!important;bottom:0!important;height:auto!important}'+
 '.ac-avatar{width:2.9rem!important;height:2.9rem!important;max-width:2.9rem;flex:none!important}'+
 '.ac-avatar.sm{width:2.35rem!important;height:2.35rem!important}'+
 /* 主視覺：四人完整露出不裁臉，contain＋星軌底填滿 */
@@ -134,7 +138,12 @@ var hadName=false;
    sessionStorage 一併清；留 reset 時間戳防雲端舊檔合併復活。 */
 var RESET_KEEP={'astra-ink-share-save-v1':1,'astra-cloud-session-v1':1,
   'astra-private-config-v1':1,'astra-bgm-enabled':1,'astra-bgm-muted':1,
-  'astra-bgm-volume':1,'astra-dialogue-prefs-v1':1,'astra-reset-at-v1':1};
+  'astra-bgm-volume':1,'astra-dialogue-prefs-v1':1,'astra-reset-at-v1':1,
+  /* 製作人資料不因玩家重置消失（重置準備清單：槽位/備份/稽核/
+     Studio 草稿保留） */
+  'astra-producer':1,'astra-producer-slots-v1':1,
+  'astra-producer-backup-v1':1,'astra-producer-audit-v1':1,
+  'astra-story-studio-stage1-drafts-v1':1};
 function clearOverlayKeys(){
   var removed=[];
   try{Object.keys(localStorage).forEach(function(k){

@@ -174,7 +174,7 @@ t("音樂表與雙人歌對應：六首齊全、id 在表內、人物與支線�
   Object.keys(expect).forEach(id => {
     assert.strictEqual(F.DUO_SONGS[id].songId, expect[id][0], id);
     assert.deepStrictEqual(F.DUO_SONGS[id].people, expect[id][1], id);
-    assert.ok(F.MUSIC[expect[id][0]].src.startsWith("assets/music/"), id);
+    assert.ok(F.MUSIC[expect[id][0]].src.startsWith(F.MUSIC_ASSET_BASE), id);
   });
   ["bgm","bgm2","ink","orbit","velvet","lunar","shine","crown",
    "checkmate-v2","sunday-v2"].forEach(id => assert.ok(F.MUSIC[id], id));

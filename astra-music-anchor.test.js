@@ -159,7 +159,8 @@ t("退出/背景/開關/淡入淡出接線（邏輯層，headless 模擬）", ()
   assert.ok(flow.includes('window.addEventListener("pagehide",stopMusic)'));
   assert.ok(flow.includes("visibilitychange"));
   assert.ok(flow.includes("if(document.hidden)stopMusic()"));
-  assert.ok(flow.includes("else if(musicOn&&curSongId)tryPlay()")); /* 回前景恢復 */
+  assert.ok(flow.includes("else resumeMusic()")); /* 回前景恢復（核對 src＋補音量） */
+  assert.ok(flow.includes('window.addEventListener("pageshow",resumeMusic)'));
   assert.ok(flow.includes("MUSIC_PREF_KEY")); /* 開關偏好保存 */
   assert.ok(flow.includes("evalMusicPosition(true)")); /* 重開接回目前位置 */
   assert.ok(flow.includes("fadeTo(0,swap)")); /* 換歌淡出再淡入不閃黑 */
@@ -167,6 +168,33 @@ t("退出/背景/開關/淡入淡出接線（邏輯層，headless 模擬）", ()
   assert.ok(flow.includes("snLocked")); /* 鎖定段落不切歌 */
   assert.ok(flow.includes("data-sn-music-anchor") ||
     flow.includes("snMusicAnchor"));
+});
+
+t("音檔路徑：絕對路徑與 index 一致，測試服相對路徑會 404 不可用", () => {
+  /* 2026-12-18 驗收實測：astra-ink-test/assets/music/* 16 首＋3 封面
+     全 404，正式服 astra-ink-game/assets/music/* 全 200。 */
+  assert.strictEqual(F.MUSIC_ASSET_BASE,
+    "https://liangillian.github.io/astra-ink-game/assets/music/");
+  assert.strictEqual(Object.keys(F.MUSIC).length, 16);
+  Object.values(F.MUSIC).forEach(d =>
+    assert.ok(d.src.startsWith(F.MUSIC_ASSET_BASE) && d.src.endsWith(".mp3"), d.src));
+  Object.values(F.DUO_COVERS).forEach(d =>
+    assert.ok(d.src.startsWith(F.MUSIC_ASSET_BASE), d.src));
+  const index = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
+  Object.entries(F.MUSIC).forEach(([id, d]) =>
+    assert.ok(index.includes(d.src), id + " 音檔 URL 須與 index 音樂表一致"));
+  Object.values(F.DUO_COVERS).forEach(d =>
+    assert.ok(index.includes(d.src), "封面 URL 須與 index 一致 " + d.src));
+});
+
+t("淡出中斷恢復接線：stopMusic 對齊 src、resumeMusic 補音量、同 src 不重載", () => {
+  /* headless 捲動模擬實測（2026-12-18）：淡出 600ms 內切背景或關音樂，
+     swap 回呼被 clearInterval 吃掉，舊版回前景播上一首且同位置不自癒。 */
+  assert.ok(flow.includes("function loadSong(songId)"));
+  assert.ok(flow.includes("if(audio.src!==def.src)"));
+  assert.ok(flow.includes("function resumeMusic()"));
+  assert.ok(flow.includes("else{tryPlay();fadeTo(def.volume);}"));
+  assert.ok(flow.includes("if(audio.src!==MUSIC[songId].src)loadSong(songId)"));
 });
 
 t("邊界：不改好感門檻與選項好感數值", () => {

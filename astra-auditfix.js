@@ -329,6 +329,27 @@ setTimeout(scan,800);setTimeout(scan,2200);
    避免合法名字在某表單被擋、另一表單通過。 */
 var ASTRA_NAME_RE=/^[\p{Script=Han}]{1,2}$/u;
 var ASTRA_STAGE_RE=/^[\p{Script=Han}A-Za-z]{1,12}$/u;
+/* 截斷不再靜默：名字超過2字/藝名超過12字被自動移除時，短暫提示玩家 */
+var nameHintTimer=null;
+function showNameHint(msg){
+  try{
+    var hint=document.getElementById("astra-name-hint");
+    if(!hint){
+      hint=document.createElement("div");hint.id="astra-name-hint";
+      hint.setAttribute("role","status");
+      hint.style.cssText="position:fixed;left:50%;transform:translateX(-50%);"+
+        "bottom:calc(5.5rem + env(safe-area-inset-bottom,0px));z-index:100002;"+
+        "max-width:min(92vw,26rem);padding:.55rem .9rem;border-radius:999px;"+
+        "border:1px solid rgba(201,168,106,.65);background:rgba(10,12,26,.94);"+
+        "color:#f5efe4;font-size:.85rem;line-height:1.5;text-align:center;"+
+        "pointer-events:none;box-shadow:0 10px 28px rgba(0,0,0,.45)";
+      document.body.appendChild(hint);
+    }
+    hint.textContent=msg;hint.style.display="block";
+    if(nameHintTimer)clearTimeout(nameHintTimer);
+    nameHintTimer=setTimeout(function(){hint.style.display="none";},2600);
+  }catch(err){}
+}
 function cleanNameInput(e){
   if(e.isComposing)return;
   var el=e.target;
@@ -343,11 +364,16 @@ function cleanNameInput(e){
   if(isName){
     nv=v.replace(/[^\p{Script=Han}]/gu,"");
     if(Array.from(nv).length>1&&nv.charAt(0)==="顧")nv=nv.slice(1);
+    if(Array.from(nv).length>2)
+      showNameHint("名字只能填 1–2 個中文字，多出的字已自動移除。");
     nv=Array.from(nv).slice(0,2).join("");
   }else if(isStage){
     nv=v.replace(/[\uff21-\uff3a\uff41-\uff5a]/g,function(c){
       return String.fromCharCode(c.charCodeAt(0)-0xfee0);});
-    nv=Array.from(nv.replace(/[^\p{Script=Han}A-Za-z]/gu,"")).slice(0,12).join("");
+    nv=nv.replace(/[^\p{Script=Han}A-Za-z]/gu,"");
+    if(Array.from(nv).length>12)
+      showNameHint("藝名只能填中英 1–12 字，多出的字已自動移除。");
+    nv=Array.from(nv).slice(0,12).join("");
   }else return;
   if(nv!==v){
     var pos=Math.max(0,(el.selectionStart||nv.length)-(v.length-nv.length));

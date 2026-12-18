@@ -10,7 +10,12 @@
      並移除統一鍵；備份本身保留，可重複回滾。回滾會捨棄遷移後的新進度，
      故僅供維運手動呼叫，不自動觸發。
    - 新進度雙寫鏡像回 astra-storynew-progress-v1（聯集、只增不減），
-     舊頁面／回滾後仍看得到進度。 */
+     舊頁面／回滾後仍看得到進度。
+   - 玩家隔離（2026-12-18 驗收C修復）：統一進度帶 owner（主存檔名字
+     hash，與聊天/reader/戀愛世界線同一套）。換玩家時前一位進度封存
+     byOwner、新玩家全新或還原自己封存，不串檔；guest 登記認領、
+     身分註冊表已知舊名（改名）接續，與戀愛世界線同一語意。來源鍵
+     以 sourceOwners 記錄歸屬，他人來源不聯集進目前玩家。 */
 (function (global) {
   "use strict";
 
@@ -19,6 +24,8 @@
   var LEGACY_NEW_KEY = "astra-storynew-progress-v1"; /* story-new.html 既有鍵 */
   var LEGACY_OLD_KEY = "astra-first-orbit-v1";       /* 舊引擎封存鍵 */
   var PREF_KEY = "astra-mainline-pref-v1";
+  var SAVE_KEY = "astra-ink-share-save-v1";
+  var IDENTITY_KEY = "astra-identity-v1";
   var SCHEMA = "astra-story-progress/2";
   var VERSION = 2;
 
@@ -51,9 +58,86 @@
     catch (e) { return { value: null, corrupt: true }; }
   }
 
+  /* 與 astra-storynew-flow/gap456/core 同一套名字 hash */
+  function playerKeyFor(name) {
+    name = String(name || "").trim();
+    if (!name) return "guest";
+    var h = 0;
+    for (var i = 0; i < name.length; i++)
+      h = ((h << 5) - h + name.charCodeAt(i)) | 0;
+    return "p" + (h >>> 0).toString(36) + "-" +
+      encodeURIComponent(name).slice(0, 24);
+  }
+  function currentOwner(storage) {
+    var p = parseRaw(readRaw(storage, SAVE_KEY));
+    var name = isObj(p.value) && isObj(p.value.player)
+      ? String(p.value.player.name || "") : "";
+    return playerKeyFor(name);
+  }
+  function knownOwnerKeys(storage) {
+    var p = parseRaw(readRaw(storage, IDENTITY_KEY));
+    var names = isObj(p.value) && Array.isArray(p.value.names)
+      ? p.value.names : [];
+    return names.map(playerKeyFor);
+  }
+  function emptySlice() {
+    return {
+      mainline: { engine: "story-new", chapters: {}, lastChapterUid: "", lastSectionId: "" },
+      archive: { engine: "classic-first-orbit", chapters: {}, legacySongs: [], branch: {} },
+      sideStories: {}
+    };
+  }
+  function sliceOf(u) {
+    return { mainline: u.mainline, archive: u.archive,
+             sideStories: isObj(u.sideStories) ? u.sideStories : {} };
+  }
+  /* owner 切換判定：回 true 表示目前進度不屬於目前玩家（須封存切換）。
+     guest->具名認領、註冊表已知舊名改名接續，皆不算換人。 */
+  function ownerMismatch(u, storage) {
+    if (!isObj(u) || !u.owner) return false;
+    var cur = currentOwner(storage);
+    if (u.owner === cur || u.owner === "guest") return false;
+    var known = knownOwnerKeys(storage);
+    if (cur !== "guest" && known.indexOf(u.owner) >= 0 &&
+        known.indexOf(cur) >= 0) return false;
+    return true;
+  }
+  function ensureOwner(u, storage) {
+    if (!isObj(u.byOwner)) u.byOwner = {};
+    if (!isObj(u.sourceOwners)) u.sourceOwners = {};
+    var cur = currentOwner(storage);
+    if (!u.owner || u.owner === "guest" && cur !== "guest") {
+      /* 舊存檔無 owner／guest 登記：目前玩家接續，不清空 */
+      var prev = u.owner;
+      u.owner = cur;
+      if (prev === "guest") Object.keys(u.sourceOwners).forEach(function (k) {
+        if (u.sourceOwners[k] === "guest") u.sourceOwners[k] = cur;
+      });
+      return;
+    }
+    if (!ownerMismatch(u, storage)) {
+      if (u.owner !== cur) { /* 改名接續 */
+        var old = u.owner; u.owner = cur;
+        Object.keys(u.sourceOwners).forEach(function (k) {
+          if (u.sourceOwners[k] === old) u.sourceOwners[k] = cur;
+        });
+      }
+      return;
+    }
+    u.byOwner[u.owner] = sliceOf(u);
+    var stash = u.byOwner[cur];
+    var slice = isObj(stash) && isObj(stash.mainline) ? stash : emptySlice();
+    if (!isObj(slice.archive)) slice.archive = emptySlice().archive;
+    u.mainline = slice.mainline; u.archive = slice.archive;
+    u.sideStories = isObj(slice.sideStories) ? slice.sideStories : {};
+    delete u.byOwner[cur];
+    u.owner = cur;
+  }
+
   function emptyUnified(ts) {
     return {
-      schema: SCHEMA, version: VERSION,
+      schema: SCHEMA, version: VERSION, owner: null, byOwner: {},
+      sourceOwners: {},
       mainline: { engine: "story-new", chapters: {}, lastChapterUid: "", lastSectionId: "" },
       archive: { engine: "classic-first-orbit", chapters: {}, legacySongs: [], branch: {} },
       sideStories: {},
@@ -74,6 +158,10 @@
     if (!isObj(u.archive) || !isObj(u.archive.chapters)) errs.push("archive.chapters 缺失");
     if (u.mainline && u.mainline.lastChapterUid && !UID2SEC[u.mainline.lastChapterUid])
       errs.push("lastChapterUid 未知: " + u.mainline.lastChapterUid);
+    if (u.owner != null && typeof u.owner !== "string") errs.push("owner 不合法");
+    if (u.byOwner != null && !isObj(u.byOwner)) errs.push("byOwner 不合法");
+    if (u.sourceOwners != null && !isObj(u.sourceOwners))
+      errs.push("sourceOwners 不合法");
     return errs;
   }
 
@@ -90,11 +178,21 @@
   }
 
   /* 從來源鍵讀出待合併資料；損壞來源只記 warning、原字串留在備份，不覆蓋 */
-  function collectSources(storage, ts) {
+  function collectSources(storage, ts, u) {
     var warnings = [], main = {}, archive = {}, legacySongs = [], branch = {}, last = "";
+    /* 來源歸屬 gating：已記錄為他人的來源鍵不聯集（換人不串檔）；
+       未記錄者由目前玩家認領並記錄。鏡像鍵自帶 owner 時以其為準。 */
+    function sourceAllowed(kind, rawOwner) {
+      if (!u) return true;
+      if (!isObj(u.sourceOwners)) u.sourceOwners = {};
+      var recorded = rawOwner || u.sourceOwners[kind];
+      if (recorded && recorded !== u.owner) return false;
+      u.sourceOwners[kind] = u.owner;
+      return true;
+    }
     var pNew = parseRaw(readRaw(storage, LEGACY_NEW_KEY));
     if (pNew.corrupt) warnings.push(LEGACY_NEW_KEY + " 損壞，已保留原字串於備份，未覆蓋");
-    else if (isObj(pNew.value)) {
+    else if (isObj(pNew.value) && sourceAllowed("new", pNew.value.owner)) {
       (Array.isArray(pNew.value.read) ? pNew.value.read : []).forEach(function (sec) {
         if (SEC2UID[sec]) main[SEC2UID[sec]] = "read";
         else warnings.push("忽略未知新版章節 id: " + sec);
@@ -103,7 +201,7 @@
     }
     var pOld = parseRaw(readRaw(storage, LEGACY_OLD_KEY));
     if (pOld.corrupt) warnings.push(LEGACY_OLD_KEY + " 損壞，已保留原字串於備份，未覆蓋");
-    else if (isObj(pOld.value)) {
+    else if (isObj(pOld.value) && sourceAllowed("old", pOld.value.owner)) {
       var read = isObj(pOld.value.read) ? pOld.value.read : {};
       OLD_IDS.forEach(function (id) { if (read[id]) archive["fo." + id] = "read"; });
       if (Array.isArray(pOld.value.legacySongs)) legacySongs = pOld.value.legacySongs.slice();
@@ -139,12 +237,13 @@
     var ts = now(opts);
     var bk = ensureBackup(storage, ts);
     if (!bk.ok) return { ok: false, changed: false, error: bk.error };
-    var src = collectSources(storage, ts);
     var rawUnified = readRaw(storage, UNIFIED_KEY);
     var pU = parseRaw(rawUnified);
     var u = (!pU.corrupt && !validate(pU.value).length) ? pU.value : emptyUnified(ts);
-    if (pU.corrupt) src.warnings.push(UNIFIED_KEY + " 損壞，已由來源鍵重建（原字串在備份）");
     var before = JSON.stringify(u);
+    ensureOwner(u, storage);
+    var src = collectSources(storage, ts, u);
+    if (pU.corrupt) src.warnings.push(UNIFIED_KEY + " 損壞，已由來源鍵重建（原字串在備份）");
     Object.keys(src.main).forEach(function (uid) {
       mergeChapter(u.mainline.chapters, uid, src.main[uid], LEGACY_NEW_KEY, ts);
     });
@@ -177,7 +276,11 @@
   /* 鏡像回舊新版鍵（聯集只增不減）；備份須先存在，損壞原字串已在備份才可覆寫 */
   function mirrorLegacy(storage, u, ts) {
     var p = parseRaw(readRaw(storage, LEGACY_NEW_KEY));
-    var read = (isObj(p.value) && Array.isArray(p.value.read)) ? p.value.read.slice() : [];
+    var legacyMine = isObj(p.value) &&
+      (!p.value.owner || p.value.owner === u.owner ||
+       (isObj(u.sourceOwners) && u.sourceOwners.new === u.owner &&
+        !p.value.owner));
+    var read = (legacyMine && Array.isArray(p.value.read)) ? p.value.read.slice() : [];
     Object.keys(u.mainline.chapters).forEach(function (uid) {
       if (u.mainline.chapters[uid].state !== "read") return;
       var sec = UID2SEC[uid];
@@ -186,7 +289,7 @@
     read = read.filter(function (s) { return !!SEC2UID[s]; })
                .sort(function (a, b) { return a < b ? -1 : 1; });
     var out = { read: read, last: u.mainline.lastSectionId || (isObj(p.value) ? p.value.last || "" : ""),
-                updatedAt: ts };
+                updatedAt: ts, owner: u.owner || currentOwner(storage) };
     try { storage.setItem(LEGACY_NEW_KEY, JSON.stringify(out)); return true; }
     catch (e) { return false; }
   }
@@ -198,6 +301,8 @@
     if (!m.ok) return m;
     var ts = now(opts), u = m.unified;
     mergeChapter(u.mainline.chapters, SEC2UID[sec], state, "story-new", ts, true);
+    if (!isObj(u.sourceOwners)) u.sourceOwners = {};
+    u.sourceOwners.new = u.owner;
     u.mainline.lastSectionId = sec;
     u.mainline.lastChapterUid = SEC2UID[sec];
     u.updatedAt = ts;
@@ -209,8 +314,15 @@
   /* 供 story-new.html／入口層沿用舊形狀 {read:[sectionId], last}，讀統一進度 */
   function legacyView(storage) {
     var u = load(storage);
+    if (u && ownerMismatch(u, storage)) {
+      migrate(storage); /* 封存前一位、切到目前玩家後再讀 */
+      u = load(storage);
+    }
     if (!u) {
       var p = parseRaw(readRaw(storage, LEGACY_NEW_KEY));
+      if (isObj(p.value) && p.value.owner &&
+          p.value.owner !== currentOwner(storage))
+        return { read: [], last: "" }; /* 他人鏡像不顯示 */
       if (isObj(p.value) && Array.isArray(p.value.read))
         return { read: p.value.read.filter(function (s) { return !!SEC2UID[s]; }),
                  last: SEC2UID[p.value.last] ? p.value.last : "" };
@@ -262,7 +374,9 @@
     LEGACY_NEW_KEY: LEGACY_NEW_KEY, LEGACY_OLD_KEY: LEGACY_OLD_KEY, PREF_KEY: PREF_KEY,
     CHAPTERS: CHAPTERS, SEC2UID: SEC2UID, UID2SEC: UID2SEC,
     validate: validate, load: load, migrate: migrate, mark: mark, setLast: setLast,
-    legacyView: legacyView, rollback: rollback
+    legacyView: legacyView, rollback: rollback,
+    playerKeyFor: playerKeyFor, currentOwner: currentOwner,
+    ownerMismatch: ownerMismatch
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   global.AstraStoryProgress = api;

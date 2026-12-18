@@ -1629,7 +1629,7 @@
     },
     {
      "nodeId": "fo2.ch3.n015",
-     "kind": "敘述",
+     "kind": "scene",
      "speaker": null,
      "text": "**第08節｜背景：同上｜音樂：無｜選項**"
     },
@@ -1800,7 +1800,7 @@
     },
     {
      "nodeId": "fo2.ch3.n039",
-     "kind": "敘述",
+     "kind": "scene",
      "speaker": null,
      "text": "**第18節｜背景：舞蹈工作室｜音樂：輕音樂1低音量｜選項**"
     },
@@ -1971,7 +1971,7 @@
     },
     {
      "nodeId": "fo2.ch3.n063",
-     "kind": "敘述",
+     "kind": "scene",
      "speaker": null,
      "text": "**第28節｜背景：同上｜音樂：無｜選項**"
     },
@@ -3653,7 +3653,7 @@
      "nodeId": "fo2.ch7.n036",
      "kind": "敘述",
      "speaker": null,
-     "text": "隔天集合時，夏曜安還在念叨下一局，陸燼裝作沒聽見，白予澈和沈律衡交換了一個眼神。我翻開行程表，提醒大家準備形象拍攝。有些關係，就是在我看不見的地方，悄悄往前走了一步。\n\n\n\n【系統：星墨紀事解鎖——第一次宿舍 Vlog（公開版／私人片段）】\n\n---"
+     "text": "隔天集合時，夏曜安還在念叨下一局，陸燼裝作沒聽見，白予澈和沈律衡交換了一個眼神。我翻開行程表，提醒大家準備形象拍攝。有些關係，就是在我看不見的地方，悄悄往前走了一步。"
     }
    ],
    "sectionId": "ch07",
@@ -3952,7 +3952,7 @@
      "nodeId": "fo2.ch8.n036",
      "kind": "敘述",
      "speaker": null,
-     "text": "隔天集合，陸燼照常遲到三分鐘，進門就逗夏曜安，彷彿什麼都沒發生。只有夏曜安多看了他一眼，把早餐往他那邊推了推，陸燼接過去，什麼也沒說。我翻開行程表，宣布下一步是出道曲製作。四個人第一次被世界看見，而世界回望的目光，才剛剛開始。\n\n\n\n【系統：星墨紀事解鎖——第一次公開形象照】\n\n---"
+     "text": "隔天集合，陸燼照常遲到三分鐘，進門就逗夏曜安，彷彿什麼都沒發生。只有夏曜安多看了他一眼，把早餐往他那邊推了推，陸燼接過去，什麼也沒說。我翻開行程表，宣布下一步是出道曲製作。四個人第一次被世界看見，而世界回望的目光，才剛剛開始。"
     }
    ],
    "sectionId": "ch08",
@@ -4251,7 +4251,7 @@
      "nodeId": "fo2.ch9.n036",
      "kind": "敘述",
      "speaker": null,
-     "text": "我把初始 Demo 和完成版一起存進紀事檔案，標好日期。接下來是 MV、服裝、妝髮和排練，行程表已經排到出道那天。我看著四個還捨不得離開工作室的人，心想往後大概會忙到，連完整聽他們唱一首歌，都得用搶的。\n\n\n\n[系統：星墨紀事解鎖——《Ink the Stars》初始 Demo]\n\n---"
+     "text": "我把初始 Demo 和完成版一起存進紀事檔案，標好日期。接下來是 MV、服裝、妝髮和排練，行程表已經排到出道那天。我看著四個還捨不得離開工作室的人，心想往後大概會忙到，連完整聽他們唱一首歌，都得用搶的。"
     }
    ],
    "sectionId": "ch09",
@@ -4534,7 +4534,7 @@
      "nodeId": "fo2.ch10.n030",
      "kind": "敘述",
      "speaker": null,
-     "text": "[DRAFT 候選場景]露台上夜風很涼，城市的燈在遠處連成一片。五個人靠著欄杆站著，誰也沒有先說話。明天這個時候，他們已經正式出道了；而現在，他們還只是四個等了很久、終於等到明天的年輕人。"
+     "text": "露台上夜風很涼，城市的燈在遠處連成一片。五個人靠著欄杆站著，誰也沒有先說話。明天這個時候，他們已經正式出道了；而現在，他們還只是四個等了很久、終於等到明天的年輕人。"
     },
     {
      "nodeId": "fo2.ch10.n031",
@@ -4570,7 +4570,7 @@
      "nodeId": "fo2.ch10.n036",
      "kind": "敘述",
      "speaker": null,
-     "text": "睡前，我把鬧鐘設好，又看了一眼行程表。8 月 12 日，ASTRA:INK 正式出道，專輯《FIRST ORBIT》發行，主打歌《Ink the Stars》MV 公開。明天，他們要站上真正的舞台了。我關掉燈，在心裡說了一句：加油，我們一起走到這裡了。\n\n\n\n[系統：星墨紀事解鎖——出道前夜生活紀錄]\n\n---"
+     "text": "睡前，我把鬧鐘設好，又看了一眼行程表。8 月 12 日，ASTRA:INK 正式出道，專輯《FIRST ORBIT》發行，主打歌《Ink the Stars》MV 公開。明天，他們要站上真正的舞台了。我關掉燈，在心裡說了一句：加油，我們一起走到這裡了。"
     }
    ],
    "sectionId": "ch10",
@@ -5949,7 +5949,7 @@
     }
    ],
    "sectionId": "side.growth01",
-   "requiredChapter": "ch08",
+   "requiredChapter": "ch12",
    "reward": {
     "starInk": 50,
     "claimId": "storynew-side-growth01-v1"
@@ -6866,7 +6866,7 @@
     }
    ],
    "sectionId": "side.growth02",
-   "requiredChapter": "ch08",
+   "requiredChapter": "ch12",
    "reward": {
     "starInk": 50,
     "claimId": "storynew-side-growth02-v1"
@@ -7687,7 +7687,7 @@
     }
    ],
    "sectionId": "side.growth03",
-   "requiredChapter": "ch08",
+   "requiredChapter": "ch12",
    "reward": {
     "starInk": 50,
     "claimId": "storynew-side-growth03-v1"
@@ -8466,7 +8466,7 @@
     }
    ],
    "sectionId": "side.growth04",
-   "requiredChapter": "ch08",
+   "requiredChapter": "ch12",
    "reward": {
     "starInk": 50,
     "claimId": "storynew-side-growth04-v1"
@@ -8717,13 +8717,13 @@
     },
     {
      "nodeId": "side.duo01.n027",
-     "kind": "標題",
+     "kind": "meta",
      "speaker": null,
      "text": "音樂／背景／CG"
     },
     {
      "nodeId": "side.duo01.n028",
-     "kind": "標題",
+     "kind": "meta",
      "speaker": null,
      "text": "知情／存檔對照"
     }
@@ -8942,13 +8942,13 @@
     },
     {
      "nodeId": "side.duo02.n027",
-     "kind": "標題",
+     "kind": "meta",
      "speaker": null,
      "text": "音樂／背景／CG"
     },
     {
      "nodeId": "side.duo02.n028",
-     "kind": "標題",
+     "kind": "meta",
      "speaker": null,
      "text": "知情／存檔對照"
     }
@@ -9143,13 +9143,13 @@
     },
     {
      "nodeId": "side.duo03.n023",
-     "kind": "標題",
+     "kind": "meta",
      "speaker": null,
      "text": "音樂／背景／CG"
     },
     {
      "nodeId": "side.duo03.n024",
-     "kind": "標題",
+     "kind": "meta",
      "speaker": null,
      "text": "知情／存檔對照"
     }
@@ -9350,13 +9350,13 @@
     },
     {
      "nodeId": "side.duo04.n024",
-     "kind": "標題",
+     "kind": "meta",
      "speaker": null,
      "text": "音樂／背景／CG"
     },
     {
      "nodeId": "side.duo04.n025",
-     "kind": "標題",
+     "kind": "meta",
      "speaker": null,
      "text": "知情／存檔對照"
     }
@@ -9533,13 +9533,13 @@
     },
     {
      "nodeId": "side.duo05.n020",
-     "kind": "標題",
+     "kind": "meta",
      "speaker": null,
      "text": "音樂／背景／CG"
     },
     {
      "nodeId": "side.duo05.n021",
-     "kind": "標題",
+     "kind": "meta",
      "speaker": null,
      "text": "知情／存檔對照"
     }
@@ -9734,13 +9734,13 @@
     },
     {
      "nodeId": "side.duo06.n023",
-     "kind": "標題",
+     "kind": "meta",
      "speaker": null,
      "text": "音樂／背景／CG"
     },
     {
      "nodeId": "side.duo06.n024",
-     "kind": "標題",
+     "kind": "meta",
      "speaker": null,
      "text": "知情／存檔對照"
     }
@@ -10235,7 +10235,7 @@
     },
     {
      "nodeId": "side.romance01.n073",
-     "kind": "標題",
+     "kind": "meta",
      "speaker": null,
      "text": "音樂／CG／紀事／知情／存檔"
     }
@@ -10758,7 +10758,7 @@
     },
     {
      "nodeId": "side.romance02.n074",
-     "kind": "標題",
+     "kind": "meta",
      "speaker": null,
      "text": "音樂／CG／紀事／知情／存檔"
     }
@@ -11261,7 +11261,7 @@
     },
     {
      "nodeId": "side.romance03.n069",
-     "kind": "標題",
+     "kind": "meta",
      "speaker": null,
      "text": "音樂／CG／紀事／知情／存檔"
     }
@@ -11760,7 +11760,7 @@
     },
     {
      "nodeId": "side.romance04.n070",
-     "kind": "標題",
+     "kind": "meta",
      "speaker": null,
      "text": "音樂／CG／紀事／知情／存檔"
     }

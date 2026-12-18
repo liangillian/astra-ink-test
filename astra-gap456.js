@@ -213,6 +213,18 @@ function collectSyncData(storage, curKey) {
     var v = storage.getItem(k);
     if (k.indexOf(CHAT_PREFIX) === 0) v = stripPrivateChat(v);
     if (curKey && k === 'astra-core-v2') v = stripOtherOwnersCore(v, curKey);
+    if (curKey && k === 'astra-story-progress-v2') {
+      v = stripOtherOwnersProgress(v, curKey);
+      if (v == null) continue; /* 他人進度整鍵不上雲 */
+    }
+    if (curKey && (k === 'astra-storynew-progress-v1' ||
+                   k === 'astra-first-orbit-v1')) {
+      /* 來源鏡像/封存鍵自帶 owner 且屬他人時不上雲 */
+      try {
+        var so = JSON.parse(v || 'null');
+        if (isObj(so) && so.owner && so.owner !== curKey) continue;
+      } catch (e) {}
+    }
     if (curKey && k === 'astra-storynew-pending-rewards-v1') {
       try {
         var q = JSON.parse(v || '[]');
@@ -422,6 +434,28 @@ function stripOtherOwnersCore(raw, curKey) {
     return JSON.stringify(s);
   } catch (e) { return raw; }
 }
+/* 上雲/備份的主線進度副本只帶目前玩家：byOwner 封存的其他玩家進度
+   不離開裝置；目前進度若屬他人，換成自己封存的那份，沒有就回 null
+   （整鍵不上雲），不把別人的已讀上傳到自己帳號。本機原檔不動。 */
+function stripOtherOwnersProgress(raw, curKey) {
+  try {
+    var s = JSON.parse(raw);
+    if (!isObj(s)) return raw;
+    if (s.owner && s.owner !== curKey) {
+      var stash = isObj(s.byOwner) ? s.byOwner[curKey] : null;
+      if (stash && isObj(stash.mainline)) {
+        s.mainline = stash.mainline;
+        if (isObj(stash.archive)) s.archive = stash.archive;
+        s.sideStories = isObj(stash.sideStories) ? stash.sideStories : {};
+        s.owner = curKey;
+      } else return null;
+    }
+    delete s.byOwner;
+    if (isObj(s.sourceOwners)) Object.keys(s.sourceOwners).forEach(
+      function (k) { if (s.sourceOwners[k] !== curKey) delete s.sourceOwners[k]; });
+    return JSON.stringify(s);
+  } catch (e) { return raw; }
+}
 
 var api = {
   playerKeyFor: playerKeyFor, mergeChatStores: mergeChatStores,
@@ -436,6 +470,7 @@ var api = {
   confessThresholdFrom: confessThresholdFrom,
   romanceDataFrom: romanceDataFrom, confessCore: confessCore,
   stripOtherOwnersCore: stripOtherOwnersCore,
+  stripOtherOwnersProgress: stripOtherOwnersProgress,
   MEMBERS: MEMBERS, CONFESS_AFFINITY: CONFESS_AFFINITY,
   WEEKLY_BUDGET_GRANT: WEEKLY_BUDGET_GRANT, OFFER_UNLOCK: OFFER_UNLOCK
 };
@@ -673,21 +708,55 @@ function applyCloudMerge(cloudData, cloudUpdatedAt) {
               (curReg && curReg.migrated) || {})
           }));
         }
-      } else if (k === 'astra-story-progress-v2' ||
-                 k === 'astra-storynew-progress-v1') {
-        /* 主線進度只增不減：交給統一層 migrate 聯集，先寫入再 migrate */
-        var local = LS.getItem(k);
-        if (!local) LS.setItem(k, cloudData[k]);
-        else if (k === 'astra-storynew-progress-v1') {
-          var a = readJSON(k), b = null;
-          try { b = JSON.parse(cloudData[k]); } catch (e) {}
-          if (isObj(a) && isObj(b)) {
-            var read = {};
-            (a.read || []).concat(b.read || []).forEach(function (s) { read[s] = true; });
-            LS.setItem(k, JSON.stringify({
-              read: Object.keys(read).sort(), last: a.last || b.last || ''
-            }));
-          }
+      } else if (k === 'astra-story-progress-v2') {
+        /* 統一進度 owner 隔離：本機進度屬他人、雲端屬目前玩家時，
+           以雲端為目前玩家進度，本機他人進度封存進 byOwner 不遺失、
+           不聯集串檔；同 owner 才交給 migrate 只增不減聯集。 */
+        var localU = readJSON(k), cloudU = null;
+        try { cloudU = JSON.parse(cloudData[k]); } catch (e) {}
+        if (!isObj(localU)) LS.setItem(k, cloudData[k]);
+        else if (isObj(cloudU) && localU.owner && localU.owner !== curKey &&
+                 (!cloudU.owner || cloudU.owner === curKey)) {
+          if (!isObj(cloudU.byOwner)) cloudU.byOwner = {};
+          if (!cloudU.byOwner[localU.owner]) cloudU.byOwner[localU.owner] = {
+            mainline: localU.mainline, archive: localU.archive,
+            sideStories: localU.sideStories || {} };
+          if (isObj(localU.byOwner)) Object.keys(localU.byOwner)
+            .forEach(function (o) {
+              if (!cloudU.byOwner[o]) cloudU.byOwner[o] = localU.byOwner[o];
+            });
+          cloudU.owner = curKey;
+          LS.setItem(k, JSON.stringify(cloudU));
+        }
+      } else if (k === 'astra-storynew-progress-v1' ||
+                 k === 'astra-first-orbit-v1') {
+        /* 來源鍵：雲端屬目前帳號。owner 標記不符目前玩家者不併入；
+           本機鏡像屬他人時以雲端取代，不把兩人已讀聯集。套用後把
+           統一層 sourceOwners 指向目前玩家，讓 migrate 正確聯集。 */
+        var cloudSrc = null;
+        try { cloudSrc = JSON.parse(cloudData[k]); } catch (e) {}
+        if (isObj(cloudSrc) && cloudSrc.owner &&
+            cloudSrc.owner !== curKey) return;
+        var localSrc = readJSON(k);
+        if (k === 'astra-storynew-progress-v1' && isObj(localSrc) &&
+            isObj(cloudSrc) && (!localSrc.owner ||
+            localSrc.owner === curKey)) {
+          var read = {};
+          (localSrc.read || []).concat(cloudSrc.read || [])
+            .forEach(function (s2) { read[s2] = true; });
+          LS.setItem(k, JSON.stringify({
+            read: Object.keys(read).sort(),
+            last: localSrc.last || cloudSrc.last || '', owner: curKey
+          }));
+        } else {
+          LS.setItem(k, cloudData[k]);
+        }
+        var uni = readJSON('astra-story-progress-v2');
+        if (isObj(uni) && (!uni.owner || uni.owner === curKey)) {
+          if (!isObj(uni.sourceOwners)) uni.sourceOwners = {};
+          uni.sourceOwners[k === 'astra-first-orbit-v1' ? 'old' : 'new'] =
+            curKey;
+          LS.setItem('astra-story-progress-v2', JSON.stringify(uni));
         }
       }
     } catch (e) {}
