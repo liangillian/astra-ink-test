@@ -370,6 +370,209 @@ new MutationObserver(function(){if(pityQ)return;pityQ=true;setTimeout(function()
   .observe(document.documentElement,{childList:true,subtree:true});
 setTimeout(pityNote,900);
 
+/* ---- 中低問題修復（2026-12-18）：登記雙層／十連提示／邀約劇透／帳本跨分頁 ----
+   全部只做顯示去重、提示與帳本合併，不改數值、不改存檔格式；
+   玩家文字不寫觸發條件與開發用語（抽卡機率揭露保留在上方保底說明）。 */
+var SAVE_KEY="astra-ink-share-save-v1";
+
+/* 1) 登記覆層晚到雙層閃爍：開場已有內嵌登記表單時，主畫面的登記
+      彈窗不要再疊上來；開場表單離開後彈窗自動恢復，永遠只留一層。
+      MutationObserver 回呼在繪製前執行，晚到的彈窗不會閃一幀。 */
+function dedupeRegistration(){
+  try{
+    var modal=document.querySelector(
+      '[role="dialog"][aria-label="登記經紀人資料"]');
+    if(!modal)return;
+    var gate=false;
+    document.querySelectorAll('input[placeholder="請輸入名字"]')
+      .forEach(function(inp){
+        if(gate||(inp.closest&&inp.closest('[role="dialog"]')))return;
+        var el=inp;
+        for(var i=0;i<4&&el;i++,el=el.parentElement){
+          var tx=el.textContent||"";
+          if(tx.length<400&&tx.indexOf("登記經紀人資料")>=0){
+            gate=true;break;
+          }
+        }
+      });
+    if(gate){
+      if(modal.style.display!=="none"){
+        modal.dataset.auditfixRegHidden="1";modal.style.display="none";
+      }
+    }else if(modal.dataset.auditfixRegHidden){
+      delete modal.dataset.auditfixRegHidden;modal.style.display="";
+    }
+  }catch(e){}
+}
+
+/* 2) 十連（與單抽）餘額不足無提示：按鈕 disabled 點了沒反應，
+      改在按鈕下方常駐一行還差多少、去哪裡攢，餘額夠了自動消失。 */
+function gachaHintText(bal){
+  if(bal==null||!isFinite(bal)||bal>=1000)return "";
+  if(bal>=100)return "星墨還差 "+(1000-bal)+
+    " 才能十連抽。可以先單抽，或去行程領任務星墨、讀主線慢慢攢。";
+  return "星墨還差 "+(100-bal)+
+    " 才能單抽（十連抽需要 1000）。去行程領任務星墨，或讀主線慢慢攢。";
+}
+function gachaHint(){
+  try{
+    var btns=document.querySelectorAll("button.gacha-bigbtn");
+    if(!btns.length)return;
+    var ten=null;
+    btns.forEach(function(b){
+      if(/十連/.test((b.getAttribute("aria-label")||"")+" "+
+        (b.textContent||"")))ten=b; /* 取最後一顆：結果覆層的再十連優先 */
+    });
+    if(!ten||!ten.parentElement||!ten.parentElement.parentNode)return;
+    var s=readJSON(SAVE_KEY);
+    var bal=s&&s.gacha?Number(s.gacha.starInk):null;
+    var txt=gachaHintText(bal);
+    var note=document.getElementById("astra-gacha-ink-hint");
+    if(!txt){if(note)note.remove();return;}
+    var grid=ten.parentElement;
+    if(!note){
+      note=document.createElement("p");
+      note.id="astra-gacha-ink-hint";note.setAttribute("role","status");
+      note.style.cssText="margin:.55rem 0 0;padding:.6rem .85rem;"+
+        "border:1px solid rgba(245,192,78,.55);border-radius:1rem;"+
+        "background:rgba(36,26,5,.88);color:#ffd98a;font-size:.86rem;"+
+        "font-weight:700;line-height:1.65;text-align:center";
+    }
+    if(note.parentNode!==grid.parentNode||note.previousSibling!==grid)
+      grid.parentNode.insertBefore(note,grid.nextSibling);
+    if(note.textContent!==txt)note.textContent=txt;
+    if(ten.getAttribute("aria-describedby")!=="astra-gacha-ink-hint")
+      ten.setAttribute("aria-describedby","astra-gacha-ink-hint");
+  }catch(e){}
+}
+
+/* 3) 未解鎖邀約可見（劇透）：經紀面板原本把邀約名稱、成員、台詞
+      全顯示出來，只擋點擊。未送到的邀約整格換成不透露內容的占位，
+      不寫章節與條件；面板重繪後由 observer 在繪製前重新遮罩。 */
+var OFFER_UNLOCK={"night-lu-bai":2,"mag-xia":3,"variety-all":5};
+function readSections(){
+  try{
+    if(window.AstraStoryProgress){
+      var v=AstraStoryProgress.legacyView(localStorage);
+      if(v&&Array.isArray(v.read))return v.read;
+    }
+  }catch(e){}
+  var p=readJSON("astra-storynew-progress-v1");
+  return p&&Array.isArray(p.read)?p.read:[];
+}
+function offerLocked(id,read){
+  var need=OFFER_UNLOCK[id];
+  if(!need)return false;
+  return (read||[]).indexOf("ch"+(need<10?"0":"")+need)<0;
+}
+function maskLockedOffers(){
+  try{
+    var panel=document.getElementById("amg-panel");
+    if(!panel)return;
+    var read=readSections();
+    panel.querySelectorAll("[data-offer]").forEach(function(btn){
+      if(!offerLocked(btn.dataset.offer,read))return;
+      var box=btn.closest?btn.closest(".amg-box"):null;
+      if(!box||box.dataset.auditfixMasked)return;
+      box.dataset.auditfixMasked="1";
+      box.innerHTML='<h4 style="margin:0 0 6px">尚未送到的邀約</h4>'+
+        '<p class="amg-muted">這份工作還在路上。等你們再往前走一點，'+
+        '邀約就會送到工作台。</p>';
+    });
+  }catch(e){}
+}
+
+/* 4) 星墨帳本跨分頁不一致：主存檔是整包覆寫，舊分頁寫回會蓋掉
+      另一分頁剛入帳／扣款的帳目。寫入主存檔前先把已存檔裡有、
+      這份沒有的帳目併回來（同玩家、非重置才併），id 碰撞重編，
+      餘額鏈重算，星墨餘額跟著帳本走，兩邊看到同一本帳。 */
+function ledgerKey(e){
+  return [e&&e.id,e&&e.delta,e&&e.source,e&&e.createdAt].join("|");
+}
+function mergeLedgerSave(incoming,stored){
+  if(!incoming||!stored||typeof incoming!=="object"||
+     typeof stored!=="object")return incoming;
+  var inName=incoming.player&&incoming.player.name;
+  var stName=stored.player&&stored.player.name;
+  if(!inName||inName!==stName)return incoming; /* 重置／換玩家不併 */
+  if(!Array.isArray(incoming.ledger)||!incoming.ledger.length||
+     !Array.isArray(stored.ledger)||!stored.ledger.length)
+    return incoming; /* 刻意清空帳本不復活 */
+  var have={};
+  incoming.ledger.forEach(function(e){if(e)have[ledgerKey(e)]=1;});
+  var missing=stored.ledger.filter(function(e){
+    return e&&!have[ledgerKey(e)];});
+  if(!missing.length)return incoming;
+  var merged=incoming.ledger.concat(missing);
+  merged.sort(function(a,b){
+    var ta=Date.parse(a&&a.createdAt||"")||0;
+    var tb=Date.parse(b&&b.createdAt||"")||0;
+    if(ta!==tb)return ta-tb;
+    return (Number(a&&a.id)||0)-(Number(b&&b.id)||0);
+  });
+  var seen={},maxId=0;
+  merged.forEach(function(e){
+    maxId=Math.max(maxId,Number(e&&e.id)||0);});
+  merged.forEach(function(e){
+    var id=Number(e.id)||0;
+    if(seen[id])e.id=++maxId;
+    seen[e.id]=1;
+  });
+  var bal=(Number(merged[0].balanceAfter)||0)-
+    (Number(merged[0].delta)||0);
+  merged.forEach(function(e){
+    bal+=Number(e.delta)||0;e.balanceAfter=bal;});
+  incoming.ledger=merged;
+  if(incoming.gacha&&typeof incoming.gacha==="object")
+    incoming.gacha.starInk=bal;
+  incoming.nextLedgerId=Math.max(Number(incoming.nextLedgerId)||0,
+    maxId+1);
+  return incoming;
+}
+try{
+  if(window.Storage&&Storage.prototype&&
+     !Storage.prototype.__astraLedgerMerge){
+    var origSetItem=Storage.prototype.setItem;
+    Storage.prototype.__astraLedgerMerge=1;
+    Storage.prototype.setItem=function(k,v){
+      if(k===SAVE_KEY&&typeof v==="string"&&
+         v.indexOf('"ledger"')>=0){
+        try{
+          var storedRaw=this.getItem(k);
+          if(storedRaw&&storedRaw!==v&&
+             storedRaw.indexOf('"ledger"')>=0){
+            var inc=JSON.parse(v),sto=JSON.parse(storedRaw);
+            var before=inc&&Array.isArray(inc.ledger)?
+              inc.ledger.length:-1;
+            mergeLedgerSave(inc,sto);
+            if(inc&&Array.isArray(inc.ledger)&&
+               inc.ledger.length!==before)v=JSON.stringify(inc);
+          }
+        }catch(e){/* 合併失敗照原樣寫入，不擋存檔 */}
+      }
+      return origSetItem.call(this,k,v);
+    };
+  }
+}catch(e){}
+
+/* 即時修復巡檢：DOM 一變就在繪製前處理（登記去重／邀約遮罩／
+   十連提示），三者都冪等，不會因自己的修改無限觸發。 */
+function midlowFix(){dedupeRegistration();maskLockedOffers();gachaHint();}
+try{
+  new MutationObserver(midlowFix)
+    .observe(document.documentElement,{childList:true,subtree:true});
+}catch(e){}
+document.addEventListener("DOMContentLoaded",midlowFix);
+setTimeout(midlowFix,300);setTimeout(midlowFix,1200);
+/* 另一分頁改了存檔／進度：本分頁的提示與遮罩立刻跟上新帳目 */
+window.addEventListener("storage",function(e){
+  if(e.key===SAVE_KEY||e.key==="astra-storynew-progress-v1"||
+     e.key==="astra-story-progress-v2")midlowFix();
+});
+
 window.AstraAuditFix={scan:scan,ch1Done:ch1Done,isLocked:isLocked,
-  openLockModal:openLockModal,closeLockModal:closeLockModal};
+  openLockModal:openLockModal,closeLockModal:closeLockModal,
+  dedupeRegistration:dedupeRegistration,gachaHint:gachaHint,
+  gachaHintText:gachaHintText,maskLockedOffers:maskLockedOffers,
+  offerLocked:offerLocked,mergeLedgerSave:mergeLedgerSave};
 })();

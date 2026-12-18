@@ -77,6 +77,13 @@ if(typeof document!=='undefined'){
   new MutationObserver(function(){if(q)return;q=true;setTimeout(function(){q=false;render();},400);})
     .observe(document.documentElement,{childList:true,subtree:true});
   document.addEventListener('DOMContentLoaded',render);setTimeout(render,800);
+  /* 跨分頁：另一分頁登記／讀章／抽卡後，本分頁旅程進度立刻跟上，
+     不停留在舊快照（星墨帳本合併在 astra-auditfix.js 寫入層處理） */
+  window.addEventListener('storage',function(e){
+    if(e.key==='astra-ink-share-save-v1'||
+       e.key==='astra-storynew-progress-v1'||
+       e.key==='astra-story-progress-v2')render();
+  });
 }
 var api={journey:journey,CHAPTERS:CHAPTERS};
 if(typeof window!=='undefined')window.AstraPlayable=api;

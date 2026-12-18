@@ -48,6 +48,62 @@
     "side.romance03":["nova"],"side.romance04":["noir"]
   };
 
+  /* ---- 音樂定義：id／音檔與 index 音樂表一致（新增 id 必須同步補表，
+     2026-12-17 bgm2/unspoken 缺表曾讓主頁崩潰的教訓）。音檔相對路徑，
+     與 story-new 既有 assets/ui 引用同一慣例；載入失敗靜默停播。 ---- */
+  var MUSIC = {
+    "bgm":{title:"星夜輕音樂",src:"assets/music/bgm-starry-night.mp3",volume:0.32},
+    "bgm2":{title:"星夜輕音樂 2",src:"assets/music/bgm-starry-night-2.mp3",volume:0.3},
+    "ink":{title:"Ink the Stars",src:"assets/music/ink-the-stars.mp3",volume:0.85},
+    "orbit":{title:"Orbit Line",src:"assets/music/orbit-line.mp3",volume:0.85},
+    "velvet":{title:"Velvet Eclipse",src:"assets/music/velvet-eclipse.mp3",volume:0.5},
+    "lunar":{title:"Lunar Code",src:"assets/music/lunar-code.mp3",volume:0.5},
+    "shine":{title:"Shine Brighter",src:"assets/music/shine-brighter.mp3",volume:0.5},
+    "crown":{title:"Silent Crown",src:"assets/music/silent-crown.mp3",volume:0.5},
+    "eclipse":{title:"ECLIPSE",src:"assets/music/eclipse.mp3",volume:0.6},
+    "overheat":{title:"OVERHEAT",src:"assets/music/overheat.mp3",volume:0.6},
+    "checkmate-v1":{title:"CHECKMATE",src:"assets/music/checkmate-v1.mp3",volume:0.6},
+    "checkmate-v2":{title:"CHECKMATE",src:"assets/music/checkmate-v2.mp3",volume:0.6},
+    "sunday-v1":{title:"SUNDAY｜把今天留給自己",src:"assets/music/sunday-v1-activity.mp3",volume:0.6},
+    "sunday-v2":{title:"SUNDAY｜把今天留給自己",src:"assets/music/sunday-v2-stage.mp3",volume:0.6},
+    "unspoken":{title:"UNSPOKEN",src:"assets/music/unspoken.mp3",volume:0.6},
+    "perfect-plan":{title:"PERFECT PLAN",src:"assets/music/perfect-plan.mp3",volume:0.6}
+  };
+  /* 雙人支線→雙人歌。解鎖旗標寫 index 既有判定讀的鍵（不另造一套）：
+     metKey=astra-duet-met-<k>:<saveId>（ECLIPSE/SUNDAY/CHECKMATE，
+     index 另有好感 60／第二版 80 門檻，本層不改該規則）；
+     doneKey=astra-<k>:<saveId>（OVERHEAT/PERFECT PLAN 完成即解鎖）；
+     branch=舊封存存檔 branch.unspoken（UNSPOKEN 完成即解鎖）。 */
+  var DUO_SONGS = {
+    "side.duo01":{songId:"eclipse",people:["viren","silas"],metKey:"eclipse"},
+    "side.duo02":{songId:"overheat",people:["viren","nova"],doneKey:"overheat-chapter-done"},
+    "side.duo03":{songId:"checkmate-v1",people:["viren","noir"],metKey:"checkmate"},
+    "side.duo04":{songId:"sunday-v1",people:["silas","nova"],metKey:"sunday"},
+    "side.duo05":{songId:"unspoken",people:["silas","noir"],branchKey:"unspoken"},
+    "side.duo06":{songId:"perfect-plan",people:["nova","noir"],doneKey:"perfect-plan-chapter-done"}
+  };
+  /* 既有封面圖（僅三首有定案封面；其餘雙人 CG/背景 ART PENDING，不勉強用圖）。
+     完整顯示不裁切、圖中無主人公；載入失敗整塊移除不留破圖。 */
+  var DUO_COVERS = {
+    "side.duo02":{src:"assets/music/overheat-cover-v2.png",
+      alt:"《OVERHEAT》封面：陸燼與夏曜安踩著滑板衝過夜晚霓虹街道"},
+    "side.duo05":{src:"assets/music/unspoken-cover.jpg",
+      alt:"《UNSPOKEN》封面：白予澈與沈律衡"},
+    "side.duo06":{src:"assets/music/perfect-plan-cover-v1.png",
+      alt:"《PERFECT PLAN》封面：夕陽街道的便利商店門口，沈律衡與夏曜安"}
+  };
+  /* 章節→星墨紀事（astra-core-v2 ARCHIVE 索引）：只接名稱與章節
+     archiveUnlock 文案明確對得上的；ch01/02/03/06 紀事仍 candidate/
+     DRAFT 待批，不擅自對應。雙人支線 archiveUnlock 亦 PENDING，
+     先記 reader archive，標題定案後再接 core 索引。 */
+  var CORE_KEY = "astra-core-v2";
+  var CHAPTER_ARCHIVE = {"ch00":[10],"ch04":[0],"ch05":[1],"ch07":[2],
+    "ch08":[3],"ch09":[4],"ch10":[6],"ch11":[5,7],"ch12":[8,9]};
+  /* 選項好感：數值未定案（story-new-v2 effects 全 PENDING），
+     只留可配置占位、不套用、不外露玩家；核准後填值再接。 */
+  var CHOICE_EFFECTS = {status:"PENDING_未定案",affinityPerChoice:null};
+  var MUSIC_PREF_KEY = "astra-storynew-music-v1";
+
   function isObj(v){return !!v&&typeof v==="object"&&!Array.isArray(v);}
   function readJSON(ls,k){try{var v=JSON.parse(ls.getItem(k)||"null");return v;}catch(e){return null;}}
   function writeJSON(ls,k,v){try{ls.setItem(k,JSON.stringify(v));return true;}catch(e){return false;}}
@@ -295,6 +351,79 @@
       time:Date.now()};
   }
 
+  /* ---- 場景音樂判定（純函式）：未解鎖不播、雙人歌僅該兩人同場、
+     未發行/未解鎖個人歌不提前播（ch02 清唱、ch03、ch07、ch08 依
+     musicCues 只用輕音樂）。序章整首 Ink the Stars；其餘章節輕音樂
+     鋪底，章內段落切歌（ch09 §34、ch11 舞台段）待段落錨點再接。 ---- */
+  function canPlayDuo(songId,present,unlockedIds){
+    var sideId=Object.keys(DUO_SONGS).filter(function(k){
+      return DUO_SONGS[k].songId===songId;})[0];
+    if(!sideId)return false;
+    if((unlockedIds||[]).indexOf(songId)<0)return false;
+    var pair=DUO_SONGS[sideId].people;
+    return Array.isArray(present)&&present.length===2&&
+      pair.every(function(p){return present.indexOf(p)>=0;});
+  }
+  function sceneMusicFor(secId,unlockedIds){
+    if(secId==="ch00")return "ink";
+    var duo=DUO_SONGS[secId];
+    if(duo&&canPlayDuo(duo.songId,SIDE_PEOPLE[secId],unlockedIds))
+      return duo.songId;
+    return "bgm";
+  }
+  function unlockedSongIds(reader){
+    return isObj(reader)&&isObj(reader.songUnlocks)
+      ?Object.keys(reader.songUnlocks):[];
+  }
+  /* 雙人歌解鎖：寫 index 既有旗標鍵、冪等防重領；saveId 取主存檔
+     （裝置存檔預設 share-local，與 index 未登入預設一致）。 */
+  function duoUnlockKey(ls,duo){
+    if(duo.branchKey)return OLD_FO_KEY+":branch."+duo.branchKey;
+    var save=readJSON(ls,SAVE_KEY);
+    var saveId=isObj(save)&&typeof save.saveId==="string"&&save.saveId
+      ?save.saveId:"share-local";
+    if(duo.metKey)return "astra-duet-met-"+duo.metKey+":"+saveId;
+    return "astra-"+duo.doneKey+":"+saveId;
+  }
+  function unlockDuoSong(ls,sideId){
+    var duo=DUO_SONGS[sideId];
+    if(!duo)return {ok:false,error:"not-duo"};
+    var title=MUSIC[duo.songId].title;
+    if(duo.branchKey){
+      var old=readJSON(ls,OLD_FO_KEY);
+      if(!isObj(old))old={};
+      if(!isObj(old.branch))old.branch={};
+      if(old.branch[duo.branchKey])
+        return {ok:false,already:true,songId:duo.songId,title:title};
+      old.branch[duo.branchKey]=true;
+      if(!writeJSON(ls,OLD_FO_KEY,old))
+        return {ok:false,error:"write-failed",songId:duo.songId,title:title};
+      return {ok:true,songId:duo.songId,title:title};
+    }
+    var key=duoUnlockKey(ls,duo);
+    try{
+      if(ls.getItem(key)==="1")
+        return {ok:false,already:true,songId:duo.songId,title:title,key:key};
+      ls.setItem(key,"1");
+    }catch(e){return {ok:false,error:"write-failed",songId:duo.songId,title:title};}
+    return {ok:true,songId:duo.songId,title:title,key:key};
+  }
+  /* 星墨紀事解鎖：併入 astra-core-v2 archiveUnlocked（保留其他欄位、
+     冪等）；core 載入時 merge defaults，partial 寫入安全。 */
+  function unlockArchive(ls,indices){
+    var core=readJSON(ls,CORE_KEY);
+    if(!isObj(core))core={};
+    if(!Array.isArray(core.archiveUnlocked))core.archiveUnlocked=[];
+    var added=[];
+    (indices||[]).forEach(function(i){
+      if(core.archiveUnlocked.indexOf(i)<0){
+        core.archiveUnlocked.push(i);added.push(i);}
+    });
+    if(added.length&&!writeJSON(ls,CORE_KEY,core))
+      return {ok:false,added:[],error:"write-failed"};
+    return {ok:true,added:added};
+  }
+
   /* ---- 新玩家判定（純函式）：登記後、無任何舊進度、未導向過 ---- */
   function isNewPlayer(state){
     if(!state||!state.name)return false;
@@ -334,6 +463,12 @@
     chapterReward:chapterReward,sideReward:sideReward,
     completeReward:completeReward,archiveRewardPlan:archiveRewardPlan,
     queueMemory:queueMemory,memoryEvent:memoryEvent,
+    MUSIC:MUSIC,DUO_SONGS:DUO_SONGS,DUO_COVERS:DUO_COVERS,
+    CHAPTER_ARCHIVE:CHAPTER_ARCHIVE,CHOICE_EFFECTS:CHOICE_EFFECTS,
+    CORE_KEY:CORE_KEY,MUSIC_PREF_KEY:MUSIC_PREF_KEY,
+    canPlayDuo:canPlayDuo,sceneMusicFor:sceneMusicFor,
+    unlockedSongIds:unlockedSongIds,unlockDuoSong:unlockDuoSong,
+    unlockArchive:unlockArchive,
     isNewPlayer:isNewPlayer,hasOldProgress:hasOldProgress,claimIdFor:claimIdFor};
   if(typeof module!=="undefined"&&module.exports)module.exports=api;
   global.AstraStoryNewFlow=api;
@@ -359,6 +494,8 @@
     if(!isObj(s.choices))s.choices={};
     if(!isObj(s.sideRead))s.sideRead={};
     if(!Array.isArray(s.memories))s.memories=[];
+    if(!isObj(s.songUnlocks))s.songUnlocks={};
+    if(!Array.isArray(s.archive))s.archive=[];
     return s;
   }
   function saveReader(s){s.updatedAt=Date.now();
@@ -403,7 +540,14 @@
       "#sn-nav a.sn-nav-locked{opacity:.45}"+
       ".sn-read-tag{color:#ffe9a8;font-weight:800}"+
       ".sn-branch[hidden]{display:none!important}"+
-      ".sn-branch-hint{color:#a99bd8;font-size:.88rem;margin:2px 0 10px}";
+      ".sn-branch-hint{color:#a99bd8;font-size:.88rem;margin:2px 0 10px}"+
+      ".sn-cg{margin:12px 0}.sn-cg img{display:block;width:100%;height:auto;"+
+      "object-fit:contain;border-radius:12px}"+
+      "#sn-music-btn{position:fixed;right:14px;"+
+      "bottom:calc(env(safe-area-inset-bottom,0px) + 14px);z-index:10001;"+
+      "background:#2c1e4d;color:#f4f1ff;border:1px solid #a78bfa;"+
+      "border-radius:999px;padding:10px 16px;font:inherit;font-weight:700;"+
+      "cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.45)}";
     document.head.appendChild(css);
 
     /* ---- 開發文案清理：字數/複審/DRAFT 不外露給玩家 ---- */
@@ -638,6 +782,116 @@
     });
     cleanDevCopy();
 
+    /* ---- 雙人封面圖：完整不裁切；未解鎖段落由 .sn-locked 隱藏 ---- */
+    Object.keys(DUO_COVERS).forEach(function(sideId){
+      var sec=document.getElementById(sideId);
+      if(!sec||sec.querySelector(".sn-cg"))return;
+      var fig=document.createElement("figure");fig.className="sn-cg";
+      var img=document.createElement("img");
+      img.src=DUO_COVERS[sideId].src;img.alt=DUO_COVERS[sideId].alt;
+      img.loading="lazy";
+      img.addEventListener("error",function(){fig.remove();});
+      fig.appendChild(img);
+      var h=sec.querySelector("h2");
+      if(h&&h.nextSibling)sec.insertBefore(fig,h.nextSibling);
+      else sec.appendChild(fig);
+    });
+
+    /* ---- 場景音樂：捲到哪段播哪段（未解鎖段落不播）、換歌淡入淡出
+       不閃黑、離開頁面停、切背景暫停回來恢復、自動播放被擋等首次
+       操作再播。開關偏好保存；主動關閉維持關閉。 ---- */
+    var musicOn=true;
+    try{musicOn=ls.getItem(MUSIC_PREF_KEY)!=="off";}catch(e){}
+    var audio=new Audio();audio.loop=true;audio.preload="none";
+    var curSecId="",curSongId="",fadeTimer=null,gestureArmed=false;
+    var musicBtn=document.createElement("button");musicBtn.type="button";
+    musicBtn.id="sn-music-btn";
+    function paintMusicBtn(){
+      musicBtn.textContent=musicOn?"音樂：開":"音樂：關";
+      musicBtn.setAttribute("aria-pressed",musicOn?"true":"false");
+      musicBtn.setAttribute("aria-label",musicOn?"關閉場景音樂":"開啟場景音樂");
+    }
+    paintMusicBtn();document.body.appendChild(musicBtn);
+    function fadeTo(target,done){
+      clearInterval(fadeTimer);
+      var from=audio.volume,start=Date.now();
+      fadeTimer=setInterval(function(){
+        var x=Math.min(1,(Date.now()-start)/600);
+        audio.volume=Math.max(0,Math.min(1,from+(target-from)*x));
+        if(x>=1){clearInterval(fadeTimer);if(done)done();}
+      },50);
+    }
+    function tryPlay(){
+      if(!musicOn||!curSongId)return;
+      var p=audio.play();
+      if(p&&p.catch)p.catch(function(){armGesture();});
+    }
+    function armGesture(){
+      if(gestureArmed)return;gestureArmed=true;
+      var retry=function(){
+        gestureArmed=false;
+        document.removeEventListener("pointerdown",retry,true);
+        document.removeEventListener("keydown",retry,true);
+        tryPlay();
+      };
+      document.addEventListener("pointerdown",retry,true);
+      document.addEventListener("keydown",retry,true);
+    }
+    function playScene(secId){
+      if(secId===curSecId&&curSongId)return;
+      curSecId=secId;
+      var songId=sceneMusicFor(secId,unlockedSongIds(st));
+      if(songId===curSongId){tryPlay();return;}
+      curSongId=songId;
+      var def=MUSIC[songId];
+      if(!def){audio.pause();return;}
+      var swap=function(){
+        audio.src=def.src;audio.volume=0;
+        audio.onerror=function(){audio.pause();};
+        tryPlay();fadeTo(def.volume);
+      };
+      if(audio.paused||!audio.src)swap();
+      else fadeTo(0,swap);
+    }
+    function stopMusic(){clearInterval(fadeTimer);audio.pause();}
+    musicBtn.addEventListener("click",function(){
+      musicOn=!musicOn;paintMusicBtn();
+      try{ls.setItem(MUSIC_PREF_KEY,musicOn?"on":"off");}catch(e){}
+      if(musicOn){curSongId="";var s=curSecId;curSecId="";playScene(s||"ch00");}
+      else stopMusic();
+    });
+    var secObserver=new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting&&en.target.dataset.snLocked!=="1")
+          playScene(en.target.id);
+      });
+    },{rootMargin:"-40% 0px -55% 0px"});
+    secs.concat(sideSecs).forEach(function(s){secObserver.observe(s);});
+    document.addEventListener("visibilitychange",function(){
+      if(document.hidden)stopMusic();
+      else if(musicOn&&curSongId)tryPlay();
+    });
+    window.addEventListener("pagehide",stopMusic);
+
+    /* ---- 已完成進度回補：接線前讀完的雙人支線/章節，旗標與紀事
+       補寫（冪等、不跳提示、不重領獎勵） ---- */
+    (function backfillUnlocks(){
+      var changed=false;
+      Object.keys(DUO_SONGS).forEach(function(sideId){
+        if(st.sideRead[sideId]&&!st.songUnlocks[DUO_SONGS[sideId].songId]){
+          var r=unlockDuoSong(ls,sideId);
+          if(r.ok||r.already){
+            st.songUnlocks[DUO_SONGS[sideId].songId]=st.sideRead[sideId];
+            changed=true;
+          }
+        }
+      });
+      mainRead().forEach(function(secId){
+        if(CHAPTER_ARCHIVE[secId])unlockArchive(ls,CHAPTER_ARCHIVE[secId]);
+      });
+      if(changed)saveReader(st);
+    })();
+
     /* ---- 完成列：讀完才標已讀＋發獎＋共同記憶 ---- */
     function titleOf(sec){
       var h=sec.querySelector("h2");
@@ -669,6 +923,12 @@
       if(r.already)return "這份獎勵已經領過了";
       return "星墨 +"+amount+"，回到主頁後入帳";
     }
+    function recordArchive(secId,title){
+      if(st.archive.some(function(a){return a.id===secId;}))return false;
+      st.archive.push({id:secId,title:title,at:Date.now()});
+      saveReader(st);
+      return true;
+    }
     function completeChapter(sec){
       var secId=sec.id;
       if(global.AstraStoryProgress)
@@ -681,7 +941,12 @@
       var rw=chapterReward(secId);
       var r=award(ls,rw.claimId,rw.amount,rw.source);
       recordMemory(secId,titleOf(sec));
+      recordArchive(secId,titleOf(sec));
       var msg="本章讀完・"+awardMsg(r,rw.amount);
+      if(CHAPTER_ARCHIVE[secId]){
+        var ar=unlockArchive(ls,CHAPTER_ARCHIVE[secId]);
+        if(ar.ok&&ar.added.length)msg+="；星墨紀事已收藏";
+      }
       if(mainRead().length>=CHAPTERS.length){
         var cr=completeReward();
         var r2=award(ls,cr.claimId,cr.amount,cr.source);
@@ -697,7 +962,21 @@
       var rw=sideReward(sec.id,titleOf(sec));
       var r=award(ls,rw.claimId,rw.amount,rw.source);
       recordMemory(sec.id,titleOf(sec));
-      toast("這篇讀完了・"+awardMsg(r,rw.amount));
+      recordArchive(sec.id,titleOf(sec));
+      var msg="這篇讀完了・"+awardMsg(r,rw.amount);
+      if(DUO_SONGS[sec.id]){
+        var ur=unlockDuoSong(ls,sec.id);
+        if(ur.ok||ur.already){
+          if(!st.songUnlocks[ur.songId]){
+            st.songUnlocks[ur.songId]=Date.now();saveReader(st);
+          }
+          if(ur.ok)msg+="；《"+ur.title+"》收進歌單了";
+          /* 兩人同場：解鎖後本段立刻換播雙人歌 */
+          if(curSecId===sec.id){var keep=curSecId;curSecId="";curSongId="";
+            playScene(keep);}
+        }
+      }
+      toast(msg);
       refreshLocks();refreshDoneBars();
     }
     var doneBars={};
@@ -830,7 +1109,9 @@
 
     refreshLocks();refreshDoneBars();renderMemories();
     global.AstraStoryNewReader={state:function(){return readerState();},
-      refresh:function(){refreshLocks();refreshDoneBars();}};
+      refresh:function(){refreshLocks();refreshDoneBars();},
+      music:function(){return {on:musicOn,section:curSecId,song:curSongId,
+        paused:audio.paused,src:audio.currentSrc||audio.src||""};}};
     return true;
   }
 
