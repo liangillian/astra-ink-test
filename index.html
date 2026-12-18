@@ -19171,8 +19171,8 @@ function relationshipStageLabel(affinity,fam,dims){
 /* ---------- 統一收藏中心 ---------- */
 var SETTING_STATUS=[
  ["CANON","正式設定","ASTRA:INK 四人與三團人設、星蝕方舟娛樂、ARK PAWS 琥珀與墨墨、五大生活玩法、已解鎖劇情與事件"],
- ["DRAFT","草案（未批准）","《UNSPOKEN》白予澈×沈律衡支線、自拍卡劇情——不當正式世界觀，不聲稱已解鎖"],
- ["PLACEHOLDER","預留位置","未知星座（尚未被觀測的星光）、琥珀與墨墨正式立繪"],
+ ["DRAFT","籌備中","還沒公開的故事，先不提前透露"],
+ ["PLACEHOLDER","敬請期待","未知星座（尚未被觀測的星光）、琥珀與墨墨正式立繪"],
  ["DEPRECATED","已棄用","舊版「公司的秘密貓咪」單貓玩法、已下架的時尚雜誌封面卡"]
 ];
 function openCollectionCenter(){
@@ -19304,8 +19304,8 @@ function openCollectionCenter(){
           return '<div class="mgx-comment"><b>'+esc(st[0])+"・"+esc(st[1])+
             "</b><br>"+esc(st[2])+"</div>";
         }).join("")+
-        "<h4 class='paws-h'>劇情編寫規範（定版摘要）</h4>"+
-        '<div class="mgx-comment">官方設定優先，未批准草稿標 DRAFT；角色可拒絕、反對、沉默；'+
+        "<h4 class='paws-h'>相處約定</h4>"+
+        '<div class="mgx-comment">他們是獨立的人，可以拒絕、反對、沉默；'+
         "性格用行為對話呈現；情感遵守初識、熟悉、信任、曖昧、戀愛、穩定階段；"+
         "禁用制式套話（嘴角勾起、眼底閃過、寵溺、心跳漏拍、時間停止、唯一的光、難以言喻、邪魅一笑、強行昇華）；"+
         "心動是角色做了原本不會做的事；玩家自主，拒絕不是錯誤答案；群像不輪流稱讚、不全員戀愛；"+
@@ -24620,7 +24620,7 @@ function render(){
  }
  if(cur==='company'){
   var npc=[['裴靜嵐','董事長'],['周明修','總經理'],['林知夏','藝人經紀部主管'],['程曼音','音樂總監'],['方以諾','行銷企劃部主管'],['許言寧','法務主管'],['梁承岳','財務行政主管'],['蘇以晴','公關專員'],['徐可昕','隨團助理（出道後）'],['陳柏哲','舞台監督'],['高翔','舞蹈指導老師'],['唐小葵','造型師'],['陳默','錄音工程師']];
-  b.innerHTML='<h3>公司八部門與 NPC 圖鑑</h3><p class="au-muted">藝人經紀、音樂製作、行銷企劃、演出製作、藝人培訓、造型設計、財務行政、法務；公關暫隸行銷企劃。未確認細節維持 DRAFT／PENDING。</p><div class="au-grid">'+npc.map(function(x){return '<div class="au-box"><h4>'+x[0]+'</h4><p class="au-muted">'+x[1]+'</p></div>'}).join('')+'</div>';
+  b.innerHTML='<h3>公司八部門與 NPC 圖鑑</h3><p class="au-muted">藝人經紀、音樂製作、行銷企劃、演出製作、藝人培訓、造型設計、財務行政、法務；公關暫隸行銷企劃。</p><div class="au-grid">'+npc.map(function(x){return '<div class="au-box"><h4>'+x[0]+'</h4><p class="au-muted">'+x[1]+'</p></div>'}).join('')+'</div>';
  }
  b.querySelectorAll('[data-nav]').forEach(function(x){x.onclick=function(){navClick(x.dataset.nav)}});
 }
@@ -24689,20 +24689,20 @@ document.addEventListener('click',function(){setTimeout(fix,50);setTimeout(fix,3
 document.addEventListener('DOMContentLoaded',fix);setTimeout(fix,600);setInterval(fix,2000);
 })();
 </script>
-<script src="astra-canon.js?v=20261218k"></script>
-<script src="astra-core-v2.js?v=20261218l"></script>
-<script src="astra-batch3.js?v=20261218k"></script>
-<script src="astra-batch4.js?v=20261218k"></script>
-<script src="astra-management.js?v=20261218l"></script>
-<script src="astra-industry.js?v=20261218k"></script>
-<script src="astra-playerlife.js?v=20261218k"></script>
-<script src="astra-family.js?v=20261218k"></script>
-<script src="astra-content.js?v=20261218k"></script>
-<script src="astra-events.js?v=20261218k"></script>
-<script src="astra-ops.js?v=20261218k"></script>
+<script src="astra-canon.js?v=20261218m"></script>
+<script src="astra-core-v2.js?v=20261218m"></script>
+<script src="astra-batch3.js?v=20261218m"></script>
+<script src="astra-batch4.js?v=20261218m"></script>
+<script src="astra-management.js?v=20261218m"></script>
+<script src="astra-industry.js?v=20261218m"></script>
+<script src="astra-playerlife.js?v=20261218m"></script>
+<script src="astra-family.js?v=20261218m"></script>
+<script src="astra-content.js?v=20261218m"></script>
+<script src="astra-events.js?v=20261218m"></script>
+<script src="astra-ops.js?v=20261218m"></script>
 <script src="astra-entryfix.js?v=20261218k"></script><script src="astra-story-progress.js?v=20261218k"></script><script src="astra-bigpush.js?v=20261218l"></script>
-<script src="astra-qa3.js?v=20261218l"></script><script src="astra-playable.js?v=20261218l"></script>
-<script src="astra-gap456.js?v=20261218l"></script>
+<script src="astra-qa3.js?v=20261218l"></script><script src="astra-playable.js?v=20261218m"></script>
+<script src="astra-gap456.js?v=20261218m"></script>
 <script src="astra-storynew-flow.js?v=20261218l"></script>
 <!-- ===== ASTRA:INK UI 融合層 2026-12-18（B 現代時尚星空舞台乙女 × A 精品墨軌）=====
      只做視覺與素材接入：不刪功能、不改劇情/存檔/數值。移除本段即回到上一版。
