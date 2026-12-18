@@ -102,4 +102,76 @@ new MutationObserver(function(){if(q)return;q=true;setTimeout(function(){q=false
 document.addEventListener('DOMContentLoaded',scan);
 setTimeout(scan,700);setTimeout(scan,2000);
 window.AstraBigPush={scan:scan,fixImg:fixImg,durations:durations,fmt:fmt};
+/* QA第二輪修復層 */
+var qaCss=document.createElement('style');qaCss.textContent=
+'#astra-test-banner{position:fixed!important;top:0;left:0;right:0;z-index:9998;height:30px!important;min-height:30px!important;padding:4px 10px!important;font-size:12px;display:flex;align-items:center;gap:8px}'+
+'body{padding-top:30px!important}'+
+'@media(min-width:700px) and (max-width:900px){body{padding-top:30px!important}header{margin-top:0!important}#astra-main-home{top:30px!important}}'+
+'.qa2-hide{display:none!important}'+
+'img{color:transparent}';
+document.head.appendChild(qaCss);
+function tpToday(){return new Date(Date.now()+288e5).toISOString().slice(0,10);}
+function mainSave(){try{return JSON.parse(localStorage.getItem('astra-ink-share-save-v1')||'null');}catch(e){return null;}}
+var hadName=false;
+function qaScan(){
+  var sv=mainSave(),name=sv&&sv.player&&sv.player.name;
+  if(name)hadName=true;
+  /* 未取名：隱藏主頁改名表單，避免雙表單與鍵盤摸到 */
+  document.querySelectorAll('form[aria-label="玩家名字與經紀人藝名設定"]').forEach(function(f){
+    var sec=f.closest('section,div');
+    if(!name){f.classList.add('qa2-hide');f.setAttribute('inert','');f.setAttribute('aria-hidden','true');}
+    else{f.classList.remove('qa2-hide');f.removeAttribute('inert');f.removeAttribute('aria-hidden');}
+  });
+  /* 改名同步 units profile（story-new 帶名） */
+  if(name){try{var u=JSON.parse(localStorage.getItem('astra-units-v1')||'{}');
+    var stage=(sv.player&&sv.player.preferredNickname)||'';
+    if(!u.profile||u.profile.name!==name||u.profile.stage!==stage){
+      u.profile={name:name,stage:stage};localStorage.setItem('astra-units-v1',JSON.stringify(u));}}catch(e){}}
+  /* 重置偵測：曾有名字、主存檔消失/名字清空 -> 清新模組存檔，防繼承與隱私殘留 */
+  if(hadName&&!name){hadName=false;
+    Object.keys(localStorage).filter(function(k){return /^astra-(core-v2|batch3|batch4|management|industry|playerlife|family|events|ops|units|member-games|first-orbit|mailbox|private-chat|staff-guide|rel-dims)/.test(k);})
+    .forEach(function(k){localStorage.removeItem(k);});}
+  /* 舊文案玩家可見替換 */
+  var map={'希望被叫的稱呼':'經紀人藝名','改名字、經紀人藝名與專屬暱稱':'改名字與經紀人藝名',
+    '新人入職指南':'經紀人指南','新人入職任務':'經紀人任務','三新版主線':'新版主線',
+    '章節檢測報告・逐章字數與 85 分檢測結果':'章節目錄','回報問題・BUG':'回報問題'};
+  document.querySelectorAll('body *:not(script):not(style)').forEach(function(el){
+    if(el.children.length)return;var t=el.textContent;if(!t)return;
+    Object.keys(map).forEach(function(k){if(t.indexOf(k)>=0)t=t.split(k).join(map[k]);});
+    if(t!==el.textContent)el.textContent=t;
+    /* 抽卡機率百分比補齊 */
+    if(/SSR 本池/.test(t)&&t.indexOf('%')<0&&!el.dataset.qaOdds){
+      el.dataset.qaOdds='1';el.textContent=t+'（SSR 3%・SR 17%・R 80%，十連保底 SR 以上，50 抽保底 SSR）';}
+  });
+}
+/* __astraActions 參數守衛 */
+function guardActions(){
+  var A=window.__astraActions;if(!A||A.__qaGuarded)return;A.__qaGuarded=true;
+  if(A.drawCards){var od=A.drawCards;A.drawCards=function(a){a=a||{};
+    if(a.count!==1&&a.count!==10)return Promise.resolve({ok:false,error:'抽卡數量不正確'});
+    return od(a);};}
+  if(A.applyInteraction){var oi=A.applyInteraction;A.applyInteraction=function(a){a=Object.assign({},a);
+    a.apCost=Math.max(0,Math.min(6,a.apCost||0));
+    ['dAffinity','dMood','dEnergy','dExp'].forEach(function(k){
+      if(typeof a[k]==='number')a[k]=Math.max(-20,Math.min(30,a[k]));});
+    return oi(a);};}
+  if(A.grantStarInk){var og=A.grantStarInk;A.grantStarInk=function(a){a=a||{};
+    if(!a.claimId)a=Object.assign({},a,{claimId:'qa2-auto-'+Date.now()+'-'+Math.random().toString(36).slice(2,8)});
+    if(/^cafe-sell-/.test(a.claimId)){ /* 咖啡館販售每日上限3次 */
+      var k='astra-qa2-cafe-'+tpToday(),n=+(localStorage.getItem(k)||0);
+      if(n>=3)return Promise.resolve({ok:false,error:'今天咖啡館販售已達上限'});
+      localStorage.setItem(k,String(n+1));a=Object.assign({},a,{claimId:'cafe-sell-'+tpToday()+'-'+n});}
+    if(typeof a.amount==='number')a=Object.assign({},a,{amount:Math.max(0,Math.min(3000,a.amount))});
+    return og(a);};}
+  if(A.endDay){var oe=A.endDay;A.endDay=function(){
+    var k='astra-qa2-endday',t=tpToday();
+    if(localStorage.getItem(k)===t)return Promise.resolve({ok:false,error:'今天已經結束過了'});
+    localStorage.setItem(k,t);return oe();};}
+}
+var q2=false;
+new MutationObserver(function(){if(q2)return;q2=true;setTimeout(function(){q2=false;qaScan();guardActions();},400);})
+  .observe(document.documentElement,{childList:true,subtree:true});
+setInterval(function(){qaScan();guardActions();},3000);
+setTimeout(function(){qaScan();guardActions();},900);
+window.AstraQA2={scan:qaScan,guard:guardActions};
 })();

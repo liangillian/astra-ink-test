@@ -53,7 +53,7 @@ function pickDaily(dateStr){
 }
 function anniversaryInfo(anniv, todayStr){
   if(!anniv) return null;
-  var a=new Date(anniv+'T00:00:00'), t=new Date((todayStr||new Date().toISOString().slice(0,10))+'T00:00:00');
+  var a=new Date(anniv+'T00:00:00'), t=new Date((todayStr||new Date(Date.now()+288e5).toISOString().slice(0,10))+'T00:00:00');
   var days=Math.floor((t-a)/86400000);
   var milestones=[1,30,100,365].map(function(d){ return {days:d, reached:days>=d}; });
   return {date:anniv, daysTogether:days, milestones:milestones};
@@ -194,7 +194,7 @@ function render(){
     b.onclick=function(){cur=x[0];render();}; t.appendChild(b); });
   keep.forEach(function(k){t.appendChild(k);});
   var b=panel.querySelector('#ab3-body');
-  var today=new Date().toISOString().slice(0,10);
+  var today=new Date(Date.now()+288e5).toISOString().slice(0,10);
   if(cur==='life'){
     var daily=pickDaily(today);
     b.innerHTML='<p class="ab3-muted">今日事件（依日期輪替，不強迫完成、未完成不扣分；完成只記錄，不自動改好感數值，正式數值待平衡）。</p>'+

@@ -112,7 +112,7 @@ function render(){
   TABS.forEach(function(x){var b=document.createElement('button');b.className='ab4-tab'+(cur===x[0]?' on':'');b.textContent=x[1];
     b.onclick=function(){cur=x[0];render();};t.appendChild(b);});
   var b=panel.querySelector('#ab4-body');
-  var today=new Date().toISOString().slice(0,10);
+  var today=new Date(Date.now()+288e5).toISOString().slice(0,10);
   if(cur==='groups'){
     var daily=pickEvents(today);
     b.innerHTML='<p class="ab4-muted">其他團有各自團隊與行程，玩家不是他們的經紀人；輕量日常、依進度逐步開放，不一次寫滿。</p>'+

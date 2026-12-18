@@ -92,7 +92,7 @@ var S=(typeof localStorage!=='undefined')?load():defaults();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){
   return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
-function unlock(id){if(!S.achievements[id]){S.achievements[id]=new Date().toISOString().slice(0,10);
+function unlock(id){if(!S.achievements[id]){S.achievements[id]=new Date(Date.now()+288e5).toISOString().slice(0,10);
   var a=ACHIEVEMENTS.filter(function(x){return x[0]===id;})[0];
   if(a)S.archive.push('成就：'+a[1]);}}
 function applyFx(fx){Object.keys(fx||{}).forEach(function(k){S.dims[k]=(S.dims[k]||0)+fx[k];});}
@@ -105,7 +105,7 @@ function decideOffer(id,action){
     return '已婉拒。不同選擇各有優勢，沒有永遠正確。';}
   if(action==='negotiate'&&o.negotiable){S.offers[id]='協商中';save();
     return '已提出協商時間／條件，等待合作方回覆。';}
-  if(action==='delegate'){S.offers[id]='交助理處理';S.assistantXp+=1;maybeAssistant();save();
+  if(action==='delegate'){if(S.offers[id]==='交助理處理')return '已交助理處理，不重複計算。';S.offers[id]='交助理處理';S.assistantXp+=1;maybeAssistant();save();
     return '已交由'+(S.assistant>0?'徐可昕':'公司行政及經紀部門')+'處理例行協調，重要決策仍由你確認。';}
   // accept
   if(S.budget<o.budget)return '公司企劃預算不足（需 '+o.budget+'）。可申請預算、調整規模或延後，不耗星墨。';
@@ -135,7 +135,7 @@ function resolvePR(id){var o=PR_EVENT.options.filter(function(x){return x[0]===i
   S.pr.push(id);S.abilities[o[2]]=(S.abilities[o[2]]||0)+1;
   if(S.pr.length>=2)unlock('chaos');save();
   return '已執行：'+o[1]+'。流程可組合，不必互斥。';}
-function delegateRun(){var today=new Date().toISOString().slice(0,10);
+function delegateRun(){var today=new Date(Date.now()+288e5).toISOString().slice(0,10);
   if(S.delegateDate===today)return '今天的委託整理已完成，明天再整理新的行程與邀約。';
   var done=[];
   if(S.delegate.routine)done.push('例行文件／提醒／交通已自動處理');
@@ -170,7 +170,7 @@ document.head.appendChild(css);
 var panel=document.createElement('div');panel.id='amg-panel';panel.setAttribute('role','dialog');
 panel.setAttribute('aria-label','經紀人職涯與團體經營');
 panel.innerHTML='<div id="amg-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0">經紀經營</h2><button class="amg-act" id="amg-close">關閉</button></div>'+
-'<p class="amg-muted">ASTRA MANAGEMENT｜星軌經紀（候選名稱）・數值為可配置候選，不阻斷主線與戀愛・公司預算與星墨隔離</p>'+
+'<p class="amg-muted">星軌經紀工作台・公司預算與星墨分開管理</p>'+
 '<div class="amg-tabs" id="amg-tabs"></div><div id="amg-body"></div><p class="amg-muted" id="amg-msg" role="status"></p></div>';
 document.body.appendChild(panel);
 panel.querySelector('#amg-close').onclick=function(){panel.style.display='none';};
@@ -201,7 +201,7 @@ function render(){
       ['委託範圍','例行自動 '+(S.delegate.routine?'開':'關')+'・一般自動 '+(S.delegate.general?'開':'關')+'・重要確認・公關通知 '+(S.delegate.prNotify?'開':'關'),
        [['routine','例行'],['general','一般'],['prNotify','公關通知']].map(function(x){
          return '<button class="amg-act" data-del="'+x[0]+'">'+x[1]+'切換</button>';}).join('')]
-    ])+'<p class="amg-muted">首頁只顯示摘要；工作台整合行程與星墨日常，不新增底部導航。未登入不造成永久受損。</p>';
+    ])+'<p class="amg-muted">休假也是行程的一部分，未登入不會造成永久損失。</p>';
     b.querySelectorAll('[data-career]').forEach(function(x){x.onclick=function(){
       S.career=+x.dataset.career;save();render();msg('職涯階段：'+CAREER[S.career][0]+' '+CAREER[S.career][1]);};});
     b.querySelectorAll('[data-mode]').forEach(function(x){x.onclick=function(){S.mode=x.dataset.mode;save();render();};});
@@ -254,7 +254,7 @@ function render(){
       '<button class="amg-act" id="amg-assist">指導並委託一項工作</button></div>'+
       '<p class="amg-muted">公司八部門：藝人經紀、音樂製作、行銷企劃、演出製作、藝人培訓、造型設計、財務行政、法務。林知夏為直接主管；親屬不繞制度。</p>';
     b.querySelector('#amg-assist').onclick=function(){
-      var today=new Date().toISOString().slice(0,10);
+      var today=new Date(Date.now()+288e5).toISOString().slice(0,10);
       if(S.assistDate===today){msg('今天已指導並委託過一項工作，明天再安排下一項。');return;}
       S.assistDate=today;S.assistantXp+=2;maybeAssistant();save();render();
       msg('徐可昕完成一項委託工作。目前階段：'+ASSISTANT[S.assistant]+'。');};

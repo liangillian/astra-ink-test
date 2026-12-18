@@ -131,7 +131,7 @@ function familyAct(act) { if (!familyVisible())
     return '家庭生活尚未依主線階段解鎖，不透過住宅、通訊錄、探索或 AI 提前揭露家世。';
   if (FAMILY_ACTS.indexOf(act) < 0) return '未知家庭活動';
   S.family[act] = (S.family[act] || 0) + 1;
-  S.archive.push('家庭回憶：' + act); save();
+  if(S.archive.indexOf('家庭回憶：' + act)<0)S.archive.push('家庭回憶：' + act); if(S.archive.length>200)S.archive=S.archive.slice(-200); save();
   return act + '完成。裴文謙、顧清棠、裴靜嵐都有自己的生活，不只圍繞玩家。'; }
 function setReveal(stage) { S.revealStage = Math.max(0, Math.min(2, stage | 0)); save();
   return '家世揭露階段 ' + S.revealStage + '（0未揭露/1酒店家世/2董事長親屬，測試開關）。'; }
