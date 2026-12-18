@@ -11,7 +11,10 @@
       記憶體中的存檔）。舊版封存章節當年完成頁寫「已記入存檔」卻未發，
       一併補發（每章一次，claimId 防重）。
    獎勵額度沿用舊主線既有尺度（章節100／全完成300），支線50；
-   集中在 REWARDS 可調，未經批准不改正式服。 */
+   集中在 REWARDS 可調，未經批准不改正式服。
+   2026-12-18 功能修復：底部「故事」導 story-new、重看序章/舊目錄
+   標封存、主頁大卡標籤、reader 與獎勵佇列 per-player、佇列補發
+   防重入且失敗不遺失。 */
 (function (global) {
   "use strict";
 
@@ -54,6 +57,49 @@
     if(kind==="archive")return "fo-archive-"+id+"-v1";
     if(kind==="archiveComplete")return "fo-archive-complete-v1";
     return "storynew-"+kind+"-"+id+"-v1";
+  }
+
+  /* ---- per-player：與聊天同一套名字 hash 分鍵，換人不串 ---- */
+  function playerKeyFor(name){
+    name=String(name||"").trim();
+    if(!name)return "guest";
+    var h=0;
+    for(var i=0;i<name.length;i++)h=((h<<5)-h+name.charCodeAt(i))|0;
+    return "p"+(h>>>0).toString(36)+"-"+encodeURIComponent(name).slice(0,24);
+  }
+  function readerKeyFor(name){return READER_KEY+":"+playerKeyFor(name);}
+  function savePlayerName(ls){
+    var save=readJSON(ls,SAVE_KEY);
+    return isObj(save)&&isObj(save.player)?String(save.player.name||"").trim():"";
+  }
+  /* reader 狀態：per-player 鍵。舊全域鍵只認領一次（認領後刪除，
+     第二位玩家拿到全新狀態）；guest 狀態在登記後認領一次，
+     已具名玩家的狀態絕不被另一位具名玩家認領。 */
+  function loadReader(ls,name){
+    var key=readerKeyFor(name);
+    var cur=readJSON(ls,key);
+    if(isObj(cur))return cur;
+    var legacy=readJSON(ls,READER_KEY);
+    if(isObj(legacy)){
+      legacy.owner=playerKeyFor(name);
+      writeJSON(ls,key,legacy);
+      try{ls.removeItem(READER_KEY);}catch(e){}
+      return legacy;
+    }
+    if(name){
+      var guest=readJSON(ls,readerKeyFor(""));
+      if(isObj(guest)){
+        guest.owner=playerKeyFor(name);
+        writeJSON(ls,key,guest);
+        try{ls.removeItem(readerKeyFor(""));}catch(e){}
+        return guest;
+      }
+    }
+    return {};
+  }
+  function storeReader(ls,name,state){
+    state.owner=playerKeyFor(name);
+    return writeJSON(ls,readerKeyFor(name),state);
   }
 
   /* ---- 循序鎖：已讀永遠可重看；未讀須前一章已讀。支線須讀完第二章 ---- */
@@ -136,11 +182,14 @@
     }
     return {ok:true,amount:amount,balance:g.starInk};
   }
-  function queueReward(ls,claimId,amount,source){
+  function queueReward(ls,claimId,amount,source,owner){
     var q=readJSON(ls,PENDING_REWARD_KEY);
     if(!Array.isArray(q))q=[];
-    if(q.some(function(x){return x.claimId===claimId;}))return q;
-    q.push({claimId:claimId,amount:amount,source:source,at:Date.now()});
+    var own=owner||playerKeyFor(savePlayerName(ls));
+    if(q.some(function(x){return x.claimId===claimId&&
+      (x.owner||"guest")===own;}))return q;
+    q.push({claimId:claimId,amount:amount,source:source,at:Date.now(),
+      owner:own});
     writeJSON(ls,PENDING_REWARD_KEY,q);
     return q;
   }
@@ -149,6 +198,46 @@
     var r=grantDirect(ls,claimId,amount,source,now);
     if(r.pending)queueReward(ls,claimId,amount,source);
     return r;
+  }
+  /* 佇列補發（純邏輯，grantFn 回 Promise<{ok,already}>）：
+     - 只發目前玩家的項目；guest 項目登記後可領（同一人流程），
+       另一位具名玩家的項目原樣保留、絕不發給目前玩家。
+     - 成功或已領過才移除；失敗保留該項與後續，下次再試，不遺失。
+     - 逐項依序發，避免平行重複。回傳 {granted,kept,failed}。 */
+  function flushQueue(ls,grantFn,currentName){
+    var q=readJSON(ls,PENDING_REWARD_KEY);
+    if(!Array.isArray(q)||!q.length)
+      return Promise.resolve({granted:0,kept:0,failed:false});
+    var own=playerKeyFor(currentName);
+    var mine=[],keep=[];
+    q.forEach(function(item){
+      var o=item&&item.owner?item.owner:"guest";
+      if(o===own||o==="guest")mine.push(item);else keep.push(item);
+    });
+    var granted=0,failed=false;
+    function persist(rest){
+      writeJSON(ls,PENDING_REWARD_KEY,keep.concat(rest));
+    }
+    function next(i){
+      if(i>=mine.length){persist([]);return {granted:granted,
+        kept:keep.length,failed:failed};}
+      var item=mine[i];
+      return Promise.resolve()
+        .then(function(){return grantFn(item);})
+        .then(function(res){
+          if(res&&(res.ok||res.already)){granted+=res.ok?item.amount:0;
+            return next(i+1);}
+          failed=true;persist(mine.slice(i));
+          return {granted:granted,kept:keep.length+mine.length-i,
+            failed:true};
+        })
+        .catch(function(){
+          failed=true;persist(mine.slice(i));
+          return {granted:granted,kept:keep.length+mine.length-i,
+            failed:true};
+        });
+    }
+    return next(0);
   }
   function chapterReward(sec){
     var i=CHAPTERS.indexOf(sec);
@@ -169,10 +258,10 @@
     var plan=[];
     OLD_IDS.forEach(function(id){
       if(read[id]===true)plan.push({claimId:claimIdFor("archive",id),
-        amount:REWARDS.archiveChapter,source:"舊版 FIRST ORBIT（封存）・"+id+" 完成獎勵補發"});
+        amount:REWARDS.archiveChapter,source:"FIRST ORBIT 封存章節・完成獎勵補發"});
     });
     if(plan.length===OLD_IDS.length)plan.push({claimId:claimIdFor("archiveComplete"),
-      amount:REWARDS.archiveComplete,source:"舊版 FIRST ORBIT（封存）全章完成獎勵補發"});
+      amount:REWARDS.archiveComplete,source:"FIRST ORBIT 封存章節・全章完成獎勵補發"});
     return plan;
   }
 
@@ -229,7 +318,9 @@
     nextUnread:nextUnread,parseOptionLine:parseOptionLine,
     parseCombined:parseCombined,parseEmbedded:parseEmbedded,
     isChoiceLabel:isChoiceLabel,grantDirect:grantDirect,queueReward:queueReward,
-    award:award,chapterReward:chapterReward,sideReward:sideReward,
+    award:award,flushQueue:flushQueue,playerKeyFor:playerKeyFor,
+    readerKeyFor:readerKeyFor,loadReader:loadReader,storeReader:storeReader,
+    chapterReward:chapterReward,sideReward:sideReward,
     completeReward:completeReward,archiveRewardPlan:archiveRewardPlan,
     queueMemory:queueMemory,memoryEvent:memoryEvent,
     isNewPlayer:isNewPlayer,hasOldProgress:hasOldProgress,claimIdFor:claimIdFor};
@@ -243,23 +334,24 @@
     var d=document.getElementById("sn-flow-toast");
     if(!d){d=document.createElement("div");d.id="sn-flow-toast";
       d.setAttribute("role","status");
-      d.style.cssText="position:fixed;left:50%;bottom:22px;transform:translateX(-50%);"+
-        "z-index:10000;background:#2c1e4d;color:#f4f1ff;border:1px solid #a78bfa;"+
+      d.style.cssText="position:fixed;left:50%;bottom:calc(3.95rem + env(safe-area-inset-bottom,0px) + 12px);transform:translateX(-50%);"+
+        "z-index:10000;background:#2c1e4d;color:#f4f1ff;border:1px solid #a78bfa;pointer-events:none;"+
         "border-radius:999px;padding:10px 18px;font-weight:700;max-width:92vw;"+
         "text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.45)";
       document.body.appendChild(d);}
     d.textContent=msg;d.style.display="block";
-    clearTimeout(d._t);d._t=setTimeout(function(){d.style.display="none";},3600);
+    clearTimeout(d._t);d._t=setTimeout(function(){d.style.display="none";},2400);
   }
   function readerState(){
-    var s=readJSON(ls,READER_KEY);
+    var s=loadReader(ls,savePlayerName(ls));
     if(!isObj(s))s={};
     if(!isObj(s.choices))s.choices={};
     if(!isObj(s.sideRead))s.sideRead={};
     if(!Array.isArray(s.memories))s.memories=[];
     return s;
   }
-  function saveReader(s){s.updatedAt=Date.now();writeJSON(ls,READER_KEY,s);}
+  function saveReader(s){s.updatedAt=Date.now();
+    storeReader(ls,savePlayerName(ls),s);}
   function mainRead(){
     if(global.AstraStoryProgress){
       try{var v=global.AstraStoryProgress.legacyView(ls);
@@ -298,8 +390,120 @@
       ".sn-next-btn{background:transparent;color:#e8c87a;border:1px solid #e8c87a;"+
       "border-radius:999px;padding:11px 18px;font:inherit;font-weight:800;cursor:pointer}"+
       "#sn-nav a.sn-nav-locked{opacity:.45}"+
-      ".sn-read-tag{color:#ffe9a8;font-weight:800}";
+      ".sn-read-tag{color:#ffe9a8;font-weight:800}"+
+      ".sn-branch[hidden]{display:none!important}"+
+      ".sn-branch-hint{color:#a99bd8;font-size:.88rem;margin:2px 0 10px}";
     document.head.appendChild(css);
+
+    /* ---- 開發文案清理：字數/複審/DRAFT 不外露給玩家 ---- */
+    function cleanDevCopy(){
+      document.title="FIRST ORBIT・新版主線";
+      var h1=document.querySelector("main h1");
+      if(h1)h1.textContent="FIRST ORBIT・新版主線";
+      document.querySelectorAll("main > p").forEach(function(p){
+        var t=p.textContent||"";
+        if(t.indexOf("測試服")>=0&&t.indexOf("舊版保留")>=0)
+          p.textContent="從招募開始，一步一步陪他們走到出道舞台。";
+        var a=p.querySelector('a[href="#side-stories"]');
+        if(a)a.textContent="↓ 支線故事（19 篇）";
+      });
+      var sideLink=document.querySelector('#sn-nav a[href="#side-stories"]');
+      if(sideLink)sideLink.textContent="支線故事";
+      document.querySelectorAll("section .meta").forEach(function(m){
+        var t=(m.textContent||"").trim();
+        if(/字|Gemini|複審|DRAFT|審查/.test(t)){
+          var keep=t.split("｜")[0].trim();
+          if(keep&&!/字|Gemini|複審|DRAFT/.test(keep))m.textContent=keep;
+          else m.remove();
+        }
+      });
+      document.querySelectorAll("section p,main > p").forEach(function(p){
+        var t=(p.textContent||"").trim();
+        if(t.length<220&&/DRAFT|待蓮審查|APPROVED DRAFT|正式服未動|未部署/.test(t))
+          p.remove();
+      });
+      var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),ns=[],nd;
+      while((nd=walker.nextNode()))ns.push(nd);
+      ns.forEach(function(t){
+        if(t.nodeValue.indexOf("**")>=0)
+          t.nodeValue=t.nodeValue.split("**").join("");
+      });
+    }
+    cleanDevCopy();
+
+    /* ---- 選項結果：選了才顯示該分支，未選分支不先寫出來 ---- */
+    var branchByGroup={};
+    function registerBranch(gid,key,el){
+      if(!branchByGroup[gid])branchByGroup[gid]={};
+      (branchByGroup[gid][key]=branchByGroup[gid][key]||[]).push(el);
+      el.classList.add("sn-branch");el.dataset.branchKey=key;
+      var saved=st.choices[gid];
+      el.hidden=!(saved&&saved.key===key);
+    }
+    function refreshBranches(gid){
+      var saved=st.choices[gid];
+      var map=branchByGroup[gid]||{};
+      Object.keys(map).forEach(function(k){
+        map[k].forEach(function(el){el.hidden=!(saved&&saved.key===k);});
+      });
+      document.querySelectorAll(
+        '.sn-branch-hint[data-choice-group="'+gid+'"]')
+        .forEach(function(h){h.hidden=!!saved;});
+    }
+    function splitBranchPara(gid,p){
+      var text=p.textContent||"";
+      var re=/（選([ABC])）/g,m,parts=[],last=0,lastKey=null;
+      while((m=re.exec(text))){
+        if(lastKey)parts.push({key:lastKey,text:text.slice(last,m.index).trim()});
+        else if(m.index>0)parts.push({key:null,text:text.slice(0,m.index).trim()});
+        lastKey=m[1];last=m.index+m[0].length;
+      }
+      if(lastKey)parts.push({key:lastKey,text:text.slice(last).trim()});
+      if(parts.filter(function(x){return x.key;}).length<2)return false;
+      parts.forEach(function(part){
+        if(!part.text)return;
+        var np=document.createElement("p");
+        np.className=p.className;np.textContent=part.text;
+        p.parentNode.insertBefore(np,p);
+        if(part.key)registerBranch(gid,part.key,np);
+      });
+      p.remove();
+      return true;
+    }
+    function hideBranches(sec){
+      var children=[].slice.call(sec.children);
+      for(var i=0;i<children.length;i++){
+        var el=children[i];
+        if(!el.classList||!el.classList.contains("sn-choices"))continue;
+        var gid=el.dataset.choiceGroup;
+        var btns=el.querySelectorAll(".sn-choice-btn");
+        var next=children[i+1];
+        var handled=false;
+        if(next&&next.tagName==="P"&&/（選[ABC]）/.test(next.textContent||""))
+          handled=splitBranchPara(gid,next);
+        if(!handled&&btns.length===1&&next&&next.tagName==="P"&&
+           !next.classList.contains("meta")){
+          /* 支線交錯排版：按鈕後第一段是該選項的反應 */
+          registerBranch(gid,btns[0].dataset.choiceKey,next);
+          handled=true;
+        }
+        if(!handled&&btns.length>=2){
+          var n1=children[i+1],n2=children[i+2],n3=children[i+3];
+          if(n1&&n2&&n3&&n1.tagName==="P"&&n2.tagName==="P"&&
+             /^(不管|無論)/.test((n3.textContent||"").trim())){
+            registerBranch(gid,btns[0].dataset.choiceKey,n1);
+            registerBranch(gid,btns[1].dataset.choiceKey,n2);
+            handled=true;
+          }
+        }
+        if(handled&&branchByGroup[gid]&&!st.choices[gid]){
+          var hint=document.createElement("p");
+          hint.className="sn-branch-hint";hint.dataset.choiceGroup=gid;
+          hint.textContent="選一個，看看接下來會發生什麼。";
+          el.parentNode.insertBefore(hint,el.nextSibling);
+        }
+      }
+    }
 
     /* ---- 選項可點化 ---- */
     var groupsBySec={};
@@ -323,6 +527,7 @@
           wrap.querySelectorAll(".sn-choice-btn").forEach(function(x){
             x.setAttribute("aria-pressed",x===b?"true":"false");});
           toast("已記錄你的選擇："+o.text);
+          refreshBranches(gid);
           refreshDoneBars();
         });
         wrap.appendChild(b);
@@ -347,6 +552,7 @@
             x.setAttribute("aria-pressed",
               x.dataset.choiceKey===o.key?"true":"false");});
         toast("已記錄你的選擇："+o.text);
+        refreshBranches(gid);
         refreshDoneBars();
       });
       wrap.appendChild(b);
@@ -402,6 +608,8 @@
       }
     }
     secs.concat(sideSecs).forEach(transformSection);
+    secs.concat(sideSecs).forEach(hideBranches);
+    cleanDevCopy();
 
     /* ---- 完成列：讀完才標已讀＋發獎＋共同記憶 ---- */
     function titleOf(sec){
@@ -518,12 +726,22 @@
         if(!open)lockNote(sec,"🔒 讀完"+CH_TITLES[i-1]+"後解鎖這一章。");
         else{var n=sec.querySelector(".sn-lock-note");if(n)n.remove();}
       });
-      sideSecs.forEach(function(sec){
+      sideSecs.forEach(function(sec,idx){
         var open=sideUnlocked(sec.id,read,st.sideRead);
         sec.classList.toggle("sn-locked",!open);
         sec.dataset.snLocked=open?"":"1";
-        if(!open)lockNote(sec,"🔒 支線在讀完第二章後解鎖，避免劇透。");
-        else{var n=sec.querySelector(".sn-lock-note");if(n)n.remove();}
+        var h=sec.querySelector("h2");
+        if(h&&!h.dataset.snTitle)h.dataset.snTitle=h.textContent;
+        if(!open){
+          /* 未解鎖不顯示原標題，避免家世/戀愛等標題本身劇透 */
+          if(h)h.textContent="🔒 支線故事 "+(idx+1)+"（未解鎖）";
+          sec.setAttribute("aria-label","支線故事 "+(idx+1)+"，未解鎖");
+          lockNote(sec,"🔒 支線在讀完第二章後解鎖，標題與內容解鎖後才顯示，避免劇透。");
+        }else{
+          if(h&&h.dataset.snTitle)h.textContent=h.dataset.snTitle;
+          sec.removeAttribute("aria-label");
+          var n=sec.querySelector(".sn-lock-note");if(n)n.remove();
+        }
       });
       document.querySelectorAll("#sn-nav a[data-ch]").forEach(function(a){
         var open=chapterUnlocked(a.dataset.ch,read);
@@ -533,7 +751,7 @@
       var sideHead=document.getElementById("side-stories");
       if(sideHead){
         var doneCount=SIDES.filter(function(id){return st.sideRead[id];}).length;
-        sideHead.textContent="新版支線 19 篇（已讀 "+doneCount+"／19）";
+        sideHead.textContent="支線故事（已讀 "+doneCount+"／19）";
       }
     }
     document.addEventListener("click",function(e){
@@ -572,22 +790,59 @@
   }
 
   /* ================= index 主頁 ================= */
+  /* grantStarInk 已領過回 ok:false（granted 0），與失敗同形；
+     以主存檔 claims 判定 already，佇列才不會把已領項目無限重試、
+     也不會把真失敗當成功丟掉。 */
+  function claimAlready(claimId){
+    var save=readJSON(ls,SAVE_KEY);
+    return !!(isObj(save)&&isObj(save.gacha)&&
+      Array.isArray(save.gacha.claims)&&
+      save.gacha.claims.indexOf(claimId)>=0);
+  }
+  function grantOne(item){
+    var actions=global.__astraActions;
+    if(!actions||!actions.grantStarInk)
+      return Promise.resolve({ok:false,error:"no-actions"});
+    if(claimAlready(item.claimId))
+      return Promise.resolve({ok:false,already:true});
+    return Promise.resolve(actions.grantStarInk({amount:item.amount,
+      source:item.source,claimId:item.claimId}))
+      .then(function(res){
+        if(res&&res.ok)return {ok:true};
+        if(claimAlready(item.claimId))return {ok:false,already:true};
+        return {ok:false,error:"grant-failed"};
+      });
+  }
+  var flushing=false;
+  var TAB_ID="t"+Math.random().toString(36).slice(2,10);
+  var FLUSH_LOCK_KEY="astra-storynew-flush-lock-v1";
+  function acquireFlushLock(){
+    try{
+      var cur=readJSON(ls,FLUSH_LOCK_KEY);
+      if(cur&&cur.tab!==TAB_ID&&Date.now()-(cur.at||0)<15000)return false;
+      writeJSON(ls,FLUSH_LOCK_KEY,{tab:TAB_ID,at:Date.now()});
+      var chk=readJSON(ls,FLUSH_LOCK_KEY);
+      return !!(chk&&chk.tab===TAB_ID);
+    }catch(e){return true;}
+  }
+  function releaseFlushLock(){
+    try{var cur=readJSON(ls,FLUSH_LOCK_KEY);
+      if(cur&&cur.tab===TAB_ID)ls.removeItem(FLUSH_LOCK_KEY);}catch(e){}
+  }
   function flushPendingRewards(){
+    if(flushing)return; /* 輪巡每 800ms 呼叫，防重入重複發 */
     var q=readJSON(ls,PENDING_REWARD_KEY);
     if(!Array.isArray(q)||!q.length)return;
     var actions=global.__astraActions;
     if(!actions||!actions.grantStarInk)return; /* 等 React 就緒再試 */
-    var rest=q.slice();
-    (function next(){
-      if(!rest.length){writeJSON(ls,PENDING_REWARD_KEY,[]);return;}
-      var item=rest.shift();
-      Promise.resolve(actions.grantStarInk({amount:item.amount,
-        source:item.source,claimId:item.claimId}))
-        .then(function(){next();})
-        .catch(function(){ /* 失敗保留佇列下次再發 */
-          writeJSON(ls,PENDING_REWARD_KEY,[item].concat(rest));});
-    })();
+    if(!acquireFlushLock())return; /* 另一分頁正在補發 */
+    flushing=true;
+    flushQueue(ls,grantOne,savePlayerName(ls)).then(function(r){
+      flushing=false;releaseFlushLock();
+      if(r&&r.granted>0)toast("劇情獎勵補發：星墨 +"+r.granted+" 已入帳");
+    },function(){flushing=false;releaseFlushLock();});
   }
+  var backfilling=false;
   function grantViaActions(plan,done){
     var actions=global.__astraActions;
     if(!actions||!actions.grantStarInk||!plan.length){if(done)done(0);return;}
@@ -595,13 +850,13 @@
     (function next(){
       if(!items.length){if(done)done(total);return;}
       var it=items.shift();
-      Promise.resolve(actions.grantStarInk({amount:it.amount,
-        source:it.source,claimId:it.claimId}))
-        .then(function(res){if(res&&res.ok)total+=it.amount;next();})
-        .catch(function(){next();});
+      grantOne(it).then(function(res){
+        if(res&&res.ok)total+=it.amount;next();
+      },function(){next();});
     })();
   }
   function archiveBackfill(){
+    if(backfilling)return; /* 輪巡重入防護：同一批不平行補發兩次 */
     var plan=archiveRewardPlan(readJSON(ls,OLD_FO_KEY));
     if(!plan.length)return;
     var save=readJSON(ls,SAVE_KEY);
@@ -609,8 +864,10 @@
       ?save.gacha.claims:[];
     plan=plan.filter(function(p){return claims.indexOf(p.claimId)<0;});
     if(!plan.length)return;
+    backfilling=true;
     grantViaActions(plan,function(total){
-      if(total>0)toast("舊版主線完成獎勵補發：星墨 +"+total+" 已入帳");
+      backfilling=false;
+      if(total>0)toast("主線獎勵補發：星墨 +"+total+" 已入帳");
     });
   }
   function storyNewHref(){
@@ -664,8 +921,73 @@
         e.preventDefault();e.stopPropagation();
         try{ls.setItem(PREF_KEY,"new");}catch(err){}
         location.href=storyNewHref();
+        return;
+      }
+      /* 底部「故事」：導新版主線，不再進舊目錄（舊版經封存入口） */
+      var navBtn=e.target.closest&&e.target.closest(
+        'nav[aria-label="主要分頁"] .ly-nav button[data-cat="home"],'+
+        'nav[aria-label="主要分頁"] .ly-nav button');
+      if(navBtn&&!bypassArchive){
+        var navText=(navBtn.textContent||"").replace(/\s+/g,"");
+        var isStory=navBtn.dataset.cat==="home"||
+          navText.indexOf("故事")===0||navText.indexOf("STORY")>=0&&
+          navText.length<=12;
+        if(isStory){
+          e.preventDefault();e.stopPropagation();
+          try{ls.setItem(PREF_KEY,"new");}catch(err){}
+          location.href=storyNewHref();
+        }
       }
     },true);
+
+    /* ---- 標籤一致：大卡/重看序章/舊目錄 ---- */
+    function fixLabels(){
+      /* 主頁大卡：圖上烘字是舊章節，疊新版標籤（CSS .mh-rename-main
+         早已備好但元素一直沒建），小字跟新版進度走 */
+      document.querySelectorAll('[data-mh="story"]').forEach(function(btn){
+        var read=mainRead(),nx=nextUnread(read);
+        var sub=read.length>=CHAPTERS.length
+          ?"新版主線・全章讀完，可重看"
+          :"新版主線・已讀 "+read.length+"／"+CHAPTERS.length+" 章"+
+           (nx?"・續"+CH_TITLES[CHAPTERS.indexOf(nx)]:"");
+        var lab=btn.querySelector(".mh-rename-main");
+        if(!lab){
+          lab=document.createElement("span");
+          lab.className="mh-rename mh-rename-main";
+          lab.setAttribute("aria-hidden","true");
+          lab.innerHTML='<span class="mh-rn-en">FIRST ORBIT</span>'+
+            "<b>故事篇章</b><small></small>";
+          btn.appendChild(lab);
+        }
+        var sm=lab.querySelector("small");
+        if(sm&&sm.textContent!==sub)sm.textContent=sub;
+        var aria="故事篇章，新版主線 FIRST ORBIT，"+sub;
+        if(btn.getAttribute("aria-label")!==aria)
+          btn.setAttribute("aria-label",aria);
+      });
+      /* 重看序章是舊開場，標封存（功能保留、仍可重看） */
+      document.querySelectorAll("button").forEach(function(btn){
+        var tx=(btn.textContent||"").trim();
+        if(/^重看序章/.test(tx)&&tx.indexOf("封存")<0){
+          btn.textContent=tx.replace(/\s*▶\s*$/,"")+"（舊版封存）▶";
+          btn.setAttribute("aria-label",
+            "重看舊版序章〈群星為此刻而亮〉（封存）");
+        }
+        if(tx==="返回故事目錄（進度已保留）")
+          btn.textContent="返回舊版目錄（封存，進度已保留）";
+      });
+      /* 舊目錄標題標封存（refreshStory 重寫 innerHTML 後由 observer 補） */
+      var box=document.getElementById("fo-story");
+      if(box){
+        box.setAttribute("aria-label","舊版主線 FIRST ORBIT 章節（封存）");
+        var en=box.querySelector(".fo-en");
+        if(en&&en.textContent.indexOf("封存")<0)
+          en.textContent="FIRST ORBIT・舊版封存";
+        var h=box.querySelector("h3");
+        if(h&&h.textContent.indexOf("封存")<0)
+          h.textContent=h.textContent.trim()+"（舊版封存）";
+      }
+    }
 
     /* aef 入口列補「舊版主線（封存）」小入口，舊版不刪、仍可重看 */
     function addArchiveEntry(){
@@ -681,12 +1003,13 @@
     var q=false;
     new MutationObserver(function(){
       if(q)return;q=true;
-      setTimeout(function(){q=false;addArchiveEntry();checkNewPlayer();},350);
+      setTimeout(function(){q=false;addArchiveEntry();fixLabels();
+        checkNewPlayer();},350);
     }).observe(document.documentElement,{childList:true,subtree:true});
-    setTimeout(addArchiveEntry,900);
+    setTimeout(function(){addArchiveEntry();fixLabels();},900);
     global.AstraStoryNewFlowIndex={checkNewPlayer:checkNewPlayer,
       flushPendingRewards:flushPendingRewards,archiveBackfill:archiveBackfill,
-      storyNewHref:storyNewHref};
+      storyNewHref:storyNewHref,fixLabels:fixLabels};
   }
 
   function boot(){

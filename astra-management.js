@@ -209,9 +209,12 @@ function render(){
       S.delegate[x.dataset.del]=!S.delegate[x.dataset.del];save();render();};});
     b.querySelector('#amg-delegate').onclick=function(){msg(delegateRun());render();};
   }else if(cur==='offers'){
-    b.innerHTML='<h3>本週工作邀約（候選數值）</h3>'+boxes(OFFERS.map(function(o){
+    var _acc=OFFERS.filter(function(o){return S.offers[o.id]==='已接受';}).length;
+    var _dec=OFFERS.filter(function(o){return S.offers[o.id]==='已婉拒';}).length;
+    var _pend=OFFERS.length-_acc-_dec;
+    b.innerHTML='<h3>本週結算</h3><div class="amg-box"><p class="amg-muted">公司企劃預算餘額 '+S.budget+'（與星墨／星幣隔離，不耗星墨）｜邀約：已接受並結算 '+_acc+' 份、已婉拒 '+_dec+' 份、待決定 '+_pend+' 份。接受當下即扣預算並加數值，重複點擊不重複結算；婉拒本週不重複結算。邀約每週一（台北時間）刷新，跨週封存上週決定並核發週預算。</p><p class="amg-muted">最近預算明細：'+esc(S.budgetLog.slice(-5).join('；')||'尚無紀錄')+'</p></div>'+'<h3>本週工作邀約（候選數值）</h3>'+boxes(OFFERS.map(function(o){
       return [o.name+'｜'+o.members.join('、'),
-        o.partner+'・'+o.type+'・時間 '+o.time+'・'+o.gain+'・體力 '+(o.stamina>0?'+':'')+o.stamina+
+        o.partner+'・'+o.type+'・時間 '+o.time+'・預算成本 '+o.budget+'・'+o.gain+'・體力 '+(o.stamina>0?'+':'')+o.stamina+
         '・風險：'+o.risk+'・'+o.opinion+(S.offers[o.id]?'・狀態：'+S.offers[o.id]:''),
         [['accept','接受'],['decline','婉拒'],['negotiate','協商'],['delegate','交助理'],['hold','保留討論']]
         .map(function(a){return '<button class="amg-act" data-offer="'+o.id+'" data-act="'+a[0]+'">'+a[1]+'</button>';}).join('')];
@@ -278,7 +281,8 @@ function render(){
       msg('已企劃「'+x.dataset.event+'」：主題、場地、曲目、舞台、宣傳、粉絲與預算由你整合，成員保留專業意見。');};});
   }
 }
-function openPanel(){panel.style.display='flex';render();}
+/* 經紀經營每次開啟回工作台，不停在上次的職涯/其他分頁 */
+function openPanel(){cur='work';panel.style.display='flex';render();}
 function inject(){if(document.getElementById('amg-entry'))return;
   var host=document.getElementById('ab3-tabs');if(!host)return;
   var b=document.createElement('button');b.id='amg-entry';b.className='ab3-tab';

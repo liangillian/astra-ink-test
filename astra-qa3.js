@@ -4,7 +4,19 @@
 var SAVE='astra-ink-share-save-v1';
 function taipeiToday(){try{return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}catch(e){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}}
 function readSave(){try{var r=localStorage.getItem(SAVE);return r?JSON.parse(r):null}catch(e){return null}}
-function invalidate(){try{var qc=window.__astraQueryClient;if(qc&&qc.invalidateQueries){qc.invalidateQueries({queryKey:['game-state']});qc.invalidateQueries({queryKey:['mission-center']})}}catch(e){}}
+var invLast=0,invTimer=0;
+function invalidate(){
+ /* 節流合併：action 後 invalidate 會觸發 refetch，refetch 又可能呼叫
+    action；不節流會互觸成迴圈，登記點擊直接卡死。1.5 秒最多一次，
+    期間的呼叫合併成尾隨一次。 */
+ var now=Date.now();
+ if(now-invLast<1500){
+   if(!invTimer)invTimer=setTimeout(function(){invTimer=0;invalidate();},1600);
+   return;
+ }
+ invLast=now;
+ try{var qc=window.__astraQueryClient;if(qc&&qc.invalidateQueries){qc.invalidateQueries({queryKey:['game-state']});qc.invalidateQueries({queryKey:['mission-center']})}}catch(e){}
+}
 /* 1 daily login monotonic + Taipei date guard */
 function guardLogin(){
  var A=window.__astraActions;if(!A||A.__qa3Login||typeof A.claimDailyLogin!=='function')return;
@@ -21,16 +33,35 @@ function guardLogin(){
  };
 }
 /* 2 balance/progress central refresh after any action + storage */
+var staleTab=false,staleReason='';
+var READONLY_ACTIONS={getState:1};
 function guardActions(){
  var A=window.__astraActions;if(!A||A.__qa3Wrap)return;A.__qa3Wrap=1;
  Object.keys(A).forEach(function(k){if(typeof A[k]!=='function'||A[k].__qa3)return;var o=A[k];
-  A[k]=async function(){var r=await o.apply(A,arguments);invalidate();return r};A[k].__qa3=1;});
+  A[k]=async function(){
+   /* 多分頁：另一分頁已改存檔/重置時，本分頁擋寫入，避免舊狀態覆蓋 */
+   if(staleTab&&!READONLY_ACTIONS[k])
+     return{ok:false,error:'stale-tab',message:'另一個分頁已更新進度，請重新整理後再繼續。'};
+   var r=await o.apply(A,arguments);
+   /* 唯讀查詢不 invalidate，避免 refetch 與查詢互觸成迴圈卡死登記 */
+   if(!READONLY_ACTIONS[k])invalidate();return r};
+  A[k].__qa3=1;});
 }
-/* 3 cross-tab: warn + invalidate, block silent overwrite illusion */
+/* 3 cross-tab: 主存檔與 overlay 關鍵鍵被另一分頁改動 -> 警告+擋寫入 */
 var tabWarned=false;
+var WATCH_KEYS=/^(astra-ink-share-save-v1|astra-story-progress-v2|astra-storynew-progress-v1|astra-storynew-reader-v1(:.*)?|astra-storynew-pending-rewards-v1|astra-private-chat-v1:.*|astra-mailbox-v1:.*|astra-identity-v1|astra-core-v2|astra-management-v1|astra-first-orbit-v1|astra-reset-at-v1)$/;
 window.addEventListener('storage',function(e){
- if(e.key===SAVE&&e.newValue!==e.oldValue){invalidate();
-  if(!tabWarned){tabWarned=true;showBanner('偵測到另一個分頁更新了進度。為避免覆蓋，請重新整理後再繼續。','重新整理',function(){location.reload()});}}
+ if(!e.key||!WATCH_KEYS.test(e.key)||e.newValue===e.oldValue)return;
+ invalidate();
+ /* 佇列/聊天等高頻鍵只刷新不擋；主存檔/重置/身分變更才擋寫入 */
+ var hard=e.key===SAVE||e.key==='astra-reset-at-v1'||
+   e.key==='astra-identity-v1';
+ if(hard){staleTab=true;staleReason=e.key;}
+ if(!tabWarned){tabWarned=true;
+  showBanner(e.key==='astra-reset-at-v1'
+    ?'另一個分頁已重置紀錄。為避免舊進度寫回，請重新整理。'
+    :'偵測到另一個分頁更新了進度。為避免覆蓋，請重新整理後再繼續。',
+   '重新整理',function(){location.reload()});}
 });
 /* 4 corrupt save warning UI */
 function corruptCheck(){
@@ -99,11 +130,11 @@ function domFix(){
   dlg.appendChild(b);
  });
 }
-function tick(){guardLogin();domFix()}
+function tick(){guardLogin();guardActions();domFix()}
 document.addEventListener('DOMContentLoaded',function(){corruptCheck();tick()});
 setTimeout(function(){corruptCheck();tick()},800);
 setInterval(tick,5000);
 var q=false;new MutationObserver(function(){if(q)return;q=true;setTimeout(function(){q=false;domFix()},250)}).observe(document.documentElement,{childList:true,subtree:true});
 var lastInv=0;document.addEventListener('click',function(){var n=Date.now();if(n-lastInv>3000){lastInv=n;setTimeout(invalidate,600)}},true);
-window.__astraQA3={taipeiToday:taipeiToday,invalidate:invalidate,corruptCheck:corruptCheck};
+window.__astraQA3={taipeiToday:taipeiToday,invalidate:invalidate,corruptCheck:corruptCheck,isStale:function(){return staleTab},staleReason:function(){return staleReason}};
 })();

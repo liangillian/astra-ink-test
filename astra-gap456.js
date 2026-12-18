@@ -179,13 +179,44 @@ var SYNC_EXCLUDE = /^(astra-cloud-session|astra-private-config|astra-safe-sessio
 function isSyncKey(k) {
   return typeof k === 'string' && k.indexOf('astra-') === 0 && !SYNC_EXCLUDE.test(k);
 }
-function collectSyncData(storage) {
+/* per-player 鍵的擁有者後綴（聊天/郵箱/reader）；非 per-player 回 null */
+function ownerSuffixOf(k) {
+  var prefixes = [CHAT_PREFIX, MAIL_PREFIX, 'astra-storynew-reader-v1:'];
+  for (var i = 0; i < prefixes.length; i++)
+    if (k.indexOf(prefixes[i]) === 0) return k.slice(prefixes[i].length);
+  return null;
+}
+/* 已知舊名孤兒鍵：只認註冊表歷來名字（改名接續），未知玩家的鍵
+   一律不合併（換人隔離）；原鍵保留不刪。 */
+function knownOrphanKeys(keys, knownNames, curKey) {
+  var known = {};
+  (knownNames || []).forEach(function (n) {
+    if (n) known[playerKeyFor(n)] = true;
+  });
+  return (keys || []).filter(function (k) {
+    var suffix = ownerSuffixOf(k);
+    return suffix != null && suffix !== curKey && !!known[suffix] &&
+      (k.indexOf(CHAT_PREFIX) === 0 || k.indexOf(MAIL_PREFIX) === 0);
+  });
+}
+function collectSyncData(storage, curKey) {
   var out = {};
   for (var i = 0; i < storage.length; i++) {
     var k = storage.key(i);
     if (!isSyncKey(k)) continue;
+    /* 上雲/備份只帶目前玩家：別人的聊天/郵箱/reader 不跟著走 */
+    var suffix = ownerSuffixOf(k);
+    if (curKey && suffix != null && suffix !== curKey) continue;
     var v = storage.getItem(k);
     if (k.indexOf(CHAT_PREFIX) === 0) v = stripPrivateChat(v);
+    if (curKey && k === 'astra-storynew-pending-rewards-v1') {
+      try {
+        var q = JSON.parse(v || '[]');
+        if (Array.isArray(q)) v = JSON.stringify(q.filter(function (x) {
+          return !x.owner || x.owner === 'guest' || x.owner === curKey;
+        }));
+      } catch (e) {}
+    }
     out[k] = v;
   }
   return out;
@@ -305,7 +336,8 @@ var api = {
   playerKeyFor: playerKeyFor, mergeChatStores: mergeChatStores,
   mergeMailboxStores: mergeMailboxStores, countChatMsgs: countChatMsgs,
   stripPrivateChat: stripPrivateChat, isSyncKey: isSyncKey,
-  collectSyncData: collectSyncData, syncHash: syncHash,
+  collectSyncData: collectSyncData, knownOrphanKeys: knownOrphanKeys,
+  ownerSuffixOf: ownerSuffixOf, syncHash: syncHash,
   revDecision: revDecision, weekKeyOf: weekKeyOf,
   advanceManagementWeek: advanceManagementWeek,
   careerStageFromRead: careerStageFromRead, offerLockReason: offerLockReason,
@@ -342,7 +374,7 @@ function readSections() {
 }
 function snapshotLocal(reason) {
   try {
-    var data = collectSyncData(LS);
+    var data = collectSyncData(LS, playerKeyFor(playerName()));
     var hash = syncHash(data);
     var cur = readJSON(LOCAL_BACKUP_KEY);
     if (cur && cur.hash === hash) return false;
@@ -374,18 +406,31 @@ function reconcileIdentity(initial) {
     return { merged: 0, accountSwitched: true };
   }
   var renamed = !!(reg.current && reg.current !== name);
+  var knownNames = reg.names.slice();
   if (reg.names.indexOf(name) < 0) reg.names.push(name);
   reg.current = name;
   if (uid) reg.cloudUserId = uid;
 
   var curKey = playerKeyFor(name);
-  var orphans = [];
+  var allKeys = [];
   for (var i = 0; i < LS.length; i++) {
     var k = LS.key(i);
-    if (!k) continue;
-    if ((k.indexOf(CHAT_PREFIX) === 0 || k.indexOf(MAIL_PREFIX) === 0) &&
-        k.slice(k.indexOf(':') + 1) !== curKey)
-      orphans.push(k);
+    if (k) allKeys.push(k);
+  }
+  /* 換人隔離：只合併註冊表已知舊名（改名）；未知玩家的聊天/郵箱
+     不合併、不刪除，留在原鍵。guest 只在「首次登記且裝置上沒有
+     其他具名玩家紀錄」時接續，避免把上一位的 guest 紀錄給新人。 */
+  var orphans = knownOrphanKeys(allKeys, knownNames, curKey);
+  var namedOrphans = allKeys.filter(function (k2) {
+    var s = ownerSuffixOf(k2);
+    return s != null && s !== curKey && s !== 'guest' &&
+      (k2.indexOf(CHAT_PREFIX) === 0 || k2.indexOf(MAIL_PREFIX) === 0);
+  });
+  if (!knownNames.length && !namedOrphans.length) {
+    allKeys.forEach(function (k2) {
+      if (k2 === CHAT_PREFIX + 'guest' || k2 === MAIL_PREFIX + 'guest')
+        orphans.push(k2);
+    });
   }
   var mergedMsgs = 0, mergedLetters = 0, changed = false;
   if (orphans.length) {
@@ -480,12 +525,29 @@ function dataOf(saveData) {
 }
 /* 下載套用：聊天/郵箱/身分/主線進度做聯集合併，其餘鍵交給舊層覆蓋套用。
    合併前先快照本機，套用失敗也有備份可還原。 */
-function applyCloudMerge(cloudData) {
+function applyCloudMerge(cloudData, cloudUpdatedAt) {
+  /* 重置後：重置時間之前的雲端舊檔不合併，避免已刪紀錄復活 */
+  try {
+    var resetAt = LS.getItem('astra-reset-at-v1');
+    if (resetAt && cloudUpdatedAt && String(cloudUpdatedAt) < resetAt)
+      return;
+  } catch (e) {}
   snapshotLocal('before-cloud-pull');
   var name = playerName();
   var curKey = playerKeyFor(name);
+  var reg0 = readJSON(IDENTITY_KEY);
+  var knownSuffix = {};
+  ((reg0 && reg0.names) || []).forEach(function (n) {
+    if (n) knownSuffix[playerKeyFor(n)] = true;
+  });
+  function cloudKeyAllowed(k) {
+    var s = ownerSuffixOf(k);
+    if (s == null) return true;
+    return s === curKey || s === 'guest' || !!knownSuffix[s];
+  }
   Object.keys(cloudData).forEach(function (k) {
     try {
+      if (!cloudKeyAllowed(k)) return; /* 雲端混入的他人鍵不併入 */
       if (k.indexOf(CHAT_PREFIX) === 0) {
         var incoming = null;
         try { incoming = JSON.parse(cloudData[k]); } catch (e) {}
@@ -578,7 +640,8 @@ if (origFetch && !global.__astraGap456Fetch) {
                   syncState.lastHash = env.hash || syncState.lastHash;
                   persistSyncState();
                 }
-                applyCloudMerge(dataOf(rows[0].save_data));
+                applyCloudMerge(dataOf(rows[0].save_data),
+                  (env && env.updatedAt) || rows[0].updated_at);
                 reconcileIdentity(false);
               }
             }).catch(function () {});
@@ -608,7 +671,7 @@ if (origFetch && !global.__astraGap456Fetch) {
             var cloudRev = cloudRow ? (cloudEnv ? cloudEnv.rev : 0) : null;
             var cloudData = cloudRow ? dataOf(cloudRow.save_data) : {};
             var cloudHash = cloudEnv ? cloudEnv.hash : syncHash(cloudData);
-            var localData = collectSyncData(LS);
+            var localData = collectSyncData(LS, playerKeyFor(playerName()));
             var localHash = syncHash(localData);
             var decision = revDecision(cloudRev, syncState.knownRev,
               cloudHash, localHash);
@@ -628,8 +691,9 @@ if (origFetch && !global.__astraGap456Fetch) {
               } catch (e) {}
               /* 聊天/郵箱/進度聯集合併雲端版本後再上傳；主存檔等其餘鍵
                  以本機為準（玩家正在這台玩），雲端版留在衝突備份可還原 */
-              applyCloudMerge(cloudData);
-              localData = collectSyncData(LS);
+              applyCloudMerge(cloudData,
+                cloudEnv && cloudEnv.updatedAt);
+              localData = collectSyncData(LS, playerKeyFor(playerName()));
               localHash = syncHash(localData);
             }
             var nextRev = Math.max(cloudRev == null ? 0 : cloudRev, syncState.knownRev || 0) + 1;
@@ -740,6 +804,14 @@ function showBanner(text, btnText, onClick) {
   document.body.appendChild(d);
 }
 function coreState() { return readJSON('astra-core-v2'); }
+/* 告白門檻單一來源：core config.confessAffinity（預設 100） */
+function confessThreshold() {
+  var core = coreState();
+  if (global.AstraCore && global.AstraCore.confessThreshold)
+    return global.AstraCore.confessThreshold(core);
+  var v = core && core.config && Number(core.config.confessAffinity);
+  return v > 0 ? v : CONFESS_AFFINITY;
+}
 function romanceData() {
   var save = mainSave() || {};
   var chat = readJSON(CHAT_PREFIX + playerKeyFor(playerName())) || {};
@@ -755,7 +827,7 @@ function romanceData() {
       affinity: aff, fam: fam, stage: affinityStage(aff),
       confession: wl.confession || 'none',
       anniversary: wl.anniversary || null,
-      eligible: aff >= CONFESS_AFFINITY
+      eligible: aff >= confessThreshold()
     };
   });
 }
@@ -779,14 +851,20 @@ function confess(memberCore, choice) {
   if (!data) return '找不到這位成員。';
   if (choice === 'accept' && !data.eligible)
     return data.name + '的好感還沒到告白階段（目前 ' + data.affinity +
-      '，需要 ' + CONFESS_AFFINITY + '，還差 ' +
-      (CONFESS_AFFINITY - data.affinity) + '）。先在主線與日常裡慢慢累積。';
+      '，需要 ' + confessThreshold() + '，還差 ' +
+      (confessThreshold() - data.affinity) + '）。先在主線與日常裡慢慢累積。';
   var core = coreState();
   if (!isObj(core) || !isObj(core.worldlines) || !isObj(core.worldlines[memberCore]))
     return '戀愛資料尚未建立，請先開啟一次星墨日常後再試。';
   var today = new Date(Date.now() + 288e5).toISOString().slice(0, 10);
+  /* 先鏡像好感再走 core 門檻，兩邊同尺度不誤擋 */
+  if (isObj(core.worldlines[memberCore]))
+    core.worldlines[memberCore].affection = data.affinity;
   if (global.AstraCore && global.AstraCore.confess) {
-    global.AstraCore.confess(core, memberCore, choice, today);
+    var wAfter = global.AstraCore.confess(core, memberCore, choice, today);
+    if (choice === 'accept' && wAfter && wAfter.confessBlocked)
+      return data.name + '的好感還沒到告白階段，還差 ' +
+        wAfter.confessBlocked + '。';
   } else {
     var w = core.worldlines[memberCore];
     if (choice === 'accept') {
@@ -821,7 +899,7 @@ function renderRomance() {
       (r.core === cur.core ? ' on' : '') + '" data-m="' + r.core + '">' +
       esc(r.name) + '</button>';
   }).join('');
-  var pct = Math.min(100, Math.round(cur.affinity / CONFESS_AFFINITY * 100));
+  var pct = Math.min(100, Math.round(cur.affinity / confessThreshold() * 100));
   var relText = cur.confession === 'accepted'
     ? '正式交往中' + (cur.anniversary ? '｜紀念日 ' + esc(cur.anniversary) : '')
     : cur.confession === 'deferred' ? '告白先擱置，慢慢來'
@@ -835,8 +913,8 @@ function renderRomance() {
     '<div class="ag4-bar"><i style="width:' + pct + '%"></i></div>' +
     '<p class="ag4-muted">' + (cur.eligible
       ? '好感已達告白階段。告白與否由你決定，拒絕不扣分、不封鎖。'
-      : '距離告白階段還差 ' + (CONFESS_AFFINITY - cur.affinity) +
-        ' 好感（門檻 ' + CONFESS_AFFINITY + '，測試候選值）。主線、日常互動與聊天都會累積。') +
+      : '距離告白階段還差 ' + (confessThreshold() - cur.affinity) +
+        ' 好感（門檻 ' + confessThreshold() + '，測試候選值）。主線、日常互動與聊天都會累積。') +
     '</p>' +
     (cur.confession === 'accepted'
       ? '<p class="ag4-muted">約會與紀念日可在「星墨日常・約會與紀念日」查看。</p>'

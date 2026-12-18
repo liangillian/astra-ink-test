@@ -129,6 +129,25 @@ document.head.appendChild(qaCss);
 function tpToday(){return new Date(Date.now()+288e5).toISOString().slice(0,10);}
 function mainSave(){try{return JSON.parse(localStorage.getItem('astra-ink-share-save-v1')||'null');}catch(e){return null;}}
 var hadName=false;
+/* 重置清乾淨：除新主存檔/登入/私人設定/偏好外，astra-* 全清
+   （含聊天郵箱 reader 佇列 備份 身分 同步狀態 開場 背景 收藏），
+   sessionStorage 一併清；留 reset 時間戳防雲端舊檔合併復活。 */
+var RESET_KEEP={'astra-ink-share-save-v1':1,'astra-cloud-session-v1':1,
+  'astra-private-config-v1':1,'astra-bgm-enabled':1,'astra-bgm-muted':1,
+  'astra-bgm-volume':1,'astra-dialogue-prefs-v1':1,'astra-reset-at-v1':1};
+function clearOverlayKeys(){
+  var removed=[];
+  try{Object.keys(localStorage).forEach(function(k){
+    if((k.indexOf('astra-')===0||k.indexOf('choice-rewarded-')>=0)&&
+       !RESET_KEEP[k]){localStorage.removeItem(k);removed.push(k);}
+  });}catch(e){}
+  try{Object.keys(sessionStorage).forEach(function(k){
+    if(k.indexOf('astra-')===0||k.indexOf('gap456-')===0)
+      sessionStorage.removeItem(k);
+  });}catch(e){}
+  try{localStorage.setItem('astra-reset-at-v1',new Date().toISOString());}catch(e){}
+  return removed;
+}
 function qaScan(){
   var sv=mainSave(),name=sv&&sv.player&&sv.player.name;
   if(name)hadName=true;
@@ -143,10 +162,9 @@ function qaScan(){
     var stage=(sv.player&&sv.player.preferredNickname)||'';
     if(!u.profile||u.profile.name!==name||u.profile.stage!==stage){
       u.profile={name:String(name).replace(/^顧/,''),stage:stage};localStorage.setItem('astra-units-v1',JSON.stringify(u));}}catch(e){}}
-  /* 重置偵測：曾有名字、主存檔消失/名字清空 -> 清新模組存檔，防繼承與隱私殘留 */
-  if(hadName&&!name){hadName=false;
-    Object.keys(localStorage).filter(function(k){return /^astra-(core-v2|batch3|batch4|management|industry|playerlife|family|events|ops|units|member-games|first-orbit|mailbox|private-chat|staff-guide|rel-dims|mainline-pref|storynew-progress|story-progress|storynew-reader|storynew-onboarded|storynew-pending-rewards|pending-shared-events)/.test(k);})
-    .forEach(function(k){localStorage.removeItem(k);});}
+  /* 重置偵測：曾有名字、主存檔消失/名字清空 -> 全清 overlay，
+     防繼承與隱私殘留（resetGame 攔截是主路徑，這裡是保險） */
+  if(hadName&&!name){hadName=false;clearOverlayKeys();}
   /* 舊文案玩家可見替換 */
   var map={'希望被叫的稱呼':'經紀人藝名','改名字、經紀人藝名與專屬暱稱':'改名字與經紀人藝名',
     '新人入職指南':'經紀人指南','新人入職任務':'經紀人任務','三新版主線':'新版主線',
@@ -158,6 +176,21 @@ function qaScan(){
     /* 抽卡機率百分比補齊 */
     if(/SSR 本池/.test(t)&&t.indexOf('%')<0&&!el.dataset.qaOdds){
       el.dataset.qaOdds='1';el.textContent=t+'（SSR 3%・SR 17%・R 80%，十連保底 SR 以上，50 抽保底 SSR）';}
+  });
+  /* gufeng 月下江湖無 R 卡：實際 SSR 3%・SR 97%・R 0%，顯示照實改，
+     不再寫 R 80%（抽取 fallback 已改為降級 SR，不灌 SSR） */
+  document.querySelectorAll('div').forEach(function(box){
+    var tx=(box.textContent||'').replace(/\s+/g,'');
+    if(!/^R80%本池0種$/.test(tx))return;
+    var parent=box.parentElement;if(!parent)return;
+    parent.querySelectorAll(':scope > div').forEach(function(b2){
+      var t2=(b2.textContent||'').replace(/\s+/g,'');
+      b2.querySelectorAll('p').forEach(function(pp){
+        var pt=(pp.textContent||'').trim();
+        if(/^SR17%本池\d+種$/.test(t2)&&pt==='17%')pp.textContent='97%';
+        if(/^R80%本池0種$/.test(t2)&&pt==='80%')pp.textContent='0%';
+      });
+    });
   });
 }
 /* __astraActions 參數守衛 */
@@ -179,6 +212,11 @@ function guardActions(){
       localStorage.setItem(k,String(n+1));a=Object.assign({},a,{claimId:'cafe-sell-'+tpToday()+'-'+n});}
     if(typeof a.amount==='number')a=Object.assign({},a,{amount:Math.max(0,Math.min(3000,a.amount))});
     return og(a);};}
+  if(A.resetGame){var orst=A.resetGame;A.resetGame=async function(a){
+    var r=await orst.call(A,a);
+    /* React 重置只清主存檔；overlay 全清在這裡做，重新登記前完成 */
+    clearOverlayKeys();hadName=false;
+    return r;};}
   if(A.endDay){var oe=A.endDay;A.endDay=function(){
     var k='astra-qa2-endday',t=tpToday();
     if(localStorage.getItem(k)===t)return Promise.resolve({ok:false,error:'今天已經結束過了'});
@@ -189,5 +227,5 @@ new MutationObserver(function(){if(q2)return;q2=true;setTimeout(function(){q2=fa
   .observe(document.documentElement,{childList:true,subtree:true});
 setInterval(function(){qaScan();guardActions();},3000);
 setTimeout(function(){qaScan();guardActions();},900);
-window.AstraQA2={scan:qaScan,guard:guardActions};
+window.AstraQA2={scan:qaScan,guard:guardActions,clearOverlayKeys:clearOverlayKeys,RESET_KEEP:RESET_KEEP};
 })();

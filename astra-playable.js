@@ -19,7 +19,11 @@ function journey(ls){
   var mgmt=readJSON(ls,'astra-management-v1');
   var events=readJSON(ls,'astra-events-v1');
   var units=readJSON(ls,'astra-units-v1');
-  var reader=readJSON(ls,'astra-storynew-reader-v1');
+  /* reader per-player：只讀目前玩家那份，不串上一位 */
+  var reader=(typeof window!=='undefined'&&window.AstraStoryNewFlow&&
+    window.AstraStoryNewFlow.loadReader)
+    ?window.AstraStoryNewFlow.loadReader(ls,name)
+    :readJSON(ls,'astra-storynew-reader-v1');
   var sideReadCount=reader&&reader.sideRead?Object.keys(reader.sideRead).length:0;
   var cards=save&&((save.gacha&&save.gacha.cards)||save.cards||save.collection||save.ownedCards);
   var cardCount=Array.isArray(cards)?cards.length:(cards&&typeof cards==='object'?Object.keys(cards).length:0);

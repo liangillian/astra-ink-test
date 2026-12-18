@@ -1,0 +1,341 @@
+(function(){"use strict";
+/* 2026-12-18 全站品質審查修復層（測試服）：
+   1440 導航金條/黑幕、390/820 主頁底欄、鎖定彈窗、toast 遮擋、
+   舊文案、390 橫幅與齒輪、設定/工作證對比、入口名實。
+   只修顯示與攔截，不改存檔格式、數值、正史。 */
+var css=document.createElement("style");css.id="astra-auditfix-css";
+css.textContent=[
+":root{--astra-nav-h:calc(3.95rem + env(safe-area-inset-bottom,0px))}",
+/* ---- 1440：.ly-nav 原被 position:fixed+width:100% 撐滿全寬（金條），
+        改回 nav 內的靜態直欄；按鈕只佔左欄寬 ---- */
+"@media(min-width:1024px){",
+" nav[aria-label='主要分頁'] .ly-nav{position:static!important;left:auto!important;top:auto!important;bottom:auto!important;width:100%!important;max-width:100%!important;height:100%!important;box-sizing:border-box}",
+" nav[aria-label='主要分頁'] .ly-nav button{width:100%!important;max-width:100%!important;box-sizing:border-box}",
+"}",
+/* ---- 390/820（<1024）：主頁也顯示底欄，主頁內容讓出底欄高度 ---- */
+"@media(max-width:1023px){",
+" body.mh-open:not(.astra-immersive) nav[aria-label='主要分頁']{display:flex!important;position:fixed!important;left:0!important;right:0!important;top:auto!important;bottom:0!important;width:100%!important;max-width:46rem!important;margin-inline:auto!important;height:var(--astra-nav-h)!important;z-index:70!important;box-sizing:border-box}",
+" body.mh-open:not(.astra-immersive) nav[aria-label='主要分頁'] .ly-nav{position:static!important;width:100%!important;height:100%!important;display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;align-items:center!important;box-sizing:border-box}",
+" body.astra-immersive nav[aria-label='主要分頁']{display:none!important}",
+" body.mh-open #astra-main-home{bottom:var(--astra-nav-h)!important}",
+" body.mh-open>div:has(nav[aria-label='主要分頁']){position:relative!important;z-index:70!important;pointer-events:none!important}",
+" body.mh-open nav[aria-label='主要分頁']{pointer-events:auto!important}",
+" #astra-main-home{top:var(--astra-banner-h,28px)!important}",
+"}",
+/* ---- 390 橫幅單行＋頂欄齒輪不折行不溢出 ---- */
+"#astra-test-banner{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis}",
+"@media(max-width:480px){",
+" #astra-test-banner{font-size:10px!important;padding:0 6.9rem 0 .55rem!important;letter-spacing:0!important}",
+" #astra-test-account-btn{font-size:10px!important;padding:2px 7px!important;right:5px!important;max-width:6.6rem}",
+" #astra-main-home .mh-wrap{width:100%!important;max-width:100%!important;box-sizing:border-box!important}",
+" #astra-main-home .mh-topbar{display:flex!important;align-items:center!important;gap:.28rem!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;padding-inline:.55rem!important;overflow:hidden!important}",
+" #astra-main-home .mh-topbar>*{min-width:0!important}",
+" #astra-main-home .mh-logo,#astra-main-home .mh-titlebox{flex:0 1 auto!important;overflow:hidden!important;white-space:nowrap!important}",
+" #astra-main-home .mh-capsule{flex:none!important;padding:.28rem .42rem!important;font-size:.78rem!important}",
+" #astra-main-home .mh-shop-entry{flex:none!important;padding:.28rem .45rem!important}",
+" #astra-main-home .mh-icon-btn{flex:none!important;width:2rem!important;height:2rem!important}",
+" #astra-main-home .mh-gear svg{width:1.25rem!important;height:1.25rem!important;color:#f5efe4!important;stroke:#f5efe4!important;display:block}",
+" #astra-main-home .mh-logo small,#astra-main-home .mh-wordmark small{display:none!important}",
+" #astra-main-home .mh-capsule img{width:1rem!important;height:1rem!important}",
+"}",
+/* ---- toast：不擋點擊、不壓底欄、短停留 ---- */
+"#sn-flow-toast,#astra-ach-toast,#astra-unlock-toast,#astra-lock-tip{pointer-events:none!important}",
+"#sn-flow-toast{top:calc(var(--astra-banner-h,28px) + 10px)!important;bottom:auto!important;max-width:min(92vw,26rem)!important}",
+"#astra-ach-toast{top:calc(var(--astra-banner-h,28px) + 10px)!important}",
+"#astra-lock-tip{bottom:calc(var(--astra-nav-h) + 12px)!important}",
+/* ---- 設定金色按鈕：深色字高對比、圓角收斂 ---- */
+"#astra-settings .as-btn{background:linear-gradient(120deg,#e9dcc0,#c9a86a)!important;color:#241a05!important;border-radius:1rem!important}",
+"#astra-settings .as-btn .as-txt,#astra-settings .as-btn b{color:#241a05!important}",
+"#astra-settings .as-btn small{color:#5a4632!important;font-weight:700}",
+"#astra-settings .as-btn svg{color:#5a4632!important;stroke:#5a4632!important}",
+"#astra-settings .as-btn[data-ag='delete'],#astra-settings .as-btn.as-danger{color:#7a1020!important}",
+"#astra-settings .as-btn[data-ag='delete'] small,#astra-settings .as-btn.as-danger small{color:#8a2432!important}",
+/* ---- 工作證照片：深底金徽，不露白底空圖 ---- */
+".ob-photo{background:radial-gradient(circle at 50% 35%,#3a2a6b,#17102c 75%)!important;border:1px solid rgba(201,168,106,.65)!important;border-radius:.8rem!important;overflow:hidden}",
+".ob-photo img{width:100%!important;height:100%!important;object-fit:contain!important;background:transparent!important}",
+/* ---- 主頁六宮格入口名牌（與底欄同名，名實相符） ---- */
+".auditfix-entry-name{position:absolute;left:.45rem;bottom:.45rem;z-index:4;pointer-events:none;background:rgba(10,12,26,.88);border:1px solid rgba(201,168,106,.65);color:#f5efe4;font-size:.72rem;font-weight:900;letter-spacing:.14em;padding:.16rem .55rem;border-radius:999px}",
+"#astra-main-home .mh-six .mh-entry{position:relative}",
+/* ---- 鎖定彈窗 ---- */
+"#astra-lock-modal{position:fixed;inset:0;z-index:100001;display:flex;align-items:center;justify-content:center;padding:1rem;box-sizing:border-box;background:rgba(5,3,12,.72);backdrop-filter:blur(3px)}",
+"#astra-lock-modal .alm-card{width:min(24rem,100%);background:linear-gradient(165deg,#241b45,#120e24);border:1px solid rgba(201,168,106,.7);border-radius:1.25rem;padding:1.4rem;color:#f4f1ff;text-align:center;box-shadow:0 24px 64px rgba(0,0,0,.6)}",
+"#astra-lock-modal h2{margin:.4rem 0 .5rem;font-size:1.15rem;color:#ffe9a8}",
+"#astra-lock-modal p{margin:0 0 1.1rem;color:#d8d0f2;line-height:1.7;font-size:.92rem}",
+"#astra-lock-modal .alm-row{display:flex;gap:.6rem}",
+"#astra-lock-modal button{flex:1;padding:.8rem .6rem;border-radius:999px;font:inherit;font-weight:900;cursor:pointer}",
+"#astra-lock-modal .alm-go{border:0;background:linear-gradient(120deg,#e9dcc0,#c9a86a);color:#241a05}",
+"#astra-lock-modal .alm-close{background:transparent;border:1px solid rgba(214,209,232,.55);color:#f4f1ff}"
+].join("\n");
+document.head.appendChild(css);
+
+/* ---- splash 黑幕：同 session 只播一次，回主頁不再黑屏擋操作 ---- */
+try{
+  var splash=document.getElementById("astra-login-splash");
+  if(sessionStorage.getItem("astra-splash-seen")==="1"){
+    if(splash)splash.remove();
+  }else{
+    sessionStorage.setItem("astra-splash-seen","1");
+    if(splash){
+      splash.addEventListener("click",function(){
+        splash.style.pointerEvents="none";});
+      setTimeout(function(){splash.style.transition="opacity .3s ease";
+        splash.style.opacity="0";splash.style.pointerEvents="none";},1300);
+      setTimeout(function(){if(splash.parentNode)splash.remove();},1700);
+    }
+  }
+}catch(e){}
+
+/* ---- 解鎖判定（含新版主線 ch01；舊判定漏新版進度） ---- */
+function readJSON(k){try{return JSON.parse(localStorage.getItem(k)||"null");}catch(e){return null;}}
+function playerName(){
+  var s=readJSON("astra-ink-share-save-v1");
+  return s&&s.player?String(s.player.name||""):"";
+}
+function callName(){
+  var s=readJSON("astra-ink-share-save-v1");
+  var p=s&&s.player?s.player:{};
+  return String(p.preferredNickname||p.name||"經紀人").replace(/^顧/,"")||"經紀人";
+}
+function ch1Done(){
+  var fo=readJSON("astra-first-orbit-v1");
+  if(fo&&fo.read&&fo.read.ch1)return true;
+  var s=readJSON("astra-ink-share-save-v1");
+  if(s&&s.story&&((Number(s.story.chapter)||1)>1||
+     (Number(s.story.unlocked)||1)>1||s.story.completed))return true;
+  var keys=["astra-storynew-progress-v1","astra-story-progress-v1"];
+  for(var i=0;i<keys.length;i++){
+    var p=readJSON(keys[i]);
+    var read=p&&(p.read||p.chapters||p.done);
+    if(Array.isArray(read)&&read.indexOf("ch01")>=0)return true;
+    if(p&&p.ch01&&(p.ch01.read||p.ch01.done))return true;
+  }
+  if(window.AstraStoryProgress){
+    try{var v=AstraStoryProgress.legacyView(localStorage);
+      if(v&&Array.isArray(v.read)&&v.read.indexOf("ch01")>=0)return true;
+    }catch(e){}
+  }
+  return false;
+}
+function isLocked(){return !!playerName()&&!ch1Done();}
+
+/* ---- 鎖定彈窗：底欄與主頁入口一律攔截，背景不可操作 ---- */
+var LOCK_CATS={interact:"探索",chat:"訊息",gacha:"抽卡",missions:"行程",collect:"收藏"};
+var LOCK_MH={map:"探索",chat:"訊息",gacha:"抽卡",missions:"行程",collect:"收藏"};
+var lastFocus=null;
+function closeLockModal(){
+  var m=document.getElementById("astra-lock-modal");
+  if(m)m.remove();
+  document.removeEventListener("keydown",lockKeys,true);
+  if(lastFocus&&lastFocus.focus)lastFocus.focus();
+}
+function lockKeys(e){
+  var m=document.getElementById("astra-lock-modal");
+  if(!m)return;
+  if(e.key==="Escape"){e.preventDefault();closeLockModal();return;}
+  if(e.key==="Tab"){
+    var btns=m.querySelectorAll("button");
+    if(!btns.length)return;
+    var first=btns[0],last=btns[btns.length-1];
+    if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+    else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+  }
+  /* 彈窗開啟時擋掉 Alt+數字等全域快捷鍵，避免繞過鎖定 */
+  if(e.altKey)e.preventDefault();
+}
+function openLockModal(name){
+  closeLockModal();
+  lastFocus=document.activeElement;
+  var m=document.createElement("div");
+  m.id="astra-lock-modal";m.setAttribute("role","dialog");
+  m.setAttribute("aria-modal","true");
+  m.setAttribute("aria-label",(name||"這個功能")+"尚未解鎖");
+  m.innerHTML='<div class="alm-card"><div aria-hidden="true" style="font-size:1.6rem">🔒</div>'+
+    "<h2>完成第一章後解鎖</h2>"+
+    "<p>「"+(name||"這個功能")+"」還沒打開。先去故事頁把第一章讀完，這裡就會解鎖。</p>"+
+    '<div class="alm-row"><button type="button" class="alm-close">知道了</button>'+
+    '<button type="button" class="alm-go">去讀主線</button></div></div>';
+  document.body.appendChild(m);
+  m.addEventListener("click",function(e){if(e.target===m)closeLockModal();});
+  m.querySelector(".alm-close").addEventListener("click",closeLockModal);
+  m.querySelector(".alm-go").addEventListener("click",function(){
+    closeLockModal();
+    var read=[];
+    try{var p=readJSON("astra-storynew-progress-v1");
+      if(p&&Array.isArray(p.read))read=p.read;}catch(e){}
+    location.href="story-new.html#"+(read.indexOf("ch00")>=0?"ch01":"ch00");
+  });
+  document.addEventListener("keydown",lockKeys,true);
+  m.querySelector(".alm-go").focus();
+}
+document.addEventListener("click",function(e){
+  if(!isLocked())return;
+  if(e.target.closest&&e.target.closest("#astra-lock-modal"))return;
+  var navBtn=e.target.closest?e.target.closest(".ly-nav button[data-cat]"):null;
+  if(navBtn&&LOCK_CATS[navBtn.dataset.cat]){
+    e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+    openLockModal(LOCK_CATS[navBtn.dataset.cat]);return;
+  }
+  var mh=e.target.closest?e.target.closest("#astra-main-home [data-mh]"):null;
+  if(mh&&LOCK_MH[mh.dataset.mh]){
+    e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+    openLockModal(LOCK_MH[mh.dataset.mh]);
+  }
+},true);
+document.addEventListener("keydown",function(e){
+  if(!isLocked()||!e.altKey)return;
+  var map={"2":"探索","3":"訊息","5":"抽卡","6":"行程","7":"收藏"};
+  if(map[e.key]){e.preventDefault();e.stopPropagation();openLockModal(map[e.key]);}
+},true);
+
+/* ---- 舊文案與入口名實（只改玩家可見文字節點） ---- */
+var TEXT_MAP=[
+  ["章節檢測報告","章節目錄"],
+  ["逐章字數與 85 分檢測結果","主線章節與閱讀進度"],
+  ["檢測報告","章節目錄"],
+  ["企劃助理","經紀人"],
+  ["新任企劃","經紀人"],
+  ["新人入職任務","經紀人任務"],["入職任務","經紀人任務"],["三新版主線","新版主線"],
+  ["新人入職指南","經紀人指南"],
+  ["重看新人教學","重看經紀人教學"],
+  ["新人工作證","經紀人工作證"],
+  ["希望被叫的稱呼","經紀人藝名"],
+  ["希望被叫","經紀人藝名"],
+  ["STAFF GUIDE 四步介紹","經紀人指南・四步介紹"],
+  ["舊版主線完成獎勵補發","主線獎勵補發"],
+  ["點燃黑夜，寫下星軌。We are ASTRA:INK！","ASTRA:INK"],
+  ["點燃黑夜，寫下星軌。大家好，我們是 ASTRA:INK！","大家好，我們是 ASTRA:INK。"],
+  ["ORBIT 同行，星光不墜！",""],
+  ["Chapter 01 — 《星光尚未抵達》・開始","主線・序章開始"],
+  ["Chapter 01 — 《星光尚未抵達》","主線・序章"],
+  ["下一步：序章","依進度接著讀"],
+  ["番外・VOL.01","特別活動・番外"],
+  ["回報問題・BUG","回報問題"]
+];
+var NAME_MAP={VIREN:"陸燼",SILAS:"白予澈",NOVA:"夏曜安",NOIR:"沈律衡"};
+function fixTextNode(t){
+  var v=t.nodeValue;
+  if(!v||!v.trim())return;
+  var orig=v;
+  for(var i=0;i<TEXT_MAP.length;i++)
+    if(v.indexOf(TEXT_MAP[i][0])>=0)v=v.split(TEXT_MAP[i][0]).join(TEXT_MAP[i][1]);
+  v=v.replace(/\b(VIREN|SILAS|NOVA|NOIR)\b/g,function(m){return NAME_MAP[m];});
+  if(v.indexOf("{name}")>=0)v=v.split("{name}").join(callName());
+  if(v.indexOf("{名字}")>=0)v=v.split("{名字}").join(callName());
+  if(v.indexOf("{藝名}")>=0)v=v.split("{藝名}").join(callName());
+  if(v!==orig)t.nodeValue=v;
+}
+var ENTRY_NAMES={chat:"訊息",music:"音樂",gacha:"抽卡",map:"探索",collect:"收藏",missions:"行程"};
+var emblem="data:image/svg+xml;utf8,"+encodeURIComponent(
+ '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">'+
+ '<rect width="96" height="96" fill="#17102c"/>'+
+ '<ellipse cx="48" cy="48" rx="36" ry="15" fill="none" stroke="#c9a86a" stroke-width="2" transform="rotate(-18 48 48)"/>'+
+ '<path fill="#e9dcc0" d="M48 22l4.5 12.5L65 36l-10 8.5 3 13L48 50l-10 7.5 3-13-10-8.5 12.5-1.5z"/></svg>');
+function scan(){
+  try{
+    var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{
+      acceptNode:function(n){
+        var p=n.parentElement;
+        if(!p)return NodeFilter.FILTER_REJECT;
+        var tag=p.tagName;
+        if(tag==="SCRIPT"||tag==="STYLE"||tag==="TEXTAREA"||tag==="INPUT")
+          return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }});
+    var nodes=[],n;
+    while((n=walker.nextNode()))nodes.push(n);
+    nodes.forEach(fixTextNode);
+    /* 工作證白底圖換深底金徽 */
+    document.querySelectorAll(".ob-photo img").forEach(function(img){
+      if(img.dataset.auditfix)return;
+      img.dataset.auditfix="1";img.src=emblem;img.alt="";
+    });
+    /* 六宮格名牌＋aria 名實 */
+    document.querySelectorAll("#astra-main-home .mh-six [data-mh]").forEach(function(el){
+      var name=ENTRY_NAMES[el.dataset.mh];
+      if(!name)return;
+      if(!el.querySelector(".auditfix-entry-name")){
+        var s=document.createElement("span");
+        s.className="auditfix-entry-name";s.textContent=name;
+        s.setAttribute("aria-hidden","true");el.appendChild(s);
+      }
+      var label=el.getAttribute("aria-label")||"";
+      if(label&&label.indexOf(name)!==0)
+        el.setAttribute("aria-label",name+"・"+label);
+    });
+    /* 故事大卡標籤依新版主線進度（點下去去 story-new，名實相符） */
+    var sub=document.querySelector('#astra-main-home [data-mh-sub="story"]');
+    if(sub){
+      var read=[];try{var pp=readJSON("astra-storynew-progress-v1");
+        if(pp&&Array.isArray(pp.read))read=pp.read;}catch(e){}
+      var titles=["序章","第一章","第二章","第三章","第四章","第五章","第六章",
+        "第七章","第八章","第九章","第十章","第十一章","第十二章"];
+      var label;
+      if(read.length>=13)label="主線已完成・重看章節";
+      else if(!read.length)label="主線・序章開始";
+      else label="主線・續"+titles[Math.min(read.length,12)];
+      if(sub.textContent!==label)sub.textContent=label;
+    }
+    /* 主頁開啟時底欄選中態同步到「主頁」 */
+    if(document.body.classList.contains("mh-open")){
+      document.querySelectorAll(".ly-nav button[data-cat]").forEach(function(b){
+        var on=b.dataset.cat==="main";
+        if(b.getAttribute("aria-pressed")!==String(on))
+          b.setAttribute("aria-pressed",String(on));
+        b.classList.toggle("ly-on",on);
+      });
+    }
+    var journey=document.querySelector('#astra-main-home [data-aef="journey"]');
+    if(journey&&!journey.getAttribute("aria-label"))
+      journey.setAttribute("aria-label","開啟完整體驗旅程，依主線進度接著下一步");
+  }catch(e){}
+}
+var q=false;
+new MutationObserver(function(){
+  if(q)return;q=true;
+  setTimeout(function(){q=false;scan();},400);
+}).observe(document.documentElement,{childList:true,subtree:true});
+document.addEventListener("DOMContentLoaded",scan);
+setTimeout(scan,800);setTimeout(scan,2200);
+
+/* ---- 取名防呆：名字只留1-2中文字（貼上全名自動去顧）、藝名只留中英1-12 ---- */
+document.addEventListener("input",function(e){
+  var el=e.target;
+  if(!el||el.tagName!=="INPUT")return;
+  var ph=el.getAttribute("placeholder")||"";
+  var label=el.getAttribute("aria-label")||"";
+  var v=el.value||"",nv=v;
+  if(ph.indexOf("顧｜請輸入名字")>=0||/姓氏固定為顧/.test(label)){
+    nv=v.replace(/[^\u4e00-\u9fff\u3400-\u4dbf]/g,"");
+    if(nv.length>1&&nv.charAt(0)==="顧")nv=nv.slice(1);
+    nv=nv.slice(0,2);
+  }else if(/經紀人藝名/.test(ph)||/經紀人藝名/.test(label)){
+    nv=v.replace(/[^\u4e00-\u9fff\u3400-\u4dbfA-Za-z]/g,"").slice(0,12);
+  }else return;
+  if(nv!==v){
+    var pos=Math.max(0,(el.selectionStart||nv.length)-(v.length-nv.length));
+    var setter=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,"value");
+    if(setter&&setter.set)setter.set.call(el,nv);else el.value=nv;
+    try{el.setSelectionRange(pos,pos);}catch(err){}
+    el.dispatchEvent(new Event("input",{bubbles:true}));
+  }
+},true);
+/* ---- 抽卡保底明示：機率/十連/50抽/跨池繼承/古風例外，常駐可見 ---- */
+function pityNote(){
+  var g=document.querySelector(".pg-gacha");
+  if(!g||document.getElementById("astra-pity-note"))return;
+  var d=document.createElement("div");
+  d.id="astra-pity-note";d.setAttribute("role","note");
+  d.style.cssText="margin:.6rem 0;padding:.7rem .9rem;border:1px solid rgba(201,168,106,.65);border-radius:1rem;background:rgba(10,12,26,.88);color:#f5efe4;font-size:.86rem;line-height:1.7";
+  d.textContent="機率與保底：SSR 3%・SR 17%・R 80%（古風池《月下江湖》無 R 卡，為 SSR 3%・SR 97%）；十連保底至少 1 張 SR 以上；累計 50 抽未出 SSR，第 50 抽保底 SSR，出 SSR 後保底計數歸零；保底計數跨卡池繼承、不因換池重置。單抽 100 星墨、十連 1000 星墨，餘額不足不能抽。";
+  var anchor=g.querySelector('[aria-label="星墨與保底進度"]');
+  if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(d,anchor.nextSibling);
+  else g.insertBefore(d,g.firstChild);
+}
+var pityQ=false;
+new MutationObserver(function(){if(pityQ)return;pityQ=true;setTimeout(function(){pityQ=false;pityNote();},350);})
+  .observe(document.documentElement,{childList:true,subtree:true});
+setTimeout(pityNote,900);
+
+window.AstraAuditFix={scan:scan,ch1Done:ch1Done,isLocked:isLocked,
+  openLockModal:openLockModal,closeLockModal:closeLockModal};
+})();

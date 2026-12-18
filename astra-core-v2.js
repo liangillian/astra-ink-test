@@ -57,7 +57,11 @@ function defaults() {
   });
   return {
     schema: 2, version: VERSION, migratedFrom: null, audit: [],
-    config: { affectionMax: 10000, thresholds: [0, 500, 1500, 3000, 5000, 7000, 8000, 9500], status: 'CANDIDATE_NOT_FINAL' },
+    /* 好感尺度與主存檔一致（affinity，羈絆等級 0/30/80/150/250/400）；
+       告白門檻單一來源 confessAffinity=100，與戀愛入口共用。候選值待平衡。 */
+    config: { affectionMax: 9999, confessAffinity: 100,
+      thresholds: [0, 30, 80, 100, 150, 250, 400, 650],
+      status: 'CANDIDATE_NOT_FINAL' },
     knowledge: { hotelFamily: { player: true, lujin: true, baiyuche: true, shenluheng: false, xiayaoan: false, public: false },
                  auntRelation: { player: true, lujin: false, baiyuche: false, shenluheng: false, xiayaoan: false, public: false },
                  dormSource: { player: true, lujin: false, baiyuche: false, shenluheng: false, xiayaoan: false, public: false } },
@@ -73,8 +77,14 @@ function merge(base, extra) {
   });
   return base;
 }
+var STAGE_NAMES = ['初始關係', '熟悉', '信任', '告白資格',
+  '只給你看的一面', '軌道上的同行者', '命定的星軌', '深度羈絆'];
+function confessThreshold(state) {
+  var v = state && state.config && Number(state.config.confessAffinity);
+  return v > 0 ? v : defaults().config.confessAffinity;
+}
 function stageFor(value, thresholds) {
-  var names = ['初始關係', '熟悉', '信任', '心動', '曖昧', '告白資格', '戀人', '深度羈絆'];
+  var names = STAGE_NAMES;
   var i = 0; (thresholds || defaults().config.thresholds).forEach(function (t, idx) { if (value >= t) i = idx; });
   return names[i];
 }
@@ -85,6 +95,13 @@ function canKnow(state, topic, who) {
 /* Confession is a state machine; never auto-accepts, rejection never locks or deducts. */
 function confess(state, memberId, choice, dateStr) {
   var w = state.worldlines[memberId]; if (!w) throw new Error('unknown member');
+  /* 門檻與戀愛入口一致：好感未達 confessAffinity 不能接受告白，
+     狀態不變（defer/reject 不受門檻限制，拒絕不扣分不封鎖） */
+  if (choice === 'accept' && (Number(w.affection) || 0) < confessThreshold(state)) {
+    w.confessBlocked = confessThreshold(state) - (Number(w.affection) || 0);
+    return w;
+  }
+  delete w.confessBlocked;
   if (choice === 'accept') { w.confession = 'accepted'; w.stage = 'lover'; w.anniversary = dateStr || null; }
   else if (choice === 'defer') { w.confession = 'deferred'; }
   else if (choice === 'reject') { w.confession = 'rejected_reopenable'; }
@@ -103,7 +120,8 @@ function fixNames(text) {
   return out;
 }
 var api = { VERSION: VERSION, MEMBERS: MEMBERS, CITIES: CITIES, CHAPTERS: CHAPTERS, ARCHIVE: ARCHIVE, HEART: HEART,
-  defaults: defaults, merge: merge, stageFor: stageFor, canKnow: canKnow, confess: confess, addMemory: addMemory, fixNames: fixNames,
+  defaults: defaults, merge: merge, stageFor: stageFor, STAGE_NAMES: STAGE_NAMES,
+  confessThreshold: confessThreshold, canKnow: canKnow, confess: confess, addMemory: addMemory, fixNames: fixNames,
   open: function () {} /* browser layer replaces with real panel opener */ };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 global.AstraCore = api;
@@ -113,6 +131,14 @@ if (typeof document === 'undefined') return;
 function load() {
   var d = defaults();
   try { merge(d, JSON.parse(localStorage.getItem(KEY) || 'null')); } catch (e) {}
+  /* 舊尺度 config（門檻千級）遷移到主存檔好感尺度，關係狀態不動 */
+  if (!d.config || !Array.isArray(d.config.thresholds) ||
+      d.config.thresholds.some(function (x) { return x >= 1000; }) ||
+      !(Number(d.config.confessAffinity) > 0)) {
+    d.config = defaults().config;
+    d.audit.push({ at: new Date().toISOString(),
+      action: 'config-affection-scale-migrate' });
+  }
   if (!d.migratedFrom) {
     try {
       var units = JSON.parse(localStorage.getItem('astra-units-v1') || 'null');
@@ -184,9 +210,13 @@ function render() {
   } else if (cur === 'romance') {
     var m = MEMBERS.filter(function (x) { return x.id === curMember; })[0], w = S.worldlines[curMember];
     b.innerHTML = '<div class="ac-tabs">' + MEMBERS.map(function (x) { return '<button class="ac-tab' + (curMember === x.id ? ' on' : '') + '" data-m="' + x.id + '">' + x.name + '</button>'; }).join('') + '</div>' +
-      '<div class="ac-box"><h3>' + m.name + '｜' + m.core + '</h3><p class="ac-muted">告白篇《' + m.confession + '》｜約會方向：' + m.dateSpot + '<br>目前世界線：' + esc(S.currentWorldline) + '｜關係：' + esc(w.confession) + (w.anniversary ? '｜紀念日 ' + esc(w.anniversary) : '') + '<br>好感 ' + w.affection + ' / ' + S.config.affectionMax + '（候選門檻，未定案）｜階段 ' + stageFor(w.affection, S.config.thresholds) + '</p>' +
-      '<p class="ac-muted">告白須綜合主線、個人故事與玩家意願，不因數值自動交往；拒絕不扣分、不封鎖。</p>' +
-      '<button class="ac-act" data-confess="accept">接受告白（測試）</button><button class="ac-act" data-confess="defer">需要時間</button><button class="ac-act" data-confess="reject">維持原本關係</button>' +
+      '<div class="ac-box"><h3>' + m.name + '｜' + m.core + '</h3><p class="ac-muted">告白篇《' + m.confession + '》｜約會方向：' + m.dateSpot + '<br>目前世界線：' + esc(S.currentWorldline) + '｜關係：' + esc(w.confession) + (w.anniversary ? '｜紀念日 ' + esc(w.anniversary) : '') + '<br>好感 ' + w.affection + '（告白門檻 ' + confessThreshold(S) + '，候選值未定案）｜階段 ' + stageFor(w.affection, S.config.thresholds) + '</p>' +
+      '<p class="ac-muted">告白須綜合主線、個人故事與玩家意願，不因數值自動交往；拒絕不扣分、不封鎖。' +
+      ((Number(w.affection) || 0) < confessThreshold(S)
+        ? '距離告白階段還差 ' + (confessThreshold(S) - (Number(w.affection) || 0)) + ' 好感。' : '') + '</p>' +
+      '<button class="ac-act" data-confess="accept"' +
+      ((Number(w.affection) || 0) < confessThreshold(S) ? ' disabled' : '') +
+      '>接受告白</button><button class="ac-act" data-confess="defer">需要時間</button><button class="ac-act" data-confess="reject">維持原本關係</button>' +
       '<button class="ac-act" id="ac-switch">切到此世界線</button></div>' +
       '<div class="ac-box"><h4>AI 記憶（此世界線獨立）</h4><p class="ac-muted">共 ' + w.memory.length + ' 筆，只屬於' + m.name + '世界線，不與其他成員互讀。</p><textarea id="ac-mem" rows="2" placeholder="記下一件共同經歷"></textarea><button class="ac-act" id="ac-addmem">加入記憶</button></div>';
     b.querySelectorAll('[data-m]').forEach(function (x) { x.onclick = function () { curMember = x.dataset.m; render(); }; });
@@ -199,9 +229,10 @@ function render() {
   } else if (cur === 'producer') {
     b.innerHTML = '<div class="ac-box"><h3>製作人工具（本機測試版）</h3><p class="ac-muted">伺服器後台權限與營運控制仍待施工；此處只管理本機測試設定，不影響正式服與其他玩家。</p>' +
       '<label>好感上限（候選）<input id="ac-max" type="number" value="' + S.config.affectionMax + '"></label>' +
+      '<label>告白門檻好感（候選，與戀愛入口共用）<input id="ac-confess" type="number" value="' + confessThreshold(S) + '"></label>' +
       '<button class="ac-act" id="ac-savecfg">儲存設定</button><button class="ac-act" id="ac-export">匯出核心資料 JSON</button>' +
       '<p class="ac-muted">審計紀錄 ' + S.audit.length + ' 筆；知情權限：酒店家世公開=' + canKnow(S, 'hotelFamily', 'public') + '，姑姑關係公開=' + canKnow(S, 'auntRelation', 'public') + '（揭露前不提前顯示）。</p></div>';
-    b.querySelector('#ac-savecfg').onclick = function () { var v = parseInt(b.querySelector('#ac-max').value, 10); if (v > 0) { S.config.affectionMax = v; S.audit.push({ at: new Date().toISOString(), action: 'config-affectionMax', value: v }); save(); render(); } };
+    b.querySelector('#ac-savecfg').onclick = function () { var v = parseInt(b.querySelector('#ac-max').value, 10); var c = parseInt(b.querySelector('#ac-confess').value, 10); if (v > 0) S.config.affectionMax = v; if (c > 0) { S.config.confessAffinity = c; S.config.thresholds[3] = c; } S.audit.push({ at: new Date().toISOString(), action: 'config-affection', value: v, confessAffinity: S.config.confessAffinity }); save(); render(); };
     b.querySelector('#ac-export').onclick = function () {
       var blob = new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' });
       var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'astra-core-v2-export.json'; a.click(); URL.revokeObjectURL(a.href);
