@@ -323,6 +323,12 @@ setTimeout(scan,800);setTimeout(scan,2200);
 
 /* ---- 取名防呆：名字只留1-2中文字（貼上全名自動去顧）、藝名中英1-12 ---- */
 /* 藝名允許中文與英文字母（全形英文自動轉半形）；組字中不攔截，避免 iOS 中文鍵盤打英文被清掉 */
+/* 統一規則（與 index.html 五處表單同一 regex）：名字 /^[\p{Script=Han}]{1,2}$/u、
+   藝名 /^[\p{Script=Han}A-Za-z]{1,12}$/u。過濾字集同為 Script=Han，
+   含擴充A（U+3400–U+4DBF）等所有漢字，不再用較窄的 \u4e00-\u9fff 範圍，
+   避免合法名字在某表單被擋、另一表單通過。 */
+var ASTRA_NAME_RE=/^[\p{Script=Han}]{1,2}$/u;
+var ASTRA_STAGE_RE=/^[\p{Script=Han}A-Za-z]{1,12}$/u;
 function cleanNameInput(e){
   if(e.isComposing)return;
   var el=e.target;
@@ -335,13 +341,13 @@ function cleanNameInput(e){
   var isName=!isStage&&(ph.indexOf("請輸入名字")>=0||label.indexOf("經紀人姓名")>=0||
     el.getAttribute("data-anf")==="name"||el.id==="au-name");
   if(isName){
-    nv=v.replace(/[^\u4e00-\u9fff\u3400-\u4dbf]/g,"");
-    if(nv.length>1&&nv.charAt(0)==="顧")nv=nv.slice(1);
-    nv=nv.slice(0,2);
+    nv=v.replace(/[^\p{Script=Han}]/gu,"");
+    if(Array.from(nv).length>1&&nv.charAt(0)==="顧")nv=nv.slice(1);
+    nv=Array.from(nv).slice(0,2).join("");
   }else if(isStage){
     nv=v.replace(/[\uff21-\uff3a\uff41-\uff5a]/g,function(c){
       return String.fromCharCode(c.charCodeAt(0)-0xfee0);});
-    nv=nv.replace(/[^\u4e00-\u9fff\u3400-\u4dbfA-Za-z]/g,"").slice(0,12);
+    nv=Array.from(nv.replace(/[^\p{Script=Han}A-Za-z]/gu,"")).slice(0,12).join("");
   }else return;
   if(nv!==v){
     var pos=Math.max(0,(el.selectionStart||nv.length)-(v.length-nv.length));
@@ -574,5 +580,6 @@ window.AstraAuditFix={scan:scan,ch1Done:ch1Done,isLocked:isLocked,
   openLockModal:openLockModal,closeLockModal:closeLockModal,
   dedupeRegistration:dedupeRegistration,gachaHint:gachaHint,
   gachaHintText:gachaHintText,maskLockedOffers:maskLockedOffers,
-  offerLocked:offerLocked,mergeLedgerSave:mergeLedgerSave};
+  offerLocked:offerLocked,mergeLedgerSave:mergeLedgerSave,
+  cleanNameInput:cleanNameInput,nameRe:ASTRA_NAME_RE,stageRe:ASTRA_STAGE_RE};
 })();

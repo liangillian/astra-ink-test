@@ -26,6 +26,9 @@
        未達標顯示還差多少，不再是無條件測試按鈕；告白狀態寫回
        astra-core-v2 worldlines（與星墨日常約會、AI 世界線隔離共用），
        core 的 affection 鏡像主存檔好感，不再各算各的。
+     - 世界線依玩家隔離（romanceOwner，改名接續、換人封存不串檔，
+       上雲副本剔除他人世界線）；交往只改該成員世界線，不動主存檔
+       資源/通告/其他團員，visibility 預設 private 不自動公開。
    6 經紀邀約週刷新／預算週期／主線串接：
      - 邀約以台北時間週一為週界刷新：跨週把上週決定封存進
        offerHistory、清空本週決定；預算每週核發候選 +30（上限 999），
@@ -209,6 +212,7 @@ function collectSyncData(storage, curKey) {
     if (curKey && suffix != null && suffix !== curKey) continue;
     var v = storage.getItem(k);
     if (k.indexOf(CHAT_PREFIX) === 0) v = stripPrivateChat(v);
+    if (curKey && k === 'astra-core-v2') v = stripOtherOwnersCore(v, curKey);
     if (curKey && k === 'astra-storynew-pending-rewards-v1') {
       try {
         var q = JSON.parse(v || '[]');
@@ -331,6 +335,93 @@ function affinityStage(aff) {
   if (aff > 0) return '剛認識不久，保持客氣';
   return '還不熟，公事公辦';
 }
+/* --- 戀愛 core 純邏輯（node 可測，瀏覽器層共用同一份） --- */
+/* 告白門檻單一來源：core config.confessAffinity（預設 100） */
+function confessThresholdFrom(core) {
+  var v = core && core.config && Number(core.config.confessAffinity);
+  return v > 0 ? v : CONFESS_AFFINITY;
+}
+/* 戀愛入口讀主存檔（同一玩家資料來源）：好感＝主存檔 affinity、
+   熟悉度＝該玩家聊天 fam、告白狀態＝core 該成員世界線。
+   只讀不寫，不動資源/通告/其他團員。 */
+function romanceDataFrom(save, chat, core) {
+  save = isObj(save) ? save : {};
+  chat = isObj(chat) ? chat : {};
+  core = isObj(core) ? core : {};
+  var threshold = confessThresholdFrom(core);
+  return MEMBERS.map(function (m) {
+    var aff = save.members && save.members[m.main] &&
+      typeof save.members[m.main].affinity === 'number'
+      ? save.members[m.main].affinity : 0;
+    var fam = chat.fam && Number(chat.fam[m.main]) || 0;
+    var wl = core.worldlines && core.worldlines[m.core] || {};
+    return {
+      core: m.core, main: m.main, name: m.name, coreLine: m.coreLine,
+      affinity: aff, fam: fam, stage: affinityStage(aff),
+      confession: wl.confession || 'none',
+      anniversary: wl.anniversary || null,
+      /* 交往不自動公開：visibility 預設 private，公開規則待蓮定案 */
+      visibility: wl.visibility || 'private',
+      isPublic: wl.visibility === 'public',
+      eligible: aff >= threshold
+    };
+  });
+}
+/* 告白寫入 core（就地修改 core）：只鏡像該成員好感、只改該成員
+   世界線與目前世界線指標；不寫主存檔（資源/通告/其他團員權益
+   不受交往影響）、不改 visibility（不自動公開）。
+   coreConfess＝AstraCore.confess（門檻把關）；未載入時用同門檻 fallback。 */
+function confessCore(core, memberCore, choice, affinity, today, coreConfess) {
+  if (!isObj(core) || !isObj(core.worldlines) ||
+      !isObj(core.worldlines[memberCore]))
+    return { ok: false, reason: 'no-core' };
+  var w = core.worldlines[memberCore];
+  w.affection = affinity;
+  if (coreConfess) {
+    var after = coreConfess(core, memberCore, choice, today);
+    if (choice === 'accept' && after && after.confessBlocked)
+      return { ok: false, reason: 'blocked', worldline: w };
+  } else if (choice === 'accept' &&
+             affinity < confessThresholdFrom(core)) {
+    return { ok: false, reason: 'blocked', worldline: w };
+  } else if (choice === 'accept') {
+    w.confession = 'accepted'; w.stage = 'lover'; w.anniversary = today;
+  } else if (choice === 'defer') w.confession = 'deferred';
+  else if (choice === 'reject') w.confession = 'rejected_reopenable';
+  else return { ok: false, reason: 'unknown-choice' };
+  if (!w.visibility) w.visibility = 'private';
+  if (choice === 'accept') core.currentWorldline = memberCore;
+  if (!Array.isArray(core.audit)) core.audit = [];
+  core.audit.push({ at: new Date().toISOString(),
+    action: 'confession-' + choice, member: memberCore,
+    via: 'romance-entry' });
+  return { ok: true, worldline: w };
+}
+/* 上雲/備份的 core 副本只帶目前玩家的戀愛世界線：封存的其他玩家
+   世界線（worldlinesByOwner）不離開裝置；目前世界線若屬他人，
+   換成自己封存的那份，沒有就整段剔除，不把別人的交往上傳到
+   自己的帳號。本機原檔不動。 */
+function stripOtherOwnersCore(raw, curKey) {
+  try {
+    var s = JSON.parse(raw);
+    if (!isObj(s)) return raw;
+    var stash = isObj(s.worldlinesByOwner)
+      ? s.worldlinesByOwner[curKey] : null;
+    if (s.romanceOwner && s.romanceOwner !== curKey) {
+      if (stash && isObj(stash.worldlines)) {
+        s.worldlines = stash.worldlines;
+        s.currentWorldline = stash.currentWorldline || 'common';
+        s.romanceOwner = curKey;
+      } else {
+        delete s.worldlines;
+        delete s.currentWorldline;
+        delete s.romanceOwner;
+      }
+    }
+    delete s.worldlinesByOwner;
+    return JSON.stringify(s);
+  } catch (e) { return raw; }
+}
 
 var api = {
   playerKeyFor: playerKeyFor, mergeChatStores: mergeChatStores,
@@ -342,6 +433,9 @@ var api = {
   advanceManagementWeek: advanceManagementWeek,
   careerStageFromRead: careerStageFromRead, offerLockReason: offerLockReason,
   storyProgressText: storyProgressText, affinityStage: affinityStage,
+  confessThresholdFrom: confessThresholdFrom,
+  romanceDataFrom: romanceDataFrom, confessCore: confessCore,
+  stripOtherOwnersCore: stripOtherOwnersCore,
   MEMBERS: MEMBERS, CONFESS_AFFINITY: CONFESS_AFFINITY,
   WEEKLY_BUDGET_GRANT: WEEKLY_BUDGET_GRANT, OFFER_UNLOCK: OFFER_UNLOCK
 };
@@ -809,30 +903,34 @@ function confessThreshold() {
   var core = coreState();
   if (global.AstraCore && global.AstraCore.confessThreshold)
     return global.AstraCore.confessThreshold(core);
-  var v = core && core.config && Number(core.config.confessAffinity);
-  return v > 0 ? v : CONFESS_AFFINITY;
+  return confessThresholdFrom(core);
+}
+/* 世界線玩家隔離：換玩家（改名除外，身分註冊表歷來名字視為同一人）
+   時把前一位的戀愛世界線封存、新開/還原目前玩家的，不串檔。
+   在 tick 與所有戀愛讀寫前執行，其他模組讀到的也是目前玩家的。 */
+function reconcileRomanceOwner() {
+  var core = coreState();
+  if (!isObj(core) || !global.AstraCore ||
+      !global.AstraCore.ensureRomanceOwner) return core;
+  var reg = readJSON(IDENTITY_KEY);
+  var known = ((reg && reg.names) || []).map(function (n) {
+    return playerKeyFor(n);
+  });
+  var before = core.romanceOwner;
+  var res = global.AstraCore.ensureRomanceOwner(
+    core, playerKeyFor(playerName()), known);
+  if (res.switched || res.adopted || core.romanceOwner !== before) {
+    try { LS.setItem('astra-core-v2', JSON.stringify(core)); } catch (e) {}
+  }
+  return core;
 }
 function romanceData() {
-  var save = mainSave() || {};
   var chat = readJSON(CHAT_PREFIX + playerKeyFor(playerName())) || {};
-  var core = coreState() || {};
-  return MEMBERS.map(function (m) {
-    var aff = save.members && save.members[m.main] &&
-      typeof save.members[m.main].affinity === 'number'
-      ? save.members[m.main].affinity : 0;
-    var fam = chat.fam && Number(chat.fam[m.main]) || 0;
-    var wl = core.worldlines && core.worldlines[m.core] || {};
-    return {
-      core: m.core, main: m.main, name: m.name, coreLine: m.coreLine,
-      affinity: aff, fam: fam, stage: affinityStage(aff),
-      confession: wl.confession || 'none',
-      anniversary: wl.anniversary || null,
-      eligible: aff >= confessThreshold()
-    };
-  });
+  return romanceDataFrom(mainSave() || {}, chat, coreState() || {});
 }
 /* core affection 鏡像主存檔好感，讓星墨日常/AI 世界線讀同一份 */
 function syncCoreAffinity() {
+  reconcileRomanceOwner();
   var core = coreState();
   if (!isObj(core) || !isObj(core.worldlines)) return;
   var changed = false;
@@ -847,6 +945,7 @@ function syncCoreAffinity() {
   }
 }
 function confess(memberCore, choice) {
+  reconcileRomanceOwner();
   var data = romanceData().filter(function (r) { return r.core === memberCore; })[0];
   if (!data) return '找不到這位成員。';
   if (choice === 'accept' && !data.eligible)
@@ -855,24 +954,12 @@ function confess(memberCore, choice) {
   if (!isObj(core) || !isObj(core.worldlines) || !isObj(core.worldlines[memberCore]))
     return '先去星墨日常走走，之後再回來這裡。';
   var today = new Date(Date.now() + 288e5).toISOString().slice(0, 10);
-  /* 先鏡像好感再走 core 門檻，兩邊同尺度不誤擋 */
-  if (isObj(core.worldlines[memberCore]))
-    core.worldlines[memberCore].affection = data.affinity;
-  if (global.AstraCore && global.AstraCore.confess) {
-    var wAfter = global.AstraCore.confess(core, memberCore, choice, today);
-    if (choice === 'accept' && wAfter && wAfter.confessBlocked)
-      return '和' + data.name + '還沒走到那一步，慢慢來。';
-  } else {
-    var w = core.worldlines[memberCore];
-    if (choice === 'accept') {
-      w.confession = 'accepted'; w.stage = 'lover'; w.anniversary = today;
-    } else if (choice === 'defer') w.confession = 'deferred';
-    else w.confession = 'rejected_reopenable';
-  }
-  if (choice === 'accept') core.currentWorldline = memberCore;
-  if (!Array.isArray(core.audit)) core.audit = [];
-  core.audit.push({ at: new Date().toISOString(),
-    action: 'confession-' + choice, member: memberCore, via: 'romance-entry' });
+  /* 純邏輯 confessCore：鏡像好感走 core 門檻，只改該成員世界線，
+     不寫主存檔、不自動公開；被門檻擋下不落盤 */
+  var res = confessCore(core, memberCore, choice, data.affinity, today,
+    global.AstraCore && global.AstraCore.confess);
+  if (!res.ok)
+    return '和' + data.name + '還沒走到那一步，慢慢來。';
   try { LS.setItem('astra-core-v2', JSON.stringify(core)); } catch (e) {}
   syncCoreAffinity();
   if (choice === 'accept')
@@ -912,7 +999,7 @@ function renderRomance() {
       : '感情還在慢慢累積。一起工作、聊天、度過日常，關係會自然變近。') +
     '</p>' +
     (cur.confession === 'accepted'
-      ? '<p class="ag4-muted">約會與紀念日可在「星墨日常・約會與紀念日」查看。</p>'
+      ? '<p class="ag4-muted">約會與紀念日可在「星墨日常・約會與紀念日」查看。這是只屬於你們兩個人的事，不會自動公開。</p>'
       : '<button type="button" class="ag4-act" data-confess="accept"' +
         (cur.eligible ? '' : ' disabled') + '>接受告白</button>' +
         '<button type="button" class="ag4-act" data-confess="defer">需要時間</button>' +
@@ -1054,6 +1141,7 @@ function tick(initial) {
       reconcileIdentity(!!initial);
     wrapManagement();
     syncManagement();
+    reconcileRomanceOwner();
     injectRomanceEntry();
   } catch (e) {}
 }

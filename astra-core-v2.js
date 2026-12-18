@@ -53,7 +53,9 @@ var NPCS = [['裴靜嵐', '創辦人兼董事長'], ['周明修', '總經理'], 
 function defaults() {
   var wl = {};
   MEMBERS.forEach(function (m) {
-    wl[m.id] = { affection: 0, bond: 0, stage: 'initial', confession: 'none', anniversary: null, dates: [], heartUnlocked: 0, memory: [], nickname: '' };
+    /* visibility 預設 private：交往不自動公開，公開與否待蓮定規則後
+       由玩家明確選擇，告白流程永遠不改 visibility。 */
+    wl[m.id] = { affection: 0, bond: 0, stage: 'initial', confession: 'none', anniversary: null, dates: [], heartUnlocked: 0, memory: [], nickname: '', visibility: 'private' };
   });
   return {
     schema: 2, version: VERSION, migratedFrom: null, audit: [],
@@ -61,10 +63,17 @@ function defaults() {
        告白門檻單一來源 confessAffinity=100，與戀愛入口共用。候選值待平衡。 */
     config: { affectionMax: 9999, confessAffinity: 100,
       thresholds: [0, 30, 80, 100, 150, 250, 400, 650],
+      /* 選項好感數值未定案：可配置占位，null＝不套用、不外露，
+         與 storynew CHOICE_EFFECTS 同為 PENDING，待蓮定案才填。 */
+      choiceEffects: { status: 'PENDING_未定案', affinityPerChoice: null },
       status: 'CANDIDATE_NOT_FINAL' },
     knowledge: { hotelFamily: { player: true, lujin: true, baiyuche: true, shenluheng: false, xiayaoan: false, public: false },
                  auntRelation: { player: true, lujin: false, baiyuche: false, shenluheng: false, xiayaoan: false, public: false },
                  dormSource: { player: true, lujin: false, baiyuche: false, shenluheng: false, xiayaoan: false, public: false } },
+    /* 戀愛世界線依玩家隔離：romanceOwner＝目前 worldlines 的擁有者
+       （playerKeyFor 名字鍵）；換玩家時舊的封存進 worldlinesByOwner，
+       不串給新玩家、切回原玩家原樣還原，不刪除任何人的紀錄。 */
+    romanceOwner: null, worldlinesByOwner: {},
     currentWorldline: 'common', worldlines: wl,
     archiveUnlocked: [], life: { work: {}, life: {}, bond: {} }, producer: { flags: {} }
   };
@@ -92,9 +101,78 @@ function canKnow(state, topic, who) {
   var t = state && state.knowledge && state.knowledge[topic];
   return !!(t && t[who]);
 }
-/* Confession is a state machine; never auto-accepts, rejection never locks or deducts. */
+function isObj(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
+/* 與 index/gap456 既有 playerKeyFor 同一演算法（改名產生不同鍵）；
+   astra-romance-core.test.js 驗證兩邊一致，避免隔離鍵分岔。 */
+function playerKeyFor(name) {
+  name = String(name || '').trim();
+  if (!name) return 'guest';
+  var h = 0;
+  for (var i = 0; i < name.length; i++) h = ((h << 5) - h + name.charCodeAt(i)) | 0;
+  return 'p' + (h >>> 0).toString(36) + '-' + encodeURIComponent(name).slice(0, 24);
+}
+function normalizeWorldlines(state) {
+  if (!isObj(state.worldlines)) state.worldlines = defaults().worldlines;
+  var fresh = defaults().worldlines;
+  MEMBERS.forEach(function (m) {
+    if (!isObj(state.worldlines[m.id])) state.worldlines[m.id] = fresh[m.id];
+    if (!state.worldlines[m.id].visibility)
+      state.worldlines[m.id].visibility = 'private';
+  });
+}
+/* 世界線玩家隔離（就地修改 state）：同玩家/改名（knownOwnerKeys 含
+   歷來名字鍵）原樣接續；換玩家封存舊的、還原或新開目前玩家的，
+   其他欄位（紀事/設定/知情）不動。舊存檔無 romanceOwner 時由目前
+   玩家接續既有世界線（不清空、不猜是誰的）。 */
+function ensureRomanceOwner(state, ownerKey, knownOwnerKeys) {
+  if (!isObj(state) || !ownerKey) return { switched: false, adopted: false };
+  if (!isObj(state.worldlinesByOwner)) state.worldlinesByOwner = {};
+  normalizeWorldlines(state);
+  if (!state.romanceOwner) {
+    state.romanceOwner = ownerKey;
+    return { switched: false, adopted: true };
+  }
+  if (state.romanceOwner === ownerKey ||
+      (knownOwnerKeys || []).indexOf(state.romanceOwner) >= 0) {
+    state.romanceOwner = ownerKey;
+    return { switched: false, adopted: false };
+  }
+  state.worldlinesByOwner[state.romanceOwner] = {
+    worldlines: state.worldlines,
+    currentWorldline: state.currentWorldline || 'common' };
+  var stash = state.worldlinesByOwner[ownerKey];
+  if (stash && isObj(stash.worldlines)) {
+    state.worldlines = stash.worldlines;
+    state.currentWorldline = stash.currentWorldline || 'common';
+    delete state.worldlinesByOwner[ownerKey];
+  } else {
+    state.worldlines = defaults().worldlines;
+    state.currentWorldline = 'common';
+  }
+  state.romanceOwner = ownerKey;
+  normalizeWorldlines(state);
+  return { switched: true, adopted: false };
+}
+/* 選項好感：數值未定案（affinityPerChoice=null）一律不套用；
+   蓮定案填入數字/對照表後才依設定加減（夾在 0..affectionMax）。 */
+function applyChoiceEffect(state, memberId, choiceId) {
+  var cfg = state && state.config && state.config.choiceEffects;
+  var table = cfg && cfg.affinityPerChoice;
+  if (table == null)
+    return { applied: false, status: (cfg && cfg.status) || 'PENDING_未定案' };
+  var delta = typeof table === 'number' ? table : Number(table[choiceId]);
+  var w = state.worldlines && state.worldlines[memberId];
+  if (!w || !isFinite(delta)) return { applied: false, status: 'NO_EFFECT' };
+  var max = Number(state.config.affectionMax) || 9999;
+  w.affection = Math.max(0, Math.min(max, (Number(w.affection) || 0) + delta));
+  return { applied: true, delta: delta, affection: w.affection };
+}
+/* Confession is a state machine; never auto-accepts, rejection never locks or deducts.
+   只改該成員自己的世界線：不動其他團員、不動資源/通告（那些不在
+   core 內，本函式也不寫主存檔）、不自動公開（visibility 不變）。 */
 function confess(state, memberId, choice, dateStr) {
   var w = state.worldlines[memberId]; if (!w) throw new Error('unknown member');
+  if (!w.visibility) w.visibility = 'private';
   /* 門檻與戀愛入口一致：好感未達 confessAffinity 不能接受告白，
      狀態不變（defer/reject 不受門檻限制，拒絕不扣分不封鎖） */
   if (choice === 'accept' && (Number(w.affection) || 0) < confessThreshold(state)) {
@@ -122,6 +200,8 @@ function fixNames(text) {
 var api = { VERSION: VERSION, MEMBERS: MEMBERS, CITIES: CITIES, CHAPTERS: CHAPTERS, ARCHIVE: ARCHIVE, HEART: HEART,
   defaults: defaults, merge: merge, stageFor: stageFor, STAGE_NAMES: STAGE_NAMES,
   confessThreshold: confessThreshold, canKnow: canKnow, confess: confess, addMemory: addMemory, fixNames: fixNames,
+  playerKeyFor: playerKeyFor, ensureRomanceOwner: ensureRomanceOwner,
+  applyChoiceEffect: applyChoiceEffect,
   open: function () {} /* browser layer replaces with real panel opener */ };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 global.AstraCore = api;
@@ -149,6 +229,28 @@ function load() {
 }
 var S = load();
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+/* 戀愛入口與主存檔同一資料來源：好感讀主存檔 members[英文id].affinity
+   鏡像進 core（不各算各的）；開啟面板前先重讀 core（gap456 可能剛
+   做完換玩家隔離）並確認世界線擁有者，避免舊玩家狀態被覆寫回去。 */
+var MAIN_ID = { lujin: 'viren', baiyuche: 'silas', xiayaoan: 'nova', shenluheng: 'noir' };
+function readStored(key) {
+  try { var v = localStorage.getItem(key); return v ? JSON.parse(v) : null; }
+  catch (e) { return null; }
+}
+function syncRomanceFromMain() {
+  S = load();
+  var main = readStored('astra-ink-share-save-v1') || {};
+  var name = (main.player && String(main.player.name || '').trim()) || '';
+  var reg = readStored('astra-identity-v1');
+  var known = ((reg && reg.names) || []).map(function (n) { return playerKeyFor(n); });
+  ensureRomanceOwner(S, playerKeyFor(name), known);
+  MEMBERS.forEach(function (m) {
+    var rec = main.members && main.members[MAIN_ID[m.id]];
+    if (rec && typeof rec.affinity === 'number')
+      S.worldlines[m.id].affection = rec.affinity;
+  });
+  save();
+}
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
 var css = document.createElement('style');
@@ -175,7 +277,7 @@ btn.setAttribute('aria-label', '開啟新版核心：主線、星墨日常、紀
 var panel = document.createElement('div'); panel.id = 'ac-panel'; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'ASTRA:INK 新版核心');
 panel.innerHTML = '<div id="ac-card"><div id="ac-head"><div><h2 style="margin:0">ASTRA:INK 新版核心</h2><div class="ac-muted">陪他們從招募走到出道，日常與紀事都在這裡</div></div><button id="ac-close">關閉</button></div><div class="ac-tabs" id="ac-tabs"></div><div id="ac-body"></div></div>';
 document.body.appendChild(btn); document.body.appendChild(panel);
-function openPanel() { panel.style.display = 'flex'; render(); }
+function openPanel() { syncRomanceFromMain(); panel.style.display = 'flex'; render(); }
 api.open = openPanel; global.AstraCore = api;
 btn.onclick = openPanel;
 panel.querySelector('#ac-close').onclick = function () { panel.style.display = 'none'; };
@@ -211,8 +313,12 @@ function render() {
       boxes(MEMBERS.map(function (m) { return [m.name, '已解鎖 ' + S.worldlines[m.id].heartUnlocked + ' / ' + HEART[m.id].length + ' 節點']; }));
   } else if (cur === 'romance') {
     var m = MEMBERS.filter(function (x) { return x.id === curMember; })[0], w = S.worldlines[curMember];
+    /* 玩家可見文字不外露內部數值/狀態碼：只給階段與關係的自然說法 */
+    var relText = { accepted: '正式交往中', deferred: '告白先擱置，慢慢來',
+      rejected_reopenable: '維持原本關係（可再談）' }[w.confession] || '尚未告白';
     b.innerHTML = '<div class="ac-tabs">' + MEMBERS.map(function (x) { return '<button class="ac-tab' + (curMember === x.id ? ' on' : '') + '" data-m="' + x.id + '">' + x.name + '</button>'; }).join('') + '</div>' +
-      '<div class="ac-box"><h3>' + m.name + '｜' + m.core + '</h3><p class="ac-muted">約會方向：' + m.dateSpot + '<br>目前世界線：' + esc(S.currentWorldline) + '｜關係：' + esc(w.confession) + (w.anniversary ? '｜紀念日 ' + esc(w.anniversary) : '') + '<br>好感 ' + w.affection + '｜階段 ' + stageFor(w.affection, S.config.thresholds) + '</p>' +
+      '<div class="ac-box"><h3>' + m.name + '｜' + m.core + '</h3><p class="ac-muted">約會方向：' + m.dateSpot + '<br>關係：' + relText + (w.anniversary ? '｜紀念日 ' + esc(w.anniversary) : '') + '<br>你們的階段：' + stageFor(w.affection, S.config.thresholds) +
+      (w.confession === 'accepted' ? '<br>這是只屬於你們兩個人的事，不會自動公開。' : '') + '</p>' +
       '<p class="ac-muted">告白須綜合主線、個人故事與玩家意願，不因數值自動交往；拒絕不扣分、不封鎖。' +
       ((Number(w.affection) || 0) < confessThreshold(S)
         ? '感情還在慢慢累積，不用急著定義。' : '') + '</p>' +
@@ -222,7 +328,7 @@ function render() {
       '<button class="ac-act" id="ac-switch">切到此世界線</button></div>' +
       '<div class="ac-box"><h4>AI 記憶（此世界線獨立）</h4><p class="ac-muted">共 ' + w.memory.length + ' 筆，只屬於' + m.name + '世界線，不與其他成員互讀。</p><textarea id="ac-mem" rows="2" placeholder="記下一件共同經歷"></textarea><button class="ac-act" id="ac-addmem">加入記憶</button></div>';
     b.querySelectorAll('[data-m]').forEach(function (x) { x.onclick = function () { curMember = x.dataset.m; render(); }; });
-    b.querySelectorAll('[data-confess]').forEach(function (x) { x.onclick = function () { confess(S, curMember, x.dataset.confess, new Date().toISOString().slice(0, 10)); S.audit.push({ at: new Date().toISOString(), action: 'confession-' + x.dataset.confess, member: curMember }); save(); render(); }; });
+    b.querySelectorAll('[data-confess]').forEach(function (x) { x.onclick = function () { syncRomanceFromMain(); var wAfter = confess(S, curMember, x.dataset.confess, new Date().toISOString().slice(0, 10)); if (x.dataset.confess === 'accept' && !wAfter.confessBlocked) S.currentWorldline = curMember; S.audit.push({ at: new Date().toISOString(), action: 'confession-' + x.dataset.confess, member: curMember, via: 'core-romance' }); save(); render(); }; });
     b.querySelector('#ac-switch').onclick = function () { S.currentWorldline = curMember; save(); render(); };
     b.querySelector('#ac-addmem').onclick = function () { var v = b.querySelector('#ac-mem').value.trim(); if (v) { addMemory(S, curMember, v); save(); render(); } };
   } else if (cur === 'world') {

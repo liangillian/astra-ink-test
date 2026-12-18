@@ -354,7 +354,7 @@
   /* ---- 場景音樂判定（純函式）：未解鎖不播、雙人歌僅該兩人同場、
      未發行/未解鎖個人歌不提前播（ch02 清唱、ch03、ch07、ch08 依
      musicCues 只用輕音樂）。序章整首 Ink the Stars；其餘章節輕音樂
-     鋪底，章內段落切歌（ch09 §34、ch11 舞台段）待段落錨點再接。 ---- */
+     鋪底，章內段落切歌見下方 MUSIC_ANCHORS（段落錨點）。 ---- */
   function canPlayDuo(songId,present,unlockedIds){
     var sideId=Object.keys(DUO_SONGS).filter(function(k){
       return DUO_SONGS[k].songId===songId;})[0];
@@ -374,6 +374,117 @@
   function unlockedSongIds(reader){
     return isObj(reader)&&isObj(reader.songUnlocks)
       ?Object.keys(reader.songUnlocks):[];
+  }
+
+  /* ---- 章內段落切歌錨點（r 版）：只接正文／musicCues 明確寫出
+     「播放／響起／唱／輕音樂接上或停下」的段落；僅提及歌名、創作
+     進度、Demo 片段者不播（ch09 §31 六首依序播放依 musicCues 其餘
+     五首不提前完整播放、ch03 舞曲/Demo 片段與 ch06 Demo 無素材、
+     ch07 OVERHEAT 僅伏筆、ch08 不提前播 Ink，皆不設錨點）。
+     match 為該段落正文子字串（段內唯一，測試逐一核對 story-new.html）；
+     捲動越過錨點段落即切歌，往回捲回上一錨點／段首音樂。
+     kind：performance=劇情內演出/播放事件（序章、ch09 整首、ch10 MV
+     與彩排、ch11 舞台，照序章既有先例不以歌單解鎖擋劇情本身）；
+     group/personal/duo=背景音用法，須已解鎖才播，否則退回輕音樂
+     （個人/團體專輯歌以讀完 ch11 出道發行或 songUnlocks 為解鎖；
+     雙人歌僅已解鎖且該兩人同場，present 須恰為該兩人）；
+     bgm/bgm2=輕音樂；silence=正文明寫音樂停下/無歌，淡出停播。 ---- */
+  var PERSONAL_SONGS = {"velvet":"viren","lunar":"silas",
+    "shine":"nova","crown":"noir"};
+  var MUSIC_ANCHORS = [
+    {sec:"ch00",match:"是《Ink the Stars》。不是鋼琴開頭",song:"ink",kind:"performance",basis:"序章第一首從頭唱到尾"},
+    {sec:"ch00",match:"中場休息時，強烈的燈光退下去，輕音樂慢慢接上",song:"bgm",kind:"bgm",basis:"中場輕音樂接上"},
+    {sec:"ch00",match:"輕音樂停下，燈光重新亮起",song:null,kind:"silence",basis:"後半場輕音樂停下（未指名歌曲，不捏造）"},
+    {sec:"ch00",match:"《Orbit Line》的前奏響起來",song:"orbit",kind:"performance",basis:"安可《Orbit Line》前奏響起"},
+    {sec:"ch00",match:"歌聲結束後，掌聲久久沒有停",song:"bgm",kind:"bgm",basis:"歌聲結束、散場回輕音樂"},
+    {sec:"ch01",match:"酒吧的音樂換了一首，更慢了",song:"bgm2",kind:"bgm",basis:"酒吧音樂換更慢一首（musicCues 選項後換更慢一首）"},
+    {sec:"ch02",match:"他沒有伴奏，就站在會客室中央",song:null,kind:"silence",basis:"陸燼清唱音樂完全退場（musicCues 明文，不配未解鎖個人歌）"},
+    {sec:"ch02",match:"我想做的，是一個四人男團",song:"bgm",kind:"bgm",basis:"企劃說明段輕音樂緩緩回來（musicCues）"},
+    {sec:"ch08",match:"深夜，我回自己住處前",song:null,kind:"silence",basis:"深夜無背景音樂（musicCues）"},
+    {sec:"ch08",match:"隔天集合，陸燼照常遲到三分鐘",song:"bgm",kind:"bgm",basis:"隔天回日常輕音樂"},
+    {sec:"ch09",match:"完成版《Ink the Stars》整首播放",song:"ink",kind:"performance",basis:"§34 完成版整首播放（musicCues 明文）"},
+    {sec:"ch09",match:"歌放完，工作室安靜了幾秒",song:"bgm",kind:"bgm",basis:"歌放完回輕音樂"},
+    {sec:"ch10",match:"正式拍攝開始。《Ink the Stars》的前奏響起",song:"ink",kind:"performance",basis:"MV 拍攝前奏響起（musicCues MV 段播放工作版）"},
+    {sec:"ch10",match:"拍攝空檔，行銷企劃部主管",song:"bgm",kind:"bgm",basis:"拍攝空檔回輕音樂"},
+    {sec:"ch10",match:"第一次完整彩排，夏曜安的走位慢了半拍",song:"ink",kind:"performance",basis:"彩排音樂重新響起（musicCues 彩排段播放伴奏）"},
+    {sec:"ch10",match:"彩排結束，陳柏哲把注意事項逐條交代完",song:"bgm",kind:"bgm",basis:"彩排結束回輕音樂"},
+    {sec:"ch10",match:"露台上夜風很涼",song:null,kind:"silence",basis:"露台段無歌（musicCues）"},
+    {sec:"ch11",match:"燈光暗下，前奏響起",song:"ink",kind:"performance",basis:"舞台段《Ink the Stars》整首完整播放 §16–§23（musicCues）"},
+    {sec:"ch11",match:"最後一個音落下，四個人定格在結束隊形",song:"bgm",kind:"bgm",basis:"舞台結束後回輕音樂（musicCues）"},
+    {sec:"side.growth01",match:"音樂響起，他走進燈光裡",song:"velvet",kind:"personal",present:["viren","silas","nova","noir"],basis:"三週年舞台唱到《Velvet Eclipse》尾音（SE127 後已發行中心曲）"},
+    {sec:"side.growth02",match:"《Lunar Code》的四拍安靜落下時",song:"lunar",kind:"personal",present:["viren","silas","nova","noir"],basis:"特別舞台《Lunar Code》四拍安靜（SE129 已發行曲重編）"},
+    {sec:"side.growth02",match:"演出結束，四個人回到後台。白予澈接過毛巾",song:"bgm",kind:"bgm",basis:"演出結束回輕音樂"},
+    {sec:"side.growth03",match:"出道 Showcase。《Shine Brighter》的前奏響起",song:"shine",kind:"personal",present:["viren","silas","nova","noir"],basis:"出道 Showcase 前奏響起（SE127.08.12 後已發行）"},
+    {sec:"side.growth03",match:"SE128，新人獎之後，夏曜安接到一檔綜藝",song:"bgm",kind:"bgm",basis:"時間跳至 SE128 日常回輕音樂"},
+    {sec:"side.growth03",match:"演唱會當天，《Shine Brighter》的前奏響起",song:"shine",kind:"personal",present:["viren","silas","nova","noir"],basis:"三週年演唱會前奏響起"},
+    {sec:"side.growth03",match:"演出結束，後台。夏曜安抱著水瓶",song:"bgm",kind:"bgm",basis:"演出結束回輕音樂"},
+    {sec:"side.growth04",match:"《Silent Crown》的新詞唱出來的時候",song:"crown",kind:"personal",present:["viren","silas","nova","noir"],basis:"特別舞台新詞唱出（SE129 已發行曲）"},
+    {sec:"side.growth04",match:"演出結束，四個人回到後台。沈律衡接過水",song:"bgm",kind:"bgm",basis:"演出結束回輕音樂"},
+    {sec:"side.duo01",match:"這一遍，陸燼把進歌的時間往後留了半拍",song:"eclipse",kind:"duo",present:["viren","silas"],basis:"定版段完整播放（musicCues；爭執段不放完整歌曲）"},
+    {sec:"side.duo02",match:"第二局開始前，夏曜安先做了兩個深呼吸",song:"overheat",kind:"duo",present:["viren","nova"],basis:"第二局起墊《OVERHEAT》（musicCues）"},
+    {sec:"side.duo03",match:"後半局下得快了起來",song:"checkmate-v1",kind:"duo",present:["viren","noir"],basis:"後半局墊《CHECKMATE》（musicCues）"},
+    {sec:"side.duo04",match:"回程的路上，夏曜安靠在椅背上哼歌",song:"sunday-v1",kind:"duo",present:["silas","nova"],basis:"回程哼唱引入第一版（musicCues；舞台第二版留舞台段）"},
+    {sec:"side.duo05",match:"雨聲慢慢小了。白予澈彈完最後一段",song:"unspoken",kind:"duo",present:["silas","noir"],basis:"共通結尾後完整播放（musicCues）"},
+    {sec:"side.duo06",match:"下午，他們真的什麼都沒做。便利商店門口",song:"perfect-plan",kind:"duo",present:["nova","noir"],basis:"河邊段引入《PERFECT PLAN》（musicCues）"},
+    {sec:"side.life05",match:"出道舞台的燈亮起之前",song:"ink",kind:"group",present:ALL4,basis:"每則播放對應歌曲（musicCues）；出道舞台段"},
+    {sec:"side.life05",match:"演唱會結束後的深夜，四個人不約而同聚到露台",song:"orbit",kind:"group",present:ALL4,basis:"安可唱《Orbit Line》段（musicCues 每則對應）"},
+    {sec:"side.life05",match:"深夜的練習室，陸燼一個人對著鏡子練《Velvet Eclipse》",song:"velvet",kind:"personal",present:["viren"],basis:"個人歌僅該成員同場（musicCues）"},
+    {sec:"side.life05",match:"錄音室裡，白予澈在彈《Lunar Code》的前奏",song:"lunar",kind:"personal",present:["silas"],basis:"個人歌僅該成員同場（musicCues）"},
+    {sec:"side.life05",match:"練習室的午後，夏曜安對著鏡子練《Shine Brighter》",song:"shine",kind:"personal",present:["nova"],basis:"個人歌僅該成員同場（musicCues）"},
+    {sec:"side.life05",match:"深夜的客廳，沈律衡一個人坐在沙發上，戴著耳機聽《Silent Crown》",song:"crown",kind:"personal",present:["noir"],basis:"個人歌僅該成員同場（musicCues）"},
+    {sec:"side.life05",match:"錄音室裡，陸燼和白予澈在錄《ECLIPSE》的和聲段",song:"eclipse",kind:"duo",present:["viren","silas"],basis:"雙人歌僅該兩人同場（musicCues）"},
+    {sec:"side.life05",match:"休假日，夏曜安硬拉著白予澈出門",song:"sunday-v1",kind:"duo",present:["silas","nova"],basis:"雙人歌僅該兩人同場（musicCues）"},
+    {sec:"side.life05",match:"宿舍客廳，陸燼和沈律衡在下棋",song:"checkmate-v1",kind:"duo",present:["viren","noir"],basis:"雙人歌僅該兩人同場（musicCues）"},
+    {sec:"side.life05",match:"休息日，陸燼和夏曜安在滑板場較勁",song:"overheat",kind:"duo",present:["viren","nova"],basis:"雙人歌僅該兩人同場（musicCues）"},
+    {sec:"side.life05",match:"沈律衡把行程排到分秒不差",song:"perfect-plan",kind:"duo",present:["nova","noir"],basis:"雙人歌僅該兩人同場（musicCues）"},
+    {sec:"side.life05",match:"雨夜的宿舍客廳，白予澈和沈律衡並排坐在落地窗邊",song:"unspoken",kind:"duo",present:["silas","noir"],basis:"雙人歌僅該兩人同場（musicCues）"}
+  ];
+  function anchorsFor(secId){
+    return MUSIC_ANCHORS.filter(function(a){return a.sec===secId;});
+  }
+  /* 專輯歌解鎖：讀完 ch11（出道發行）或已記入 songUnlocks。
+     未解鎖不作背景音；劇情內 performance 事件不受此擋（見上）。 */
+  function albumSongUnlocked(songId,ctx){
+    ctx=ctx||{};
+    if((ctx.unlockedIds||[]).indexOf(songId)>=0)return true;
+    var debut=CHAPTERS.indexOf("ch11");
+    return (ctx.readChapters||[]).some(function(id){
+      return CHAPTERS.indexOf(id)>=debut;});
+  }
+  function canPlayPersonal(songId,present,ctx){
+    var owner=PERSONAL_SONGS[songId];
+    if(!owner)return false;
+    if(Array.isArray(present)&&present.length&&
+       present.indexOf(owner)<0)return false;
+    return albumSongUnlocked(songId,ctx);
+  }
+  /* 錨點實際播什麼（純函式）：未解鎖雙人/個人/團體背景音退回輕音樂，
+     silence 回 null（淡出停播）。ctx={unlockedIds,readChapters}。 */
+  function musicAtAnchor(anchor,ctx){
+    if(!anchor)return "bgm";
+    if(anchor.kind==="silence")return null;
+    if(anchor.kind==="bgm"||anchor.kind==="performance")return anchor.song;
+    if(anchor.kind==="duo")
+      return canPlayDuo(anchor.song,anchor.present,
+        (ctx||{}).unlockedIds)?anchor.song:"bgm";
+    if(anchor.kind==="personal")
+      return canPlayPersonal(anchor.song,anchor.present,ctx)
+        ?anchor.song:"bgm";
+    if(anchor.kind==="group")
+      return albumSongUnlocked(anchor.song,ctx)?anchor.song:"bgm";
+    return "bgm";
+  }
+  /* 段內位置→音樂：anchorIndex=-1 為段首（第一個錨點之前）。
+     有錨點的段落段首一律輕音樂（雙人支線爭執/引入前不先播雙人歌、
+     成長支線未發行段不先播個人歌），序章段首整首 Ink 先例保留；
+     無錨點段落沿用 sceneMusicFor。 */
+  function musicAtPosition(secId,anchorIndex,ctx){
+    var list=anchorsFor(secId);
+    if(!list.length)
+      return sceneMusicFor(secId,(ctx||{}).unlockedIds);
+    if(anchorIndex==null||anchorIndex<0)
+      return secId==="ch00"?"ink":"bgm";
+    return musicAtAnchor(list[Math.min(anchorIndex,list.length-1)],ctx);
   }
   /* 雙人歌解鎖：寫 index 既有旗標鍵、冪等防重領；saveId 取主存檔
      （裝置存檔預設 share-local，與 index 未登入預設一致）。 */
@@ -467,6 +578,10 @@
     CHAPTER_ARCHIVE:CHAPTER_ARCHIVE,CHOICE_EFFECTS:CHOICE_EFFECTS,
     CORE_KEY:CORE_KEY,MUSIC_PREF_KEY:MUSIC_PREF_KEY,
     canPlayDuo:canPlayDuo,sceneMusicFor:sceneMusicFor,
+    MUSIC_ANCHORS:MUSIC_ANCHORS,PERSONAL_SONGS:PERSONAL_SONGS,
+    anchorsFor:anchorsFor,albumSongUnlocked:albumSongUnlocked,
+    canPlayPersonal:canPlayPersonal,musicAtAnchor:musicAtAnchor,
+    musicAtPosition:musicAtPosition,
     unlockedSongIds:unlockedSongIds,unlockDuoSong:unlockDuoSong,
     unlockArchive:unlockArchive,
     isNewPlayer:isNewPlayer,hasOldProgress:hasOldProgress,claimIdFor:claimIdFor};
@@ -797,13 +912,30 @@
       else sec.appendChild(fig);
     });
 
-    /* ---- 場景音樂：捲到哪段播哪段（未解鎖段落不播）、換歌淡入淡出
-       不閃黑、離開頁面停、切背景暫停回來恢復、自動播放被擋等首次
-       操作再播。開關偏好保存；主動關閉維持關閉。 ---- */
+    /* ---- 場景音樂：捲到哪段播哪段、章內越過段落錨點切歌
+       （MUSIC_ANCHORS；往回捲切回上一錨點/段首）、未解鎖段落不播、
+       換歌淡入淡出不閃黑、離開頁面停、切背景暫停回來恢復、自動
+       播放被擋等首次操作再播。開關偏好保存；主動關閉維持關閉。 ---- */
     var musicOn=true;
     try{musicOn=ls.getItem(MUSIC_PREF_KEY)!=="off";}catch(e){}
     var audio=new Audio();audio.loop=true;audio.preload="none";
-    var curSecId="",curSongId="",fadeTimer=null,gestureArmed=false;
+    var curSecId="",curSongId="",curAnchorIdx=-1,curMusicKey="";
+    var fadeTimer=null,gestureArmed=false;
+    /* 錨點段落定位：以正文子字串找段內第一個命中的直接子段落，
+       不依賴段落序號（選項轉換會增刪段落）。找不到的錨點跳過不誤播，
+       完整性由 astra-music-anchor.test.js 對 story-new.html 核對。 */
+    var anchorEls={};
+    secs.concat(sideSecs).forEach(function(sec){
+      var list=anchorsFor(sec.id);
+      if(!list.length)return;
+      var paras=[].slice.call(sec.querySelectorAll(":scope > p"));
+      anchorEls[sec.id]=list.map(function(anchor,idx){
+        var el=paras.filter(function(p){
+          return (p.textContent||"").indexOf(anchor.match)>=0;})[0]||null;
+        if(el)el.dataset.snMusicAnchor=anchor.song||"silence";
+        return {anchor:anchor,el:el,idx:idx};
+      }).filter(function(x){return !!x.el;});
+    });
     var musicBtn=document.createElement("button");musicBtn.type="button";
     musicBtn.id="sn-music-btn";
     function paintMusicBtn(){
@@ -837,41 +969,95 @@
       document.addEventListener("pointerdown",retry,true);
       document.addEventListener("keydown",retry,true);
     }
-    function playScene(secId){
-      if(secId===curSecId&&curSongId)return;
-      curSecId=secId;
-      var songId=sceneMusicFor(secId,unlockedSongIds(st));
-      if(songId===curSongId){tryPlay();return;}
+    function musicCtx(){
+      return {unlockedIds:unlockedSongIds(st),readChapters:mainRead()};
+    }
+    /* 播目前位置（段落＋錨點序號，-1=段首）的音樂。
+       同位置不重播；同歌不重啟只補音量；silence 淡出停播；
+       音樂關閉時仍記錄目前位置，重新開啟接回該處的歌。 */
+    function playPosition(secId,anchorIdx,force){
+      var key=secId+"#"+anchorIdx;
+      if(key===curMusicKey&&!force)return;
+      curMusicKey=key;curSecId=secId;curAnchorIdx=anchorIdx;
+      var songId=musicAtPosition(secId,anchorIdx,musicCtx());
+      if(songId===curSongId){
+        if(songId&&musicOn){tryPlay();fadeTo(MUSIC[songId].volume);}
+        return;
+      }
       curSongId=songId;
+      if(!songId){ /* silence：淡出後停，不閃黑 */
+        if(audio.paused||!audio.src)audio.pause();
+        else fadeTo(0,function(){audio.pause();});
+        return;
+      }
       var def=MUSIC[songId];
       if(!def){audio.pause();return;}
       var swap=function(){
         audio.src=def.src;audio.volume=0;
         audio.onerror=function(){audio.pause();};
-        tryPlay();fadeTo(def.volume);
+        tryPlay();if(musicOn)fadeTo(def.volume);
       };
       if(audio.paused||!audio.src)swap();
       else fadeTo(0,swap);
+    }
+    /* 以閱讀帶（視窗 42% 高）判定目前段落與已越過的最後錨點；
+       鎖定段落不切歌（不劇透未解鎖內容），段落之間維持現況。 */
+    function evalMusicPosition(force){
+      var bandY=(window.innerHeight||0)*0.42;
+      var all=secs.concat(sideSecs),cur=null;
+      for(var i=0;i<all.length;i++){
+        var r=all[i].getBoundingClientRect();
+        if(r.top<=bandY&&r.bottom>bandY){cur=all[i];break;}
+      }
+      if(!cur){
+        if(!curSecId)playPosition("ch00",-1,force);
+        return;
+      }
+      if(cur.dataset.snLocked==="1")return;
+      var idx=-1,list=anchorEls[cur.id]||[];
+      for(var j=0;j<list.length;j++){
+        var el=list[j].el;
+        if(el.hidden||!el.getClientRects().length)continue;
+        if(el.getBoundingClientRect().top<=bandY)idx=list[j].idx;
+      }
+      playPosition(cur.id,idx,force);
     }
     function stopMusic(){clearInterval(fadeTimer);audio.pause();}
     musicBtn.addEventListener("click",function(){
       musicOn=!musicOn;paintMusicBtn();
       try{ls.setItem(MUSIC_PREF_KEY,musicOn?"on":"off");}catch(e){}
-      if(musicOn){curSongId="";var s=curSecId;curSecId="";playScene(s||"ch00");}
+      if(musicOn)evalMusicPosition(true);
       else stopMusic();
     });
-    var secObserver=new IntersectionObserver(function(entries){
-      entries.forEach(function(en){
-        if(en.isIntersecting&&en.target.dataset.snLocked!=="1")
-          playScene(en.target.id);
-      });
+    var musicEvalQueued=false;
+    function queueMusicEval(){
+      if(musicEvalQueued)return;musicEvalQueued=true;
+      var done=false;
+      var run=function(){
+        if(done)return;done=true;musicEvalQueued=false;
+        evalMusicPosition(false);
+      };
+      /* rAF 在背景分頁/headless 可能停滯，setTimeout 保底競速 */
+      if(window.requestAnimationFrame)window.requestAnimationFrame(run);
+      setTimeout(run,80);
+    }
+    var secObserver=new IntersectionObserver(function(){
+      queueMusicEval();
     },{rootMargin:"-40% 0px -55% 0px"});
     secs.concat(sideSecs).forEach(function(s){secObserver.observe(s);});
+    Object.keys(anchorEls).forEach(function(secId){
+      anchorEls[secId].forEach(function(x){secObserver.observe(x.el);});
+    });
+    window.addEventListener("scroll",queueMusicEval,{passive:true});
+    window.addEventListener("resize",queueMusicEval);
     document.addEventListener("visibilitychange",function(){
       if(document.hidden)stopMusic();
       else if(musicOn&&curSongId)tryPlay();
     });
     window.addEventListener("pagehide",stopMusic);
+    window.addEventListener("pageshow",function(){
+      if(musicOn&&curSongId)tryPlay();
+    });
 
     /* ---- 已完成進度回補：接線前讀完的雙人支線/章節，旗標與紀事
        補寫（冪等、不跳提示、不重領獎勵） ---- */
@@ -954,6 +1140,8 @@
       }
       toast(msg);
       refreshLocks();refreshDoneBars();
+      /* 讀完 ch11 起專輯歌解鎖，重估目前位置音樂 */
+      evalMusicPosition(true);
       var navCount=document.getElementById("sn-count");
       if(navCount)navCount.textContent="已讀 "+mainRead().length+"／"+CHAPTERS.length+" 章";
     }
@@ -971,9 +1159,9 @@
             st.songUnlocks[ur.songId]=Date.now();saveReader(st);
           }
           if(ur.ok)msg+="；《"+ur.title+"》收進歌單了";
-          /* 兩人同場：解鎖後本段立刻換播雙人歌 */
-          if(curSecId===sec.id){var keep=curSecId;curSecId="";curSongId="";
-            playScene(keep);}
+          /* 解鎖當下重估目前位置：已越過雙人錨點且兩人同場立刻換播，
+             還在錨點之前維持輕音樂（不提前播）。 */
+          evalMusicPosition(true);
         }
       }
       toast(msg);
@@ -1108,9 +1296,11 @@
     recordMemory=function(secId,title){_record(secId,title);renderMemories();};
 
     refreshLocks();refreshDoneBars();renderMemories();
+    evalMusicPosition(false);
     global.AstraStoryNewReader={state:function(){return readerState();},
       refresh:function(){refreshLocks();refreshDoneBars();},
       music:function(){return {on:musicOn,section:curSecId,song:curSongId,
+        anchor:curAnchorIdx,
         paused:audio.paused,src:audio.currentSrc||audio.src||""};}};
     return true;
   }
