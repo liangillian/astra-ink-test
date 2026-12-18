@@ -24684,21 +24684,21 @@ document.addEventListener('click',function(){setTimeout(fix,50);setTimeout(fix,3
 document.addEventListener('DOMContentLoaded',fix);setTimeout(fix,600);setInterval(fix,2000);
 })();
 </script>
-<script src="astra-canon.js?v=20261218i"></script>
-<script src="astra-core-v2.js?v=20261218i"></script>
-<script src="astra-batch3.js?v=20261218i"></script>
-<script src="astra-batch4.js?v=20261218i"></script>
-<script src="astra-management.js?v=20261218i"></script>
-<script src="astra-industry.js?v=20261218i"></script>
-<script src="astra-playerlife.js?v=20261218i"></script>
-<script src="astra-family.js?v=20261218i"></script>
-<script src="astra-content.js?v=20261218i"></script>
-<script src="astra-events.js?v=20261218i"></script>
-<script src="astra-ops.js?v=20261218i"></script>
-<script src="astra-entryfix.js?v=20261218i"></script><script src="astra-story-progress.js?v=20261218i"></script><script src="astra-bigpush.js?v=20261218i"></script>
-<script src="astra-qa3.js?v=20261218i"></script><script src="astra-playable.js?v=20261218i"></script>
-<script src="astra-gap456.js?v=20261218i"></script>
-<script src="astra-storynew-flow.js?v=20261218i"></script>
+<script src="astra-canon.js?v=20261218j"></script>
+<script src="astra-core-v2.js?v=20261218j"></script>
+<script src="astra-batch3.js?v=20261218j"></script>
+<script src="astra-batch4.js?v=20261218j"></script>
+<script src="astra-management.js?v=20261218j"></script>
+<script src="astra-industry.js?v=20261218j"></script>
+<script src="astra-playerlife.js?v=20261218j"></script>
+<script src="astra-family.js?v=20261218j"></script>
+<script src="astra-content.js?v=20261218j"></script>
+<script src="astra-events.js?v=20261218j"></script>
+<script src="astra-ops.js?v=20261218j"></script>
+<script src="astra-entryfix.js?v=20261218j"></script><script src="astra-story-progress.js?v=20261218j"></script><script src="astra-bigpush.js?v=20261218j"></script>
+<script src="astra-qa3.js?v=20261218j"></script><script src="astra-playable.js?v=20261218j"></script>
+<script src="astra-gap456.js?v=20261218j"></script>
+<script src="astra-storynew-flow.js?v=20261218j"></script>
 <!-- ===== ASTRA:INK UI 融合層 2026-12-18（B 現代時尚星空舞台乙女 × A 精品墨軌）=====
      只做視覺與素材接入：不刪功能、不改劇情/存檔/數值。移除本段即回到上一版。
      P0 素材（U01–U08）放 assets/ui/ 後，把下方 registry 的 ready 改 true 即自動接入，
@@ -25026,6 +25026,66 @@ document.addEventListener("DOMContentLoaded",decorate);
 window.addEventListener("resize",schedule);
 setTimeout(decorate,400);setTimeout(decorate,1500);
 window.__astraFusion={version:"20261218",assets:ASSETS,page:page,refresh:decorate};
+})();
+</script>
+
+<!-- ===== 入口流程修復 2026-12-18j：登記全屏/橫幅/底導覽/主視覺（蓮手機截圖） ===== -->
+<style id="astra-entryfix-20261218j">
+:root{--astra-banner-h:28px}
+body{padding-top:var(--astra-banner-h)!important}
+/* app 根容器扣掉橫幅高度，底導覽不再溢出畫面外 */
+body>div>div.h-dvh{height:calc(100dvh - var(--astra-banner-h))!important}
+/* 頂部測試橫幅：深藍黑＋金線，不再整條亮紫 */
+#astra-test-banner,.astra-test-banner{background:rgba(9,11,24,.97)!important;color:#e9dcc0!important;
+ border-bottom:1px solid rgba(201,168,106,.55)!important;height:var(--astra-banner-h)!important;
+ min-height:var(--astra-banner-h)!important;font-size:11px!important;letter-spacing:.04em;
+ padding:0 9.8rem 0 .65rem!important;display:flex!important;align-items:center!important}
+#astra-test-account-btn{background:rgba(9,11,24,.9)!important;color:#e9dcc0!important;
+ border:1px solid rgba(201,168,106,.6)!important;top:3px!important;height:22px!important}
+/* 底導覽：選中是小圓角膠囊，不再撐成大金圓；整列高度固定 */
+nav .ly-nav{align-items:center!important;height:100%}
+nav .ly-nav button,nav button[aria-pressed]{height:3.5rem!important;max-height:3.5rem!important;
+ border-radius:1rem!important;align-self:center!important;padding:.3rem .1rem!important;overflow:hidden}
+nav button[aria-pressed="true"]{box-shadow:inset 0 0 0 1px rgba(201,168,106,.65)}
+/* 主視覺 hero：圖滿版置中，不再縮小靠右 */
+.pg-story-hero,.pg-member-hero{height:auto!important;aspect-ratio:16/10;max-height:44dvh}
+.pg-story-hero>img,.pg-member-hero>img{position:absolute!important;inset:0!important;
+ width:100%!important;height:100%!important;object-fit:cover!important;object-position:50% 30%!important}
+.pg-story-hero>img.fx-img-contain,.pg-member-hero>img.fx-img-contain{width:100%!important;height:100%!important;object-fit:cover!important}
+.pg-story-hero>span,.pg-member-hero>span{position:absolute!important;left:0;right:0;bottom:0;z-index:2;
+ padding:2.6rem 1rem .95rem!important;
+ background:linear-gradient(to top,rgba(7,9,20,.94),rgba(7,9,20,.35) 60%,transparent)!important}
+/* 登記：全屏專屬頁面，不壓主頁、不露底導覽與橫幅 */
+[role="dialog"][aria-label="登記經紀人資料"]{position:fixed!important;inset:0!important;top:0!important;
+ width:100dvw!important;height:100dvh!important;max-width:none!important;max-height:none!important;z-index:100000!important;
+ pointer-events:auto!important;display:flex!important;align-items:center!important;justify-content:center!important;
+ padding:1rem!important;box-sizing:border-box!important;margin:0!important;border:0!important;border-radius:0!important;
+ background:radial-gradient(900px 520px at 85% -10%,rgba(232,167,191,.22),transparent 60%),radial-gradient(800px 600px at -10% 20%,rgba(154,140,255,.2),transparent 60%),linear-gradient(180deg,rgba(7,9,20,.18),rgba(7,9,20,.78) 58%,#070914),
+ url("https://liangillian.github.io/astra-ink-game/assets/group/stage-four.jpg") 50% 12%/cover no-repeat #070914!important}
+[role="dialog"][aria-label="登記經紀人資料"]>form{width:min(92vw,26rem)!important;
+ max-height:calc(100dvh - 2rem)!important;overflow-y:auto!important;margin:auto!important;
+ background:rgba(13,16,34,.93)!important;backdrop-filter:blur(14px);
+ border:1px solid rgba(201,168,106,.65)!important;border-radius:1.25rem!important;
+ box-shadow:0 24px 64px rgba(0,0,0,.6)!important}
+html.fx-register-open #astra-test-banner,html.fx-register-open .astra-test-banner,
+html.fx-register-open #astra-test-account-btn,html.fx-register-open nav,
+html.fx-register-open #fx-frame{visibility:hidden!important}
+@media(max-width:430px){
+ [role="dialog"][aria-label="登記經紀人資料"]{align-items:center!important;padding:.75rem .75rem calc(.75rem + env(safe-area-inset-bottom,0px))!important}
+ nav .ly-nav button,nav button[aria-pressed]{height:3.4rem!important;max-height:3.4rem!important}
+}
+</style>
+<script id="astra-entryfix-20261218j-js">
+(function(){"use strict";
+function sync(){
+ var d=document.querySelector('[role="dialog"][aria-label="登記經紀人資料"]');
+ var open=!!(d&&d.getBoundingClientRect().width>2);
+ document.documentElement.classList.toggle("fx-register-open",open);
+}
+new MutationObserver(sync).observe(document.documentElement,{childList:true,subtree:true});
+document.addEventListener("DOMContentLoaded",sync);
+setTimeout(sync,300);setTimeout(sync,1200);setInterval(sync,1500);
+window.__astraEntryFixJ={sync:sync};
 })();
 </script>
 </body>
