@@ -1521,7 +1521,7 @@ var SAVE_KEY="astra-ink-share-save-v1";
 function playerKey(){
   var g=null;
   try{g=JSON.parse(window.localStorage.getItem(SAVE_KEY)||"null");}catch(e){}
-  var name=(g&&g.player&&g.player.name||"").trim();
+  var name=String((g&&g.player&&typeof g.player.name==="string")?g.player.name:"").trim();
   if(!name)return "guest";
   var h=0;
   for(var i=0;i<name.length;i++){h=((h<<5)-h+name.charCodeAt(i))|0;}
@@ -5966,7 +5966,7 @@ function chipButtonsHtml(chips){
 }
 function inputBarHtml(chips,placeholder){
   var html='<div class="ac-chips">'+chipButtonsHtml(chips)+"</div>"+
-  '<div class="ac-inputbar"><textarea id="ac-text" rows="1" placeholder="'+esc(placeholder)+
+  '<div class="ac-inputbar"><textarea id="ac-text" rows="1" maxlength="500" placeholder="'+esc(placeholder)+
   '" aria-label="輸入訊息"></textarea>'+
   '<button type="button" class="ac-send" data-ac="send"'+(busy?" disabled":"")+">送出</button></div>";
   return html;
@@ -19593,7 +19593,7 @@ if(isLegacyPlayer()&&!st.read.prologue){st.read.prologue="legacy";save(st);}
    第一章解鎖，不再被要求重看；老玩家不強制，故事頁仍可點序章重看。 */
 function syncPrologueSeen(){
   try{
-    if(localStorage.getItem("astra-opening-seen-v1")==="1"&&!st.read.prologue){
+    if(localStorage.getItem("astra-opening-seen-v1")==="1"&&!st.read.prologue&&isLegacyPlayer()){
       st.read.prologue=true;save(st);
       if(typeof refreshStory==="function")refreshStory();
     }
@@ -21939,7 +21939,8 @@ function place(){
   var card=root.querySelector(".sg-card");
   var ch=card.offsetHeight||260;
   var below=r.bottom+pad+14;
-  card.style.top=(below+ch<window.innerHeight-10?below:
+  var maxTop=Math.max(10,window.innerHeight-ch-96);
+  card.style.top=Math.min(maxTop,below+ch<window.innerHeight-96?below:
     Math.max(10,r.top-pad-14-ch))+"px";
 }
 function show(i){
@@ -23647,12 +23648,10 @@ function applySave(data){if(!data||typeof data!=="object")return 0;var n=0;Objec
 
 function authFetch(path,opts){opts=opts||{};opts.headers=Object.assign(headers(false),opts.headers||{});return fetch(SUPABASE_URL+path,opts).then(function(r){return r.text().then(function(t){var j=null;try{j=t?JSON.parse(t):null;}catch(e){}if(!r.ok)throw new Error((j&&(j.msg||j.message||j.error_description||j.error))||("HTTP "+r.status));return j;});});}
 
-function signUp(email,password){
-  return authFetch("/auth/v1/signup",{method:"POST",body:JSON.stringify({email:email,password:password,options:{emailRedirectTo:location.href.split("#")[0]}})})
+function signUp(email,password){if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email||"")||!password||password.length<6)return Promise.reject(new Error("請輸入正確信箱，密碼至少 6 個字。"));return authFetch("/auth/v1/signup",{method:"POST",body:JSON.stringify({email:email,password:password,options:{emailRedirectTo:location.href.split("#")[0]}})})
   .then(function(j){if(j&&j.access_token){setSession(j);return "註冊成功，已登入。";}return "註冊成功，請到信箱點確認連結後再登入。";});
 }
-function signIn(email,password){
-  return authFetch("/auth/v1/token?grant_type=password",{method:"POST",body:JSON.stringify({email:email,password:password})})
+function signIn(email,password){if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email||"")||!password)return Promise.reject(new Error("請輸入信箱與密碼。"));return authFetch("/auth/v1/token?grant_type=password",{method:"POST",body:JSON.stringify({email:email,password:password})})
   .then(function(j){setSession(j);return pullSave(true);});
 }
 function signOut(){var s=session();setSession(null);if(s&&s.access_token){fetch(SUPABASE_URL+"/auth/v1/logout",{method:"POST",headers:headers(false)}).catch(function(){});}return Promise.resolve("已登出，本機進度保留。");}
@@ -24623,21 +24622,21 @@ document.addEventListener('click',function(){setTimeout(fix,50);setTimeout(fix,3
 document.addEventListener('DOMContentLoaded',fix);setTimeout(fix,600);setInterval(fix,2000);
 })();
 </script>
-<script src="astra-canon.js?v=20261218n"></script>
-<script src="astra-core-v2.js?v=20261218n"></script>
-<script src="astra-batch3.js?v=20261218n"></script>
-<script src="astra-batch4.js?v=20261218n"></script>
-<script src="astra-management.js?v=20261218n"></script>
-<script src="astra-industry.js?v=20261218n"></script>
-<script src="astra-playerlife.js?v=20261218n"></script>
-<script src="astra-family.js?v=20261218n"></script>
-<script src="astra-content.js?v=20261218n"></script>
-<script src="astra-events.js?v=20261218n"></script>
-<script src="astra-ops.js?v=20261218n"></script>
-<script src="astra-entryfix.js?v=20261218n"></script><script src="astra-story-progress.js?v=20261218n"></script><script src="astra-bigpush.js?v=20261218n"></script>
-<script src="astra-qa3.js?v=20261218n"></script><script src="astra-playable.js?v=20261218n"></script>
-<script src="astra-gap456.js?v=20261218n"></script>
-<script src="astra-storynew-flow.js?v=20261218n"></script>
+<script src="astra-canon.js?v=20261218p"></script>
+<script src="astra-core-v2.js?v=20261218p"></script>
+<script src="astra-batch3.js?v=20261218p"></script>
+<script src="astra-batch4.js?v=20261218p"></script>
+<script src="astra-management.js?v=20261218p"></script>
+<script src="astra-industry.js?v=20261218p"></script>
+<script src="astra-playerlife.js?v=20261218p"></script>
+<script src="astra-family.js?v=20261218p"></script>
+<script src="astra-content.js?v=20261218p"></script>
+<script src="astra-events.js?v=20261218p"></script>
+<script src="astra-ops.js?v=20261218p"></script>
+<script src="astra-entryfix.js?v=20261218p"></script><script src="astra-story-progress.js?v=20261218p"></script><script src="astra-bigpush.js?v=20261218p"></script>
+<script src="astra-qa3.js?v=20261218p"></script><script src="astra-playable.js?v=20261218p"></script>
+<script src="astra-gap456.js?v=20261218p"></script>
+<script src="astra-storynew-flow.js?v=20261218p"></script>
 <!-- ===== ASTRA:INK UI 融合層 2026-12-18（B 現代時尚星空舞台乙女 × A 精品墨軌）=====
      只做視覺與素材接入：不刪功能、不改劇情/存檔/數值。移除本段即回到上一版。
      P0 素材（U01–U08）放 assets/ui/ 後，把下方 registry 的 ready 改 true 即自動接入，
@@ -24969,7 +24968,7 @@ window.__astraFusion={version:"20261218",assets:ASSETS,page:page,refresh:decorat
 </script>
 
 <!-- ===== 入口流程修復 2026-12-18j：登記全屏/橫幅/底導覽/主視覺（蓮手機截圖） ===== -->
-<style id="astra-entryfix-20261218n">
+<style id="astra-entryfix-20261218o">
 :root{--astra-banner-h:28px}
 body{padding-top:var(--astra-banner-h)!important}
 /* app 根容器扣掉橫幅高度，底導覽不再溢出畫面外 */
@@ -25014,7 +25013,7 @@ html.fx-register-open #fx-frame{visibility:hidden!important}
  nav .ly-nav button,nav button[aria-pressed]{height:3.4rem!important;max-height:3.4rem!important}
 }
 </style>
-<script id="astra-entryfix-20261218n-js">
+<script id="astra-entryfix-20261218o-js">
 (function(){"use strict";
 function sync(){
  var d=document.querySelector('[role="dialog"][aria-label="登記經紀人資料"]');
@@ -25027,7 +25026,7 @@ setTimeout(sync,300);setTimeout(sync,1200);setInterval(sync,1500);
 window.__astraEntryFixJ={sync:sync};
 })();
 </script>
-<script src="astra-auditfix.js?v=20261218n"></script>
+<script src="astra-auditfix.js?v=20261218p"></script>
 <style id="astra-name-register-scroll">
 .astra-name-form .anf-name-row{display:flex;align-items:center;gap:.5rem}
 .astra-name-form .anf-surname{flex:0 0 auto;font-size:1rem;font-weight:900;color:#f4efe8}
