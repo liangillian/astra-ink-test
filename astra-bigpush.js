@@ -14,7 +14,16 @@ css.textContent=
 'img.mgx-ava,img[class*="avatar"]{object-fit:cover;background:linear-gradient(145deg,#4b367c,#17102c)}'+
 '.ly-sheet.pg-collect .pg-collect-hero h2{padding-right:.2rem;min-width:0}'+
 '.ly-sheet.pg-collect .pg-collect-hero h2::after{white-space:nowrap}'+
-'.abp-story-link{text-decoration:none;display:block;text-align:center}';
+'.abp-story-link{text-decoration:none;display:block;text-align:center}'+
+/* 786 平板：測試橫幅不截斷、頁首齒輪不被橫幅/邊緣裁切 */
+'@media(min-width:700px) and (max-width:900px){'+
+'body{padding-top:52px!important}header{margin-top:38px!important;box-sizing:border-box;'+
+'max-width:100vw;padding-inline:14px!important;overflow:visible!important}'+
+'header .astra-gear-btn{flex:none!important;margin-right:2px;position:relative;z-index:5}'+
+'#astra-main-home{top:38px!important}}'+
+'#astra-test-banner{height:auto!important;min-height:30px!important;line-height:1.35!important;'+
+'padding:6px 12px!important;box-sizing:border-box!important;white-space:normal!important;'+
+'overflow:visible!important;text-overflow:clip!important}';
 document.head.appendChild(css);
 
 var starInk='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="#b79cff" d="M12 1l2.7 7.2L22 9l-5.6 4.8L18.2 21 12 16.9 5.8 21l1.8-7.2L2 9l7.3-.8z"/></svg>');
@@ -60,7 +69,16 @@ function addStoryEntry(){
     bar.appendChild(a);
   });
 }
-function scan(){document.querySelectorAll('img').forEach(fixImg);addStoryEntry();fixMusic();}
+function fixBanner(){
+  document.querySelectorAll('div').forEach(function(d){
+    if(d.children.length||(d.textContent||'').indexOf('ASTRA:INK 測試服 TEST')!==0)return;
+    d.id='astra-test-banner';
+    d.style.height='auto';d.style.minHeight='30px';d.style.lineHeight='1.35';
+    d.style.padding='6px 12px';d.style.boxSizing='border-box';
+    d.style.whiteSpace='normal';d.style.overflow='visible';d.style.textOverflow='clip';
+  });
+}
+function scan(){fixBanner();document.querySelectorAll('img').forEach(fixImg);addStoryEntry();fixMusic();}
 var q=false;
 new MutationObserver(function(){if(q)return;q=true;setTimeout(function(){q=false;scan();},350);})
   .observe(document.documentElement,{childList:true,subtree:true});
