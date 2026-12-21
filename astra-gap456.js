@@ -396,12 +396,13 @@ function romanceDataFrom(save, chat, core, readChapters) {
       visibility: wl.visibility || 'private',
       isPublic: wl.visibility === 'public',
       publicConfirmedAt: wl.publicConfirmedAt || null,
+      /* 進度缺失不放行（fail-closed）：未傳 readChapters 不可告白 */
       eligible: aff >= threshold &&
-        (!Array.isArray(readChapters) ||
-         readChapters.indexOf(
-           (core.config && core.config.romanceRules &&
-            core.config.romanceRules.confessRequiresChapter) ||
-           'ch12') >= 0)
+        Array.isArray(readChapters) &&
+        readChapters.indexOf(
+          (core.config && core.config.romanceRules &&
+           core.config.romanceRules.confessRequiresChapter) ||
+          'ch12') >= 0
     };
   });
 }
@@ -414,7 +415,10 @@ function confessCore(core, memberCore, choice, affinity, today, coreConfess, ctx
       !isObj(core.worldlines[memberCore]))
     return { ok: false, reason: 'no-core' };
   var w = core.worldlines[memberCore];
-  w.affection = affinity;
+  affinity = Number(affinity);
+  if (choice === 'accept' && !isFinite(affinity))
+    return { ok: false, reason: 'affinity', worldline: w };
+  w.affection = isFinite(affinity) ? affinity : (Number(w.affection) || 0);
   if (coreConfess) {
     var after = coreConfess(core, memberCore, choice, today, ctx);
     if (choice === 'accept' && after &&
@@ -424,12 +428,12 @@ function confessCore(core, memberCore, choice, affinity, today, coreConfess, ctx
   } else if (choice === 'accept' &&
              affinity < confessThresholdFrom(core)) {
     return { ok: false, reason: 'affinity', worldline: w };
-  } else if (choice === 'accept' && ctx &&
-             Array.isArray(ctx.readChapters) &&
-             ctx.readChapters.indexOf(
-               (core.config && core.config.romanceRules &&
-                core.config.romanceRules.confessRequiresChapter) ||
-               'ch12') < 0) {
+  } else if (choice === 'accept' &&
+             !(ctx && Array.isArray(ctx.readChapters) &&
+               ctx.readChapters.indexOf(
+                 (core.config && core.config.romanceRules &&
+                  core.config.romanceRules.confessRequiresChapter) ||
+                 'ch12') >= 0)) {
     return { ok: false, reason: 'progress', worldline: w };
   } else if (choice === 'accept') {
     w.confession = 'accepted'; w.stage = 'lover'; w.anniversary = today;
@@ -1080,8 +1084,49 @@ function syncCoreAffinity() {
     try { LS.setItem('astra-core-v2', JSON.stringify(core)); } catch (e) {}
   }
 }
+/* 戀愛支線告白佇列（storynew reader.pendingConfessions）：以同一
+   confess() 規則處理（好感＋主線進度 fail-closed）；accept 未達
+   資格先保留、達資格才成立，defer/reject 立即成立且不扣分。
+   手動在戀愛入口操作時清掉該成員佇列，避免之後被舊佇列翻轉。 */
+var READER_PREFIX = 'astra-storynew-reader-v1:';
+function pendingConfessions() {
+  var r = readJSON(READER_PREFIX + playerKeyFor(playerName()));
+  return r && Array.isArray(r.pendingConfessions)
+    ? r.pendingConfessions : [];
+}
+function savePendingConfessions(list) {
+  var key = READER_PREFIX + playerKeyFor(playerName());
+  var r = readJSON(key);
+  if (!isObj(r)) return;
+  r.pendingConfessions = list;
+  try { LS.setItem(key, JSON.stringify(r)); } catch (e) {}
+}
+function processPendingConfessions() {
+  var list = pendingConfessions();
+  if (!list.length) return 0;
+  var main2core = { viren: 'lujin', silas: 'baiyuche',
+    nova: 'xiayaoan', noir: 'shenluheng' };
+  var keep = [], done = 0;
+  list.forEach(function (item) {
+    var core = main2core[item.member] || item.member;
+    if (item.choice === 'accept') {
+      var data = romanceData().filter(function (r) {
+        return r.core === core; })[0];
+      if (!data || !data.eligible) { keep.push(item); return; }
+    }
+    confess(core, item.choice);
+    done++;
+  });
+  if (done) savePendingConfessions(keep);
+  return done;
+}
 function confess(memberCore, choice) {
   reconcileRomanceOwner();
+  savePendingConfessions(pendingConfessions().filter(function (x) {
+    var main2core = { viren: 'lujin', silas: 'baiyuche',
+      nova: 'xiayaoan', noir: 'shenluheng' };
+    return (main2core[x.member] || x.member) !== memberCore;
+  }));
   var data = romanceData().filter(function (r) { return r.core === memberCore; })[0];
   if (!data) return '找不到這位成員。';
   if (choice === 'accept' && !data.eligible)
@@ -1314,6 +1359,7 @@ function tick(initial) {
     wrapManagement();
     syncManagement();
     reconcileRomanceOwner();
+    processPendingConfessions();
     injectRomanceEntry();
   } catch (e) {}
 }

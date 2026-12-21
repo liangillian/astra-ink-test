@@ -125,7 +125,7 @@ t("core 告白門檻一致：100、階段對齊、未達不能接受、拒絕不
   C.confess(d, "lujin", "reject", "2026-12-18");
   assert.strictEqual(d.worldlines.lujin.confession, "rejected_reopenable");
   d.worldlines.lujin.affection = 100;
-  C.confess(d, "lujin", "accept", "2026-12-18");
+  C.confess(d, "lujin", "accept", "2026-12-18", { readChapters: ["ch12"] });
   assert.strictEqual(d.worldlines.lujin.confession, "accepted");
 });
 
@@ -180,13 +180,13 @@ t("接線：多分頁擋寫入、經紀回工作台、重置全清", () => {
 t("版本號：改過的 overlay 已 bump，story-new 同步", () => {
   const idx = read("index.html"), sn = read("story-new.html");
   ["astra-bigpush", "astra-qa3", "astra-storynew-flow"].forEach(f =>
-    assert.ok(idx.includes(f + ".js?v=20261221a"), f));
+    assert.ok(idx.includes(f + ".js?v=20261221b"), f));
   ["astra-core-v2", "astra-management", "astra-playable", "astra-gap456",
    "astra-canon", "astra-batch3", "astra-batch4", "astra-industry",
    "astra-playerlife", "astra-family", "astra-content", "astra-events",
    "astra-ops"].forEach(f =>
-    assert.ok(idx.includes(f + ".js?v=20261221a"), f));
-  assert.ok(sn.includes("astra-storynew-flow.js?v=20261221a"));
+    assert.ok(idx.includes(f + ".js?v=20261221b"), f));
+  assert.ok(sn.includes("astra-storynew-flow.js?v=20261221b"));
 });
 
 console.log("\n" + passed + " tests passed");

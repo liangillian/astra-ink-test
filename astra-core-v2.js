@@ -63,9 +63,12 @@ function defaults() {
        告白門檻單一來源 confessAffinity=100，與戀愛入口共用。候選值待平衡。 */
     config: { affectionMax: 9999, confessAffinity: 100,
       thresholds: [0, 30, 80, 100, 150, 250, 400, 650],
-      /* 選項好感數值未定案：可配置占位，null＝不套用、不外露，
-         與 storynew CHOICE_EFFECTS 同為 PENDING，待蓮定案才填。 */
-      choiceEffects: { status: 'PENDING_未定案', affinityPerChoice: null },
+      /* 選項好感（2026-12-21 批准）：普通+2/貼合+5/重要+8/不喜歡0/
+         觸界線-2，逐項表在 storynew CHOICE_AFFINITY（單一來源），
+         首次計分、防刷、無每日/終身上限，數值不顯示對話。 */
+      choiceEffects: { status: 'APPROVED_2026-12-21',
+        scale: { normal: 2, fit: 5, important: 8, zero: 0, boundary: -2 },
+        dailyCap: null, lifetimeCap: null, firstScoreOnly: true },
       /* 戀愛規則（2026-12-21 蓮批准，可配置）：各成員世界線獨立、
          不互斥、不自動公開、公開須玩家主動確認、告白加主線進度
          前置、稱呼依階段漸進（親暱稱呼只在交往後）；交往不影響
@@ -163,16 +166,16 @@ function ensureRomanceOwner(state, ownerKey, knownOwnerKeys) {
   normalizeWorldlines(state);
   return { switched: true, adopted: false };
 }
-/* 選項好感：數值未定案（affinityPerChoice=null）一律不套用；
-   蓮定案填入數字/對照表後才依設定加減（夾在 0..affectionMax）。 */
-function applyChoiceEffect(state, memberId, choiceId) {
-  var cfg = state && state.config && state.config.choiceEffects;
-  var table = cfg && cfg.affinityPerChoice;
-  if (table == null)
-    return { applied: false, status: (cfg && cfg.status) || 'PENDING_未定案' };
-  var delta = typeof table === 'number' ? table : Number(table[choiceId]);
+/* 選項好感 core 鏡像：正式計分走 storynew applyChoiceAffinity
+   （寫主存檔 affinity、首次計分防刷）；此處只依批准尺度把單一
+   delta 鏡像進 worldline，delta 須在 {8,5,2,0,-2} 內，否則不套用。
+   choiceId 保留相容舊呼叫（未標記選項不計分）。 */
+function applyChoiceEffect(state, memberId, choiceId, delta) {
+  var scale = [8, 5, 2, 0, -2];
+  if (scale.indexOf(delta) < 0)
+    return { applied: false, status: 'UNMARKED_OR_BAD_DELTA' };
   var w = state.worldlines && state.worldlines[memberId];
-  if (!w || !isFinite(delta)) return { applied: false, status: 'NO_EFFECT' };
+  if (!w) return { applied: false, status: 'NO_EFFECT' };
   var max = Number(state.config.affectionMax) || 9999;
   w.affection = Math.max(0, Math.min(max, (Number(w.affection) || 0) + delta));
   return { applied: true, delta: delta, affection: w.affection };
@@ -195,11 +198,13 @@ function confess(state, memberId, choice, dateStr, ctx) {
     return w;
   }
   /* 主線進度前置（可配置 confessRequiresChapter；ctx.readChapters
-     由呼叫端提供，舊呼叫未提供時不擋以免誤鎖既有存檔流程） */
+     須由呼叫端以可信存檔進度提供。缺失/非陣列一律不放行
+     （fail-closed），舊呼叫未傳 ctx 不得繞過告白門檻；
+     defer/reject 不受此限，拒絕不扣分不封鎖） */
   var reqCh = romanceRules(state).confessRequiresChapter;
-  if (choice === 'accept' && reqCh && ctx &&
-      Array.isArray(ctx.readChapters) &&
-      ctx.readChapters.indexOf(reqCh) < 0) {
+  if (choice === 'accept' && reqCh &&
+      !(ctx && Array.isArray(ctx.readChapters) &&
+        ctx.readChapters.indexOf(reqCh) >= 0)) {
     w.confessBlocked = 0;
     w.confessBlockedReason = 'progress';
     return w;
@@ -413,7 +418,7 @@ function render() {
     b.innerHTML = '<h3>星瀾國五城市</h3>' + boxes(CITIES.map(function (c) {
       var open = c[2] || (global.AstraPlayerLife && global.AstraPlayerLife.logic.cityOpenByName &&
         global.AstraPlayerLife.logic.cityOpenByName(c[0]));
-      return open ? [c[0], c[1]] : ['尚未前往的城市', '等行程走到那裡，再慢慢認識它。'];
+      return [c[0], c[1] + (open ? '' : '（尚未造訪）')];
     })) +
       '<h3>其他團體</h3>' + boxes(GROUPS) + '<h3>星蝕方舟娛樂 NPC</h3>' + boxes(NPCS);
   } else if (cur === 'producer') {

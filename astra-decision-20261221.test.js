@@ -66,21 +66,27 @@ t("支線門檻：進度開放、戀愛另需好感資格、已讀不收回", ()
     "未解鎖支線不顯示原標題");
 });
 
-t("城市：進度開放、未開放不曝光標題、已解鎖不收回", () => {
+t("城市：逐城開放、名稱地理可見、未開放不可造訪不曝光特殊場所、已解鎖不收回", () => {
   const cities = PL.data.cities;
-  const cel = cities.filter(c => c.id === "celoria")[0];
-  const jin = cities.filter(c => c.id === "jinsara")[0];
-  assert.strictEqual(PL.logic.cityOpen(cel, []), true);
-  assert.strictEqual(PL.logic.cityOpen(jin, ["ch05"]), false);
-  assert.strictEqual(PL.logic.cityOpen(jin, ["ch06"]), true);
-  const disp = PL.logic.cityDisplay(jin, []);
+  const by = id => cities.filter(c => c.id === id)[0];
+  assert.strictEqual(PL.logic.cityOpen(by("celoria"), []), true);
+  // 廢除四城 ch06 同開：ch06 只開晞和
+  assert.strictEqual(PL.logic.cityOpen(by("solenne"), ["ch06"]), true);
+  assert.strictEqual(PL.logic.cityOpen(by("jinsara"), ["ch06"]), false);
+  assert.strictEqual(PL.logic.cityOpen(by("avelora"), ["ch06"]), false);
+  assert.strictEqual(PL.logic.cityOpen(by("mistvale"), ["ch06"]), false);
+  assert.strictEqual(PL.logic.cityOpen(by("jinsara"), ["ch08"]), true);
+  assert.strictEqual(PL.logic.cityOpen(by("avelora"), ["ch10"]), true);
+  assert.strictEqual(PL.logic.cityOpen(by("mistvale"), ["ch12"]), true);
+  const disp = PL.logic.cityDisplay(by("jinsara"), []);
   assert.strictEqual(disp.open, false);
-  assert.ok(!disp.title.includes("璟川") && !disp.sub.includes("首都"),
-    "未開放不曝光城市名/定位");
-  assert.ok(PL.logic.explore("jinsara", jin.places[0]).indexOf("璟川") < 0,
-    "未開放探索訊息不曝光城市名");
+  assert.ok(disp.title.includes("璟川") && disp.sub.includes("首都"),
+    "地圖可顯示名稱與地理");
+  assert.deepStrictEqual(disp.places, [], "未開放不列場所");
+  assert.ok(PL.logic.explore("jinsara", "國家級美術館").includes("還沒排進行程"),
+    "未開放不可造訪");
   PL.logic.unlockCity("jinsara");
-  assert.strictEqual(PL.logic.cityOpen(jin, []), true, "已解鎖不收回");
+  assert.strictEqual(PL.logic.cityOpen(by("jinsara"), []), true, "已解鎖不收回");
 });
 
 t("戀愛：世界線獨立不互斥、告白進度前置、拒絕不扣分不封鎖", () => {
@@ -160,9 +166,13 @@ t("gap456 告白：進度未到擋下且不落狀態、進度到可接受", () =
   assert.strictEqual(data[0].eligible, false, "進度未到入口不可告白");
 });
 
-t("選項好感仍 PENDING 不套用（先模擬不定正式值）", () => {
-  assert.strictEqual(F.CHOICE_EFFECTS.affinityPerChoice, null);
-  assert.strictEqual(C.defaults().config.choiceEffects.affinityPerChoice, null);
+t("選項好感批准尺度：+2/+5/+8/0/-2、無上限、首次計分", () => {
+  assert.deepStrictEqual(F.CHOICE_EFFECTS.scale,
+    { normal: 2, fit: 5, important: 8, zero: 0, boundary: -2 });
+  assert.deepStrictEqual(C.defaults().config.choiceEffects.scale,
+    F.CHOICE_EFFECTS.scale);
+  assert.strictEqual(F.CHOICE_EFFECTS.dailyCap, null);
+  assert.strictEqual(F.CHOICE_EFFECTS.lifetimeCap, null);
 });
 
 console.log("\n" + passed + " tests passed");

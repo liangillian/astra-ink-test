@@ -19,22 +19,39 @@ var FURNITURE = ['沙發','桌椅','床具','燈飾','地毯','窗簾','植物',
 var INTERESTS = ['音樂','閱讀','攝影','藝術','電影','料理','甜點','咖啡','運動','旅行','遊戲','時尚','花藝','天文','收藏'];
 var VACATION = ['居家休息','城市探索','家庭聚餐','朋友聚會','購物','美食','藝術活動','運動','短途旅行','私人約會'];
 var CITIES = [
-  { id:'celoria', name:'澄曜 Celoria', role:'經濟娛樂都市', unlocked:true,
+  { id:'celoria', name:'澄曜 Celoria', role:'經濟娛樂都市', geo:'星瀾國中部平原的娛樂與商業中心', unlocked:true,
     places:['百貨商場','商業街','咖啡廳','高級餐廳','電影院','遊戲廳','運動中心','都市公園','書店','夜景觀景台','星蝕方舟娛樂','ASTRA:INK宿舍','玩家住宅'] },
-  { id:'jinsara', name:'璟川 Jinsara', role:'首都文化歷史', unlocked:false,
+  { id:'jinsara', name:'璟川 Jinsara', role:'首都文化歷史', geo:'星瀾國首都，老城與新樓並立', unlocked:false,
     places:['國家級美術館','歷史街區','古典音樂廳','藝術拍賣及展覽空間','精品商店','璟庭御邸','傳統茶館','大型表演場館'] },
-  { id:'avelora', name:'霽洲 Avelora', role:'海岸度假海洋', unlocked:false,
+  { id:'avelora', name:'霽洲 Avelora', role:'海岸度假海洋', geo:'星瀾國南邊海岸，海灘與海濱夜市', unlocked:false,
     places:['海灘','海岸步道','海景咖啡廳','水族館','海濱夜市','海岸音樂祭','璟庭海境度假村','海上活動及觀景區'] },
-  { id:'mistvale', name:'霧嶺 Mistvale', role:'山區溫泉冬季', unlocked:false,
+  { id:'mistvale', name:'霧嶺 Mistvale', role:'山區溫泉冬季', geo:'星瀾國北邊山區，霧、溫泉與雪景', unlocked:false,
     places:['溫泉街','山林步道','雪景觀景區','山間咖啡廳','冬季市集','璟庭雲泉','特色民宿','山區觀星地點'] },
-  { id:'solenne', name:'晞和 Solenne', role:'音樂藝術創作', unlocked:false,
+  { id:'solenne', name:'晞和 Solenne', role:'音樂藝術創作', geo:'星瀾國西邊的藝術小城，書店與小型演出空間林立', unlocked:false,
     places:['音樂學院','獨立音樂店','黑膠唱片店','小型Live House','古典音樂廳','藝術工作室','手作商店','璟庭藝居','創作者聚集街區'] }
 ];
-/* 城市進度開放（2026-12-21 批准，可配置）：澄曜為生活圈常開；
-   其餘城市隨主線進度開放（與五城市探索支線同一進度點 ch06），
-   未開放不曝光城市名/場所標題；已探索/已解鎖不收回。 */
-var CITY_REQ = { celoria: null, jinsara: 'ch06', avelora: 'ch06',
-  mistvale: 'ch06', solenne: 'ch06' };
+/* 城市逐步開放（2026-12-21 批准修訂，可配置）：廢除四城 ch06 同開。
+   地圖可顯示五城名稱與地理定位；造訪依主線/通告/工作/旅行逐城
+   開放——澄曜起始生活圈常開，晞和隨音樂創作工作（ch06）、
+   璟川隨首都通告與大型場館行程（ch08）、霽洲隨海岸拍攝通告
+   （ch10）、霧嶺隨出道後休假旅行（ch12）。未開放可看名稱地理，
+   不可造訪、不曝光特殊場所；已探索/已解鎖（unlockCity 由通告/
+   工作/旅行事件呼叫）不收回。 */
+var CITY_REQ = { celoria: null, solenne: 'ch06', jinsara: 'ch08',
+  avelora: 'ch10', mistvale: 'ch12' };
+var CITY_OPEN_WHY = { celoria: '生活圈', solenne: '音樂創作工作',
+  jinsara: '首都通告', avelora: '海岸拍攝通告', mistvale: '休假旅行' };
+/* 特殊場所知情門檻：未認識前不顯示、不可探索（不劇透）。
+   reveal＝家世揭露階段（1 酒店背景、2 董事長親屬）；chapter＝主線已讀。 */
+var PLACE_REQ = {
+  '星蝕方舟娛樂': { chapter: 'ch04' },
+  'ASTRA:INK宿舍': { chapter: 'ch05' },
+  '玩家住宅': {},
+  '璟庭御邸': { reveal: 2 },
+  '璟庭海境度假村': { reveal: 1 },
+  '璟庭雲泉': { reveal: 1 },
+  '璟庭藝居': { reveal: 1 }
+};
 if (global.AstraCanon) { /* SSOT names/order; places stay local content */
   var canonCities = global.AstraCanon.CANON.cities;
   CITIES.forEach(function (c, i) { if (canonCities[i]) c.name = canonCities[i].name + ' ' + canonCities[i].en; });
@@ -122,12 +139,29 @@ function cityOpenByName(name) {
   var city = CITIES.filter(function (c) { return c.name === name; })[0];
   return cityOpen(city);
 }
-/* 未開放只給通用說法，不曝光城市名與場所標題 */
+/* 地圖顯示：五城名稱與地理定位可見；未開放只標尚未造訪，
+   不列場所、不曝光特殊地點。 */
 function cityDisplay(city, readOverride) {
-  return cityOpen(city, readOverride)
-    ? { open: true, title: city.name, sub: city.role }
-    : { open: false, title: '尚未前往的城市',
-        sub: '等行程走到那裡，再慢慢認識它。' };
+  var open = cityOpen(city, readOverride);
+  return { open: open, title: city.name,
+    sub: city.role + (city.geo ? '・' + city.geo : '') +
+      (open ? '' : '（尚未造訪，等行程走到那裡）'),
+    places: open ? visiblePlaces(city, readOverride) : [] };
+}
+function placeVisible(place, readOverride) {
+  var req = PLACE_REQ[place];
+  if (!req) return true;
+  if (req.reveal && S.revealStage < req.reveal) return false;
+  if (req.chapter &&
+      (readOverride || readChapters()).indexOf(req.chapter) < 0 &&
+      !Object.keys(S.explored).some(function (k) {
+        return k.slice(-place.length - 1) === '/' + place; }))
+    return false;
+  return true;
+}
+function visiblePlaces(city, readOverride) {
+  return city.places.filter(function (p) {
+    return placeVisible(p, readOverride); });
 }
 function planVacation(act) { if (VACATION.indexOf(act) < 0) return '未知休假活動';
   S.vacation[act] = (S.vacation[act] || 0) + 1; save();
@@ -137,8 +171,9 @@ function explore(cityId, place, dateStr) {
   var city = CITIES.filter(function (c) { return c.id === cityId; })[0];
   if (!city) return '找不到城市';
   if (!cityOpen(city))
-    return '那座城市還沒去過，等行程走到那裡再慢慢逛。';
-  if (city.places.indexOf(place) < 0) return '這個場所不在清單裡';
+    return city.name + '還沒排進行程，等通告、工作或旅行走到那裡再慢慢逛。';
+  if (city.places.indexOf(place) < 0 || !placeVisible(place))
+    return '這個場所還沒認識，先從熟悉的街道逛起。';
   var key = cityId + '/' + place; var firstVisit = !S.explored[key];
   S.explored[key] = (S.explored[key] || 0) + 1;
   if (firstVisit) S.lifeCoins += 15; /* 首次探索生活幣（候選），商店不致死局 */
@@ -186,7 +221,7 @@ function planTrip(kind, cityId) { if (TRIPS.indexOf(kind) < 0) return '未知旅
   var city = CITIES.filter(function (c) { return c.id === cityId; })[0];
   if (!city) return '找不到目的地';
   if (!cityOpen(city))
-    return '那座城市還沒去過，這趟旅行先緩一緩。';
+    return city.name + '還沒排進行程，這趟旅行先緩一緩。';
   var wl = kind === '戀人旅行' ? currentWorldline() : 'common';
   if (kind === '戀人旅行' && wl === 'common') return '戀人旅行，等你們正式交往之後再一起規劃吧。';
   var key = kind + '/' + cityId + '/' + wl;
@@ -224,7 +259,9 @@ global.AstraPlayerLife = { config: CONFIG,
   logic: { setStyle: setStyle, toggleInterest: toggleInterest, planVacation: planVacation,
     explore: explore, unlockCity: unlockCity, buy: buy, familyAct: familyAct,
     cityOpen: cityOpen, cityOpenByName: cityOpenByName,
-    cityDisplay: cityDisplay, CITY_REQ: CITY_REQ, readChapters: readChapters,
+    cityDisplay: cityDisplay, CITY_REQ: CITY_REQ, CITY_OPEN_WHY: CITY_OPEN_WHY,
+    PLACE_REQ: PLACE_REQ, placeVisible: placeVisible,
+    visiblePlaces: visiblePlaces, readChapters: readChapters,
     setReveal: setReveal, inviteVisit: inviteVisit, planTrip: planTrip,
     displayItem: displayItem, visibleDisplay: visibleDisplay, shareLife: shareLife, earnLifeCoins: earnLifeCoins,
     aiContext: aiContext }, state: function () { return S; } };
@@ -279,9 +316,9 @@ function render() {
     b.innerHTML = '<h3>星瀾國五大城市</h3>' + boxes(CITIES.map(function (c) {
       var disp = cityDisplay(c), open = disp.open;
       return [disp.title, disp.sub,
-        open ? c.places.slice(0, 6).map(function (p) {
+        open ? disp.places.slice(0, 6).map(function (p) {
           return '<button class="apl-act" data-place="' + esc(c.id + '|' + p) + '">' + esc(p) + '</button>'; }).join('')
-          : (isProducerFlag() ? '<button class="apl-act" data-unlock="' + c.id + '">測試解鎖</button>' : '<span class="apl-muted">等行程走到那裡</span>')];
+          : (isProducerFlag() ? '<button class="apl-act" data-unlock="' + c.id + '">測試解鎖</button>' : '<span class="apl-muted">尚未造訪</span>')];
     })) + '<p class="apl-muted">在街角遇見誰要看緣分；一個人逛街，也很自在。</p>';
     b.querySelectorAll('[data-place]').forEach(function (x) { x.onclick = function () {
       var parts = x.dataset.place.split('|'); msg(explore(parts[0], parts[1])); render(); }; });

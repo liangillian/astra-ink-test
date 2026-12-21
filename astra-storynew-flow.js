@@ -103,9 +103,175 @@
   var CORE_KEY = "astra-core-v2";
   var CHAPTER_ARCHIVE = {"ch00":[10],"ch04":[0],"ch05":[1],"ch07":[2],
     "ch08":[3],"ch09":[4],"ch10":[6],"ch11":[5,7],"ch12":[8,9]};
-  /* 選項好感：數值未定案（story-new-v2 effects 全 PENDING），
-     只留可配置占位、不套用、不外露玩家；核准後填值再接。 */
-  var CHOICE_EFFECTS = {status:"PENDING_未定案",affinityPerChoice:null};
+  /* 選項好感（2026-12-21 蓮批准）：普通 +2／貼合性格或需求 +5／
+     重要時刻 +8／不喜歡或中性 0／觸碰界線 -2。逐項標記主線 13 章
+     與支線 19 篇全部 98 組、229 個選項（依 story-new-v2.json
+     choiceGroups 順序，gid＝sectionId#組序，與閱讀頁 DOM 分組一致）；
+     雙人選項兩人各自獨立計分、不平分。無每日上限、無終身 50 上限；
+     首次計分後重讀改答案不重算（applyChoiceAffinity 防刷）。
+     數值不顯示在對話/toast。未標記：side.duo05 正文 D「先回去」
+     未列入 choiceGroups、閱讀頁無按鈕，不可及，故不計分；
+     story-new.html 以外（舊版封存、聊天快捷選項）不在本表範圍。
+     戀愛支線入口仍須先達好感資格，其內選項好感不回頭解鎖自己
+     （無循環依賴）；告白暫緩/拒絕一律 0，不因非戀愛選擇扣分。 */
+  var CHOICE_EFFECTS = {status:"APPROVED_2026-12-21",
+    scale:{normal:2,fit:5,important:8,zero:0,boundary:-2},
+    dailyCap:null,lifetimeCap:null,firstScoreOnly:true,
+    unmarked:["side.duo05#0:D（正文未列 choiceGroups、無按鈕，不可及）"]};
+  var CHOICE_AFFINITY = {
+    "ch00#0":{A:{viren:2,silas:2,nova:2,noir:2},B:{viren:5,silas:5,nova:8,noir:5}},
+    "ch00#1":{A:{viren:5,silas:5,nova:5,noir:5},B:{viren:2,silas:2,nova:2,noir:2}},
+    "ch01#0":{A:{viren:2},B:{viren:5},C:{viren:5}},
+    "ch01#1":{A:{viren:2},B:{viren:8},C:{viren:-2}},
+    "ch02#0":{A:{viren:8},B:{viren:5}},
+    "ch02#1":{A:{silas:2,viren:2},B:{silas:5,viren:2}},
+    "ch03#0":{A:{noir:5,silas:2},B:{noir:5,silas:2},C:{noir:0,silas:0}},
+    "ch03#1":{A:{nova:5},B:{nova:8},C:{nova:5}},
+    "ch03#2":{A:{noir:5},B:{noir:8},C:{noir:5}},
+    "ch04#0":{A:{viren:2,silas:2,nova:2,noir:2},B:{viren:5,silas:2,nova:5,noir:5}},
+    "ch04#1":{A:{viren:2,silas:2,nova:5,noir:2},B:{viren:5,silas:2,nova:2,noir:8}},
+    "ch05#0":{A:{viren:5,silas:5,nova:2,noir:5},B:{viren:2,silas:2,nova:5,noir:2}},
+    "ch05#1":{A:{viren:2,silas:2,nova:5,noir:2},B:{viren:2,silas:5,nova:2,noir:5}},
+    "ch06#0":{A:{viren:2,silas:2,nova:8,noir:2},B:{viren:2,silas:2,nova:5,noir:5}},
+    "ch06#1":{A:{viren:2,silas:5,nova:2,noir:2},B:{viren:2,silas:2,nova:2,noir:5}},
+    "ch07#0":{A:{viren:2,silas:2,nova:5,noir:5},B:{viren:2,silas:2,nova:0,noir:5}},
+    "ch07#1":{A:{viren:2,silas:2,nova:5,noir:2},B:{viren:2,silas:2,nova:2,noir:5}},
+    "ch08#0":{A:{viren:2,silas:2,nova:0,noir:5},B:{viren:2,silas:5,nova:5,noir:2}},
+    "ch08#1":{A:{viren:0,silas:2,nova:5,noir:2},B:{viren:2,silas:5,nova:2,noir:5}},
+    "ch09#0":{A:{viren:2,silas:2,nova:2,noir:2},B:{viren:5,silas:5,nova:5,noir:5}},
+    "ch09#1":{A:{viren:2,silas:5,nova:2,noir:2},B:{viren:2,silas:2,nova:5,noir:2}},
+    "ch10#0":{A:{nova:5},B:{nova:0,noir:2}},
+    "ch10#1":{A:{nova:2},B:{nova:8}},
+    "ch11#0":{A:{viren:5,silas:5,nova:5,noir:5},B:{viren:5,silas:5,nova:5,noir:5},C:{viren:5,silas:2,nova:5,noir:2}},
+    "ch12#0":{A:{viren:5,silas:5,nova:5,noir:5},B:{viren:2,silas:5,nova:2,noir:5},C:{viren:5,silas:2,nova:2,noir:2}},
+    "side.growth01#0":{A:{viren:5},B:{viren:2},C:{viren:0}},
+    "side.growth01#1":{A:{viren:8},B:{viren:0},C:{viren:2}},
+    "side.growth01#2":{A:{viren:5},B:{viren:2},C:{viren:5}},
+    "side.growth01#3":{A:{viren:5},B:{viren:8},C:{viren:2}},
+    "side.growth02#0":{A:{silas:5},B:{silas:8},C:{silas:2}},
+    "side.growth02#1":{A:{silas:5},B:{silas:5},C:{silas:-2}},
+    "side.growth02#2":{A:{silas:2},B:{silas:5},C:{silas:5,viren:2,nova:2,noir:2}},
+    "side.growth02#3":{A:{silas:2},B:{silas:5},C:{silas:8}},
+    "side.growth03#0":{A:{nova:0},B:{nova:8},C:{nova:2}},
+    "side.growth03#1":{A:{nova:8},B:{nova:5},C:{nova:2}},
+    "side.growth03#2":{A:{nova:5},B:{nova:2},C:{nova:5}},
+    "side.growth03#3":{A:{nova:8},B:{nova:2},C:{nova:0}},
+    "side.growth04#0":{A:{noir:5},B:{noir:2},C:{noir:5}},
+    "side.growth04#1":{A:{noir:8},B:{noir:5},C:{noir:0}},
+    "side.growth04#2":{A:{noir:5},B:{noir:2},C:{noir:5}},
+    "side.growth04#3":{A:{noir:8},B:{noir:2},C:{noir:5}},
+    "side.duo01#0":{A:{viren:5,silas:5},B:{viren:2,silas:2},C:{viren:5,silas:5}},
+    "side.duo02#0":{A:{viren:2,nova:2},B:{viren:2,nova:0},C:{viren:5,nova:5}},
+    "side.duo03#0":{A:{viren:2,noir:5},B:{viren:2,noir:-2},C:{viren:2,noir:5}},
+    "side.duo04#0":{A:{silas:2,nova:2},B:{silas:5,nova:5},C:{silas:5,nova:2}},
+    "side.duo05#0":{A:{silas:5,noir:5},B:{silas:5,noir:5},C:{silas:0,noir:0}},
+    "side.duo06#0":{A:{nova:5,noir:5},B:{nova:2,noir:5},C:{nova:2,noir:2}},
+    "side.romance01#0":{A:{viren:5},B:{viren:2}},
+    "side.romance01#1":{A:{viren:8},B:{viren:0},C:{viren:0}},
+    "side.romance01#2":{A:{viren:5},B:{viren:5}},
+    "side.romance01#3":{A:{viren:5},B:{viren:2}},
+    "side.romance02#0":{A:{silas:2},B:{silas:5}},
+    "side.romance02#1":{A:{silas:5},B:{silas:5}},
+    "side.romance02#2":{A:{silas:8},B:{silas:0},C:{silas:0}},
+    "side.romance02#3":{A:{silas:5},B:{silas:5}},
+    "side.romance02#4":{A:{silas:8},B:{silas:5}},
+    "side.romance03#0":{A:{nova:5},B:{nova:2}},
+    "side.romance03#1":{A:{nova:8},B:{nova:0},C:{nova:0}},
+    "side.romance03#2":{A:{nova:5},B:{nova:2}},
+    "side.romance03#3":{A:{nova:8},B:{nova:5}},
+    "side.romance04#0":{A:{noir:5},B:{noir:8}},
+    "side.romance04#1":{A:{noir:8},B:{noir:0},C:{noir:0}},
+    "side.romance04#2":{A:{noir:5},B:{noir:5}},
+    "side.romance04#3":{A:{noir:2},B:{noir:5}},
+    "side.life01#0":{A:{viren:2,silas:2,nova:0,noir:5},B:{viren:2,silas:2,nova:5,noir:2}},
+    "side.life01#1":{A:{viren:2,silas:2,nova:2,noir:2},B:{viren:2,silas:2,nova:5,noir:2}},
+    "side.life01#2":{A:{viren:2,silas:2,nova:2,noir:2},B:{viren:2,silas:2,nova:2,noir:5}},
+    "side.life01#3":{A:{viren:2,silas:2,nova:2,noir:2},B:{viren:2,silas:2,nova:0,noir:5}},
+    "side.life02#0":{A:{viren:2,silas:5,nova:5,noir:5},B:{viren:2,silas:2,nova:5,noir:2}},
+    "side.life02#1":{A:{nova:2,noir:2},B:{nova:2,noir:5}},
+    "side.life02#2":{A:{viren:2,silas:5,nova:2,noir:2},B:{viren:2,silas:5,nova:2,noir:2}},
+    "side.life02#3":{A:{viren:5,silas:5,nova:5,noir:5},B:{viren:5,silas:2,nova:5,noir:2}},
+    "side.life03#0":{A:{viren:2,silas:2,nova:5,noir:2},B:{viren:2,silas:5,nova:2,noir:5}},
+    "side.life03#1":{A:{viren:2,silas:8,nova:2,noir:2},B:{viren:2,silas:2,nova:5,noir:5}},
+    "side.life03#2":{A:{viren:5,silas:2,nova:5,noir:2},B:{viren:2,silas:5,nova:2,noir:5}},
+    "side.life03#3":{A:{viren:2,silas:2,nova:5,noir:2},B:{viren:2,silas:2,nova:2,noir:5}},
+    "side.life03#4":{A:{viren:2,silas:2,nova:2,noir:8},B:{viren:5,silas:2,nova:2,noir:2}},
+    "side.life04#0":{A:{silas:5},B:{silas:8}},
+    "side.life04#1":{A:{nova:5},B:{nova:8}},
+    "side.life04#2":{A:{noir:8},B:{noir:5}},
+    "side.life04#3":{A:{viren:8},B:{viren:5}},
+    "side.life04#4":{A:{viren:5,silas:5,nova:5,noir:5},B:{viren:2,silas:5,nova:2,noir:2}},
+    "side.life04#5":{A:{viren:2,silas:2,nova:2,noir:2},B:{viren:5,silas:5,nova:5,noir:5}},
+    "side.life04#6":{A:{viren:5,silas:5,nova:5,noir:5},B:{viren:2,silas:5,nova:2,noir:2}},
+    "side.life04#7":{A:{viren:2,silas:2,nova:2,noir:2},B:{viren:5,silas:5,nova:5,noir:5}},
+    "side.life04#8":{A:{viren:5,silas:5,nova:5,noir:5},B:{viren:5,silas:5,nova:5,noir:5}},
+    "side.life05#0":{A:{viren:2,silas:2,nova:5,noir:2},B:{viren:2,silas:5,nova:2,noir:2}},
+    "side.life05#1":{A:{viren:5,silas:5,nova:5,noir:5},B:{viren:2,silas:2,nova:2,noir:2}},
+    "side.life05#2":{A:{viren:8},B:{viren:5}},
+    "side.life05#3":{A:{silas:5},B:{silas:5}},
+    "side.life05#4":{A:{nova:8},B:{nova:5}},
+    "side.life05#5":{A:{noir:5},B:{noir:5}},
+    "side.life05#6":{A:{viren:2,silas:2},B:{viren:5,silas:5}},
+    "side.life05#7":{A:{silas:2,nova:2},B:{silas:5,nova:5}},
+    "side.life05#8":{A:{viren:2,noir:2},B:{viren:5,noir:5}},
+    "side.life05#9":{A:{viren:2,nova:2},B:{viren:5,nova:5}},
+    "side.life05#10":{A:{nova:2,noir:5},B:{nova:5,noir:8}},
+    "side.life05#11":{A:{silas:5,noir:5},B:{silas:5,noir:5}}
+  };
+  /* 戀愛支線告白組：首次選擇排入 reader.pendingConfessions，
+     回主頁由 gap456 以同一告白規則（好感＋主線進度 fail-closed）
+     處理；重讀改答案不重排、不翻轉已成立的交往。 */
+  var ROMANCE_CONFESS_GROUPS={"side.romance01#1":"viren",
+    "side.romance02#2":"silas","side.romance03#1":"nova",
+    "side.romance04#1":"noir"};
+  var CONFESS_CHOICE={A:"accept",B:"defer",C:"reject"};
+  function queuePendingConfession(reader,gid,key){
+    var member=ROMANCE_CONFESS_GROUPS[gid];
+    if(!member||!CONFESS_CHOICE[key]||!isObj(reader))return false;
+    if(!Array.isArray(reader.pendingConfessions))
+      reader.pendingConfessions=[];
+    if(reader.pendingConfessions.some(function(x){return x.gid===gid;}))
+      return false;
+    reader.pendingConfessions.push({gid:gid,member:member,
+      choice:CONFESS_CHOICE[key],at:Date.now()});
+    return true;
+  }
+  function choiceAffinityFor(gid,key){
+    var g=CHOICE_AFFINITY[gid];
+    return g&&isObj(g[key])?g[key]:null;
+  }
+  /* 首次計分：寫主存檔 members[].affinity（與戀愛入口同一來源），
+     claim 記在主存檔 choiceAffinityClaims＋reader.choicesScored 雙保險；
+     已計分（任一標記存在）改答案不重算、不倒扣。無主存檔回 pending
+     且不標記，待存檔建立後由閱讀頁初始化補計。夾 0..9999。 */
+  function applyChoiceAffinity(ls,gid,key,reader){
+    var deltas=choiceAffinityFor(gid,key);
+    if(!deltas)return {ok:false,error:"unmarked"};
+    var claim="choice-affinity:"+gid;
+    var save=readJSON(ls,SAVE_KEY);
+    if(!isObj(save)||!isObj(save.members))
+      return {ok:false,pending:true,error:"no-save"};
+    if(!Array.isArray(save.choiceAffinityClaims))
+      save.choiceAffinityClaims=[];
+    if(save.choiceAffinityClaims.indexOf(claim)>=0||
+       (reader&&isObj(reader.choicesScored)&&reader.choicesScored[gid]))
+      return {ok:false,already:true,deltas:deltas};
+    var applied={};
+    Object.keys(deltas).forEach(function(id){
+      if(!isObj(save.members[id]))save.members[id]={};
+      var cur=Number(save.members[id].affinity)||0;
+      save.members[id].affinity=
+        Math.max(0,Math.min(9999,cur+deltas[id]));
+      applied[id]=save.members[id].affinity-cur;
+    });
+    save.choiceAffinityClaims.push(claim);
+    save.lastSavedAt=new Date().toISOString();
+    if(!writeJSON(ls,SAVE_KEY,save))
+      return {ok:false,pending:true,error:"write-failed"};
+    if(reader){if(!isObj(reader.choicesScored))reader.choicesScored={};
+      reader.choicesScored[gid]=key;}
+    return {ok:true,deltas:deltas,applied:applied};
+  }
   var MUSIC_PREF_KEY = "astra-storynew-music-v1";
 
   function isObj(v){return !!v&&typeof v==="object"&&!Array.isArray(v);}
@@ -609,6 +775,10 @@
     MUSIC:MUSIC,MUSIC_ASSET_BASE:MUSIC_ASSET_BASE,
     DUO_SONGS:DUO_SONGS,DUO_COVERS:DUO_COVERS,
     CHAPTER_ARCHIVE:CHAPTER_ARCHIVE,CHOICE_EFFECTS:CHOICE_EFFECTS,
+    CHOICE_AFFINITY:CHOICE_AFFINITY,choiceAffinityFor:choiceAffinityFor,
+    applyChoiceAffinity:applyChoiceAffinity,
+    ROMANCE_CONFESS_GROUPS:ROMANCE_CONFESS_GROUPS,
+    queuePendingConfession:queuePendingConfession,
     CORE_KEY:CORE_KEY,MUSIC_PREF_KEY:MUSIC_PREF_KEY,
     canPlayDuo:canPlayDuo,sceneMusicFor:sceneMusicFor,
     MUSIC_ANCHORS:MUSIC_ANCHORS,PERSONAL_SONGS:PERSONAL_SONGS,
@@ -665,6 +835,14 @@
     var sideSecs=SIDES.map(function(id){return document.getElementById(id);})
       .filter(Boolean);
     var st=readerState();
+    /* 補計：先前已選但未計分（功能上線前/當時無主存檔）的選擇，
+       首次計分一次；已計分者 applyChoiceAffinity 內部擋下不重算。 */
+    Object.keys(st.choices).forEach(function(gid){
+      var c=st.choices[gid];
+      if(c&&c.key&&applyChoiceAffinity(ls,gid,c.key,st).ok)
+        queuePendingConfession(st,gid,c.key);
+    });
+    saveReader(st);
 
     var css=document.createElement("style");css.id="sn-flow-css";
     css.textContent=
@@ -836,6 +1014,8 @@
         b.setAttribute("aria-pressed",saved&&saved.key===o.key?"true":"false");
         b.addEventListener("click",function(){
           st.choices[gid]={key:o.key,text:o.text,at:Date.now()};
+          var scored=applyChoiceAffinity(ls,gid,o.key,st);
+          if(scored.ok)queuePendingConfession(st,gid,o.key);
           saveReader(st);
           wrap.querySelectorAll(".sn-choice-btn").forEach(function(x){
             x.setAttribute("aria-pressed",x===b?"true":"false");});
@@ -858,6 +1038,8 @@
       b.setAttribute("aria-pressed",saved&&saved.key===o.key?"true":"false");
       b.addEventListener("click",function(){
         st.choices[gid]={key:o.key,text:o.text,at:Date.now()};
+        var scored=applyChoiceAffinity(ls,gid,o.key,st);
+        if(scored.ok)queuePendingConfession(st,gid,o.key);
         saveReader(st);
         document.querySelectorAll(
           '.sn-choices[data-choice-group="'+gid+'"] .sn-choice-btn')

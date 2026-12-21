@@ -240,9 +240,12 @@ t("星墨紀事解鎖：併入 core archiveUnlocked、保留其他欄位、冪�
     assert.ok(!F.CHAPTER_ARCHIVE[id], id));
 });
 
-t("選項好感未定案：只留可配置占位、不套用", () => {
-  assert.strictEqual(F.CHOICE_EFFECTS.affinityPerChoice, null);
-  assert.ok(F.CHOICE_EFFECTS.status.includes("PENDING"));
+t("選項好感批准尺度：無每日/終身上限、首次計分", () => {
+  assert.deepStrictEqual(F.CHOICE_EFFECTS.scale,
+    { normal: 2, fit: 5, important: 8, zero: 0, boundary: -2 });
+  assert.strictEqual(F.CHOICE_EFFECTS.dailyCap, null);
+  assert.strictEqual(F.CHOICE_EFFECTS.lifetimeCap, null);
+  assert.strictEqual(F.CHOICE_EFFECTS.firstScoreOnly, true);
 });
 
 t("接線檢查：音樂引擎/封面/解鎖回補在 flow 內，story-new 正文未加破圖", () => {

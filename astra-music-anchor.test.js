@@ -197,9 +197,9 @@ t("淡出中斷恢復接線：stopMusic 對齊 src、resumeMusic 補音量、同
   assert.ok(flow.includes("if(audio.src!==MUSIC[songId].src)loadSong(songId)"));
 });
 
-t("邊界：雙人歌取消好感門檻（2026-12-21批准）、選項好感仍PENDING", () => {
-  assert.strictEqual(F.CHOICE_EFFECTS.affinityPerChoice, null);
-  assert.ok(F.CHOICE_EFFECTS.status.includes("PENDING"));
+t("邊界：雙人歌取消好感門檻、選項好感批准尺度（2026-12-21）", () => {
+  assert.deepStrictEqual(F.CHOICE_EFFECTS.scale,
+    { normal: 2, fit: 5, important: 8, zero: 0, boundary: -2 });
   /* ECLIPSE/SUNDAY/CHECKMATE 完成支線寫 metKey 即全解鎖，無好感門檻 */
   assert.strictEqual(F.DUO_SONGS["side.duo01"].metKey, "eclipse");
   assert.strictEqual(F.DUO_SONGS["side.duo03"].metKey, "checkmate");
