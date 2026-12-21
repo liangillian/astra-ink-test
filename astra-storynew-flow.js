@@ -73,16 +73,16 @@
     "unspoken":{title:"UNSPOKEN",src:MUSIC_ASSET_BASE+"unspoken.mp3",volume:0.6},
     "perfect-plan":{title:"PERFECT PLAN",src:MUSIC_ASSET_BASE+"perfect-plan.mp3",volume:0.6}
   };
-  /* 雙人支線→雙人歌。解鎖旗標寫 index 既有判定讀的鍵（不另造一套）：
-     metKey=astra-duet-met-<k>:<saveId>（ECLIPSE/SUNDAY/CHECKMATE，
-     index 另有好感 60／第二版 80 門檻，本層不改該規則）；
-     doneKey=astra-<k>:<saveId>（OVERHEAT/PERFECT PLAN 完成即解鎖）；
-     branch=舊封存存檔 branch.unspoken（UNSPOKEN 完成即解鎖）。 */
+  /* 雙人支線→雙人歌（2026-12-21 蓮批准：六首一律完成對應支線即
+     全解鎖，含 SUNDAY/CHECKMATE 第二版，取消好感 60／80 門檻；
+     已解鎖不收回，播放仍守兩人同場）。解鎖旗標寫 index 既有判定
+     讀的鍵（不另造一套）：metKey=astra-duet-met-<k>:<saveId>；
+     doneKey=astra-<k>:<saveId>；branch=舊封存 branch.unspoken。 */
   var DUO_SONGS = {
     "side.duo01":{songId:"eclipse",people:["viren","silas"],metKey:"eclipse"},
     "side.duo02":{songId:"overheat",people:["viren","nova"],doneKey:"overheat-chapter-done"},
-    "side.duo03":{songId:"checkmate-v1",people:["viren","noir"],metKey:"checkmate"},
-    "side.duo04":{songId:"sunday-v1",people:["silas","nova"],metKey:"sunday"},
+    "side.duo03":{songId:"checkmate-v1",also:["checkmate-v2"],people:["viren","noir"],metKey:"checkmate"},
+    "side.duo04":{songId:"sunday-v1",also:["sunday-v2"],people:["silas","nova"],metKey:"sunday"},
     "side.duo05":{songId:"unspoken",people:["silas","noir"],branchKey:"unspoken"},
     "side.duo06":{songId:"perfect-plan",people:["nova","noir"],doneKey:"perfect-plan-chapter-done"}
   };
@@ -180,9 +180,33 @@
     "side.life01":"ch12","side.life02":"ch05","side.life03":"ch06",
     "side.life04":"ch11","side.life05":"ch12"};
   function sideRequiredChapter(sideId){return SIDE_REQ[sideId]||"ch12";}
-  function sideUnlocked(sideId,read,sideRead){
+  /* 戀愛支線（2026-12-21 批准）：主線進度＋該成員好感資格
+     （門檻與告白同一來源，預設 100，可配置）才開放；已讀不收回。
+     ctx={affinity:{viren,silas,nova,noir},confessAffinity}。 */
+  var ROMANCE_SIDE_MEMBER={"side.romance01":"viren","side.romance02":"silas",
+    "side.romance03":"nova","side.romance04":"noir"};
+  var ROMANCE_GATE={requiredChapter:"ch12",affinityFrom:"confessAffinity",
+    defaultAffinity:100};
+  function sideUnlocked(sideId,read,sideRead,ctx){
     if(sideRead&&sideRead[sideId])return true;
-    return (read||[]).indexOf(sideRequiredChapter(sideId))>=0;
+    if((read||[]).indexOf(sideRequiredChapter(sideId))<0)return false;
+    var member=ROMANCE_SIDE_MEMBER[sideId];
+    if(member){
+      var need=ctx&&Number(ctx.confessAffinity)>0
+        ?Number(ctx.confessAffinity):ROMANCE_GATE.defaultAffinity;
+      var aff=ctx&&ctx.affinity?Number(ctx.affinity[member])||0:0;
+      if(aff<need)return false;
+    }
+    return true;
+  }
+  /* 主存檔好感（戀愛門檻讀同一資料來源，不各算各的） */
+  function affinityFromSave(ls){
+    var save=readJSON(ls,SAVE_KEY),out={};
+    ALL4.forEach(function(id){
+      var rec=isObj(save)&&isObj(save.members)?save.members[id]:null;
+      out[id]=rec&&typeof rec.affinity==="number"?rec.affinity:0;
+    });
+    return out;
   }
   function nextUnread(read){
     for(var i=0;i<CHAPTERS.length;i++)
@@ -361,7 +385,8 @@
      鋪底，章內段落切歌見下方 MUSIC_ANCHORS（段落錨點）。 ---- */
   function canPlayDuo(songId,present,unlockedIds){
     var sideId=Object.keys(DUO_SONGS).filter(function(k){
-      return DUO_SONGS[k].songId===songId;})[0];
+      var d=DUO_SONGS[k];
+      return d.songId===songId||(d.also||[]).indexOf(songId)>=0;})[0];
     if(!sideId)return false;
     if((unlockedIds||[]).indexOf(songId)<0)return false;
     var pair=DUO_SONGS[sideId].people;
@@ -500,28 +525,29 @@
     if(duo.metKey)return "astra-duet-met-"+duo.metKey+":"+saveId;
     return "astra-"+duo.doneKey+":"+saveId;
   }
+  function duoSongIds(duo){return [duo.songId].concat(duo.also||[]);}
   function unlockDuoSong(ls,sideId){
     var duo=DUO_SONGS[sideId];
     if(!duo)return {ok:false,error:"not-duo"};
-    var title=MUSIC[duo.songId].title;
+    var title=MUSIC[duo.songId].title,songIds=duoSongIds(duo);
     if(duo.branchKey){
       var old=readJSON(ls,OLD_FO_KEY);
       if(!isObj(old))old={};
       if(!isObj(old.branch))old.branch={};
       if(old.branch[duo.branchKey])
-        return {ok:false,already:true,songId:duo.songId,title:title};
+        return {ok:false,already:true,songId:duo.songId,songIds:songIds,title:title};
       old.branch[duo.branchKey]=true;
       if(!writeJSON(ls,OLD_FO_KEY,old))
-        return {ok:false,error:"write-failed",songId:duo.songId,title:title};
-      return {ok:true,songId:duo.songId,title:title};
+        return {ok:false,error:"write-failed",songId:duo.songId,songIds:songIds,title:title};
+      return {ok:true,songId:duo.songId,songIds:songIds,title:title};
     }
     var key=duoUnlockKey(ls,duo);
     try{
       if(ls.getItem(key)==="1")
-        return {ok:false,already:true,songId:duo.songId,title:title,key:key};
+        return {ok:false,already:true,songId:duo.songId,songIds:songIds,title:title,key:key};
       ls.setItem(key,"1");
-    }catch(e){return {ok:false,error:"write-failed",songId:duo.songId,title:title};}
-    return {ok:true,songId:duo.songId,title:title,key:key};
+    }catch(e){return {ok:false,error:"write-failed",songId:duo.songId,songIds:songIds,title:title};}
+    return {ok:true,songId:duo.songId,songIds:songIds,title:title,key:key};
   }
   /* 星墨紀事解鎖：併入 astra-core-v2 archiveUnlocked（保留其他欄位、
      冪等）；core 載入時 merge defaults，partial 寫入安全。 */
@@ -570,6 +596,8 @@
     ONBOARDED_KEY:ONBOARDED_KEY,REWARDS:REWARDS,CHAPTERS:CHAPTERS,
     CH_TITLES:CH_TITLES,SIDES:SIDES,OLD_IDS:OLD_IDS,
     chapterUnlocked:chapterUnlocked,sideUnlocked:sideUnlocked,sideRequiredChapter:sideRequiredChapter,
+    SIDE_REQ:SIDE_REQ,ROMANCE_SIDE_MEMBER:ROMANCE_SIDE_MEMBER,ROMANCE_GATE:ROMANCE_GATE,
+    affinityFromSave:affinityFromSave,duoSongIds:duoSongIds,
     nextUnread:nextUnread,parseOptionLine:parseOptionLine,
     parseCombined:parseCombined,parseEmbedded:parseEmbedded,
     isChoiceLabel:isChoiceLabel,grantDirect:grantDirect,queueReward:queueReward,
@@ -1097,10 +1125,14 @@
     (function backfillUnlocks(){
       var changed=false;
       Object.keys(DUO_SONGS).forEach(function(sideId){
-        if(st.sideRead[sideId]&&!st.songUnlocks[DUO_SONGS[sideId].songId]){
+        var ids=duoSongIds(DUO_SONGS[sideId]);
+        if(st.sideRead[sideId]&&ids.some(function(id){
+             return !st.songUnlocks[id];})){
           var r=unlockDuoSong(ls,sideId);
           if(r.ok||r.already){
-            st.songUnlocks[DUO_SONGS[sideId].songId]=st.sideRead[sideId];
+            ids.forEach(function(id){
+              if(!st.songUnlocks[id])
+                st.songUnlocks[id]=st.sideRead[sideId];});
             changed=true;
           }
         }
@@ -1188,9 +1220,9 @@
       if(DUO_SONGS[sec.id]){
         var ur=unlockDuoSong(ls,sec.id);
         if(ur.ok||ur.already){
-          if(!st.songUnlocks[ur.songId]){
-            st.songUnlocks[ur.songId]=Date.now();saveReader(st);
-          }
+          (ur.songIds||[ur.songId]).forEach(function(id){
+            if(!st.songUnlocks[id])st.songUnlocks[id]=Date.now();});
+          saveReader(st);
           if(ur.ok)msg+="；《"+ur.title+"》收進歌單了";
           /* 解鎖當下重估目前位置：已越過雙人錨點且兩人同場立刻換播，
              還在錨點之前維持輕音樂（不提前播）。 */
@@ -1269,8 +1301,13 @@
           var n=sec.querySelector(".sn-lock-note");if(n)n.remove();
         }
       });
+      var sideCtx={affinity:affinityFromSave(ls),
+        confessAffinity:(global.AstraCore&&
+          global.AstraCore.confessThreshold)
+          ?global.AstraCore.confessThreshold(
+             readJSON(ls,CORE_KEY)):ROMANCE_GATE.defaultAffinity};
       sideSecs.forEach(function(sec,idx){
-        var open=sideUnlocked(sec.id,read,st.sideRead);
+        var open=sideUnlocked(sec.id,read,st.sideRead,sideCtx);
         sec.classList.toggle("sn-locked",!open);
         sec.dataset.snLocked=open?"":"1";
         var h=sec.querySelector("h2");

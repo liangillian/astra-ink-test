@@ -30,6 +30,11 @@ var CITIES = [
   { id:'solenne', name:'晞和 Solenne', role:'音樂藝術創作', unlocked:false,
     places:['音樂學院','獨立音樂店','黑膠唱片店','小型Live House','古典音樂廳','藝術工作室','手作商店','璟庭藝居','創作者聚集街區'] }
 ];
+/* 城市進度開放（2026-12-21 批准，可配置）：澄曜為生活圈常開；
+   其餘城市隨主線進度開放（與五城市探索支線同一進度點 ch06），
+   未開放不曝光城市名/場所標題；已探索/已解鎖不收回。 */
+var CITY_REQ = { celoria: null, jinsara: 'ch06', avelora: 'ch06',
+  mistvale: 'ch06', solenne: 'ch06' };
 if (global.AstraCanon) { /* SSOT names/order; places stay local content */
   var canonCities = global.AstraCanon.CANON.cities;
   CITIES.forEach(function (c, i) { if (canonCities[i]) c.name = canonCities[i].name + ' ' + canonCities[i].en; });
@@ -88,6 +93,42 @@ function toggleInterest(name) { if (INTERESTS.indexOf(name) < 0) return '未知�
   S.interests[name] = !S.interests[name]; save();
   return S.interests[name] ? '已把「' + name + '」記為你的興趣。'
     : '已取消「' + name + '」。'; }
+function readChapters() {
+  try {
+    if (global.AstraStoryProgress && typeof localStorage !== 'undefined') {
+      var v = global.AstraStoryProgress.legacyView(localStorage);
+      if (v && Array.isArray(v.read)) return v.read;
+    }
+    if (typeof localStorage !== 'undefined') {
+      var p = JSON.parse(localStorage.getItem(
+        'astra-storynew-progress-v1') || 'null');
+      if (p && Array.isArray(p.read)) return p.read;
+    }
+  } catch (e) {}
+  return [];
+}
+function cityOpen(city, readOverride) {
+  if (!city) return false;
+  if (city.unlocked || S.explored[city.id + ':unlock']) return true;
+  /* 已去過的城市不收回 */
+  var prefix = city.id + '/';
+  if (Object.keys(S.explored).some(function (k) {
+    return k.indexOf(prefix) === 0; })) return true;
+  var req = CITY_REQ[city.id];
+  if (!req) return true;
+  return (readOverride || readChapters()).indexOf(req) >= 0;
+}
+function cityOpenByName(name) {
+  var city = CITIES.filter(function (c) { return c.name === name; })[0];
+  return cityOpen(city);
+}
+/* 未開放只給通用說法，不曝光城市名與場所標題 */
+function cityDisplay(city, readOverride) {
+  return cityOpen(city, readOverride)
+    ? { open: true, title: city.name, sub: city.role }
+    : { open: false, title: '尚未前往的城市',
+        sub: '等行程走到那裡，再慢慢認識它。' };
+}
 function planVacation(act) { if (VACATION.indexOf(act) < 0) return '未知休假活動';
   S.vacation[act] = (S.vacation[act] || 0) + 1; save();
   return '休假安排好了：「' + act + '」。這一天只屬於你自己。'; }
@@ -95,9 +136,9 @@ function planVacation(act) { if (VACATION.indexOf(act) < 0) return '未知休假
 function explore(cityId, place, dateStr) {
   var city = CITIES.filter(function (c) { return c.id === cityId; })[0];
   if (!city) return '找不到城市';
-  if (!city.unlocked && !S.explored[cityId + ':unlock'])
-    return city.name + ' 還沒去過，等行程走到那裡再慢慢逛。';
-  if (city.places.indexOf(place) < 0) return '這個場所不在' + city.name + '清單';
+  if (!cityOpen(city))
+    return '那座城市還沒去過，等行程走到那裡再慢慢逛。';
+  if (city.places.indexOf(place) < 0) return '這個場所不在清單裡';
   var key = cityId + '/' + place; var firstVisit = !S.explored[key];
   S.explored[key] = (S.explored[key] || 0) + 1;
   if (firstVisit) S.lifeCoins += 15; /* 首次探索生活幣（候選），商店不致死局 */
@@ -144,8 +185,8 @@ function inviteVisit(memberId, consent) { var m = MEMBERS.filter(function (x) { 
 function planTrip(kind, cityId) { if (TRIPS.indexOf(kind) < 0) return '未知旅行種類';
   var city = CITIES.filter(function (c) { return c.id === cityId; })[0];
   if (!city) return '找不到目的地';
-  if (!city.unlocked && !S.explored[cityId + ':unlock'])
-    return city.name + ' 還沒去過，這趟旅行先緩一緩。';
+  if (!cityOpen(city))
+    return '那座城市還沒去過，這趟旅行先緩一緩。';
   var wl = kind === '戀人旅行' ? currentWorldline() : 'common';
   if (kind === '戀人旅行' && wl === 'common') return '戀人旅行，等你們正式交往之後再一起規劃吧。';
   var key = kind + '/' + cityId + '/' + wl;
@@ -182,6 +223,8 @@ global.AstraPlayerLife = { config: CONFIG,
   data: { rooms: ROOMS, styles: STYLES, cities: CITIES, interests: INTERESTS },
   logic: { setStyle: setStyle, toggleInterest: toggleInterest, planVacation: planVacation,
     explore: explore, unlockCity: unlockCity, buy: buy, familyAct: familyAct,
+    cityOpen: cityOpen, cityOpenByName: cityOpenByName,
+    cityDisplay: cityDisplay, CITY_REQ: CITY_REQ, readChapters: readChapters,
     setReveal: setReveal, inviteVisit: inviteVisit, planTrip: planTrip,
     displayItem: displayItem, visibleDisplay: visibleDisplay, shareLife: shareLife, earnLifeCoins: earnLifeCoins,
     aiContext: aiContext }, state: function () { return S; } };
@@ -234,8 +277,8 @@ function render() {
     b.querySelector('#apl-disp').onclick = function () { msg(displayItem('首張專輯《FIRST ORBIT》')); render(); };
   } else if (cur === 'city') {
     b.innerHTML = '<h3>星瀾國五大城市</h3>' + boxes(CITIES.map(function (c) {
-      var open = c.unlocked || S.explored[c.id + ':unlock'];
-      return [c.name, c.role + (open ? '' : '・還沒去過'),
+      var disp = cityDisplay(c), open = disp.open;
+      return [disp.title, disp.sub,
         open ? c.places.slice(0, 6).map(function (p) {
           return '<button class="apl-act" data-place="' + esc(c.id + '|' + p) + '">' + esc(p) + '</button>'; }).join('')
           : (isProducerFlag() ? '<button class="apl-act" data-unlock="' + c.id + '">測試解鎖</button>' : '<span class="apl-muted">等行程走到那裡</span>')];

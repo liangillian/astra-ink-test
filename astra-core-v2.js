@@ -55,7 +55,7 @@ function defaults() {
   MEMBERS.forEach(function (m) {
     /* visibility 預設 private：交往不自動公開，公開與否待蓮定規則後
        由玩家明確選擇，告白流程永遠不改 visibility。 */
-    wl[m.id] = { affection: 0, bond: 0, stage: 'initial', confession: 'none', anniversary: null, dates: [], heartUnlocked: 0, memory: [], nickname: '', visibility: 'private' };
+    wl[m.id] = { affection: 0, bond: 0, stage: 'initial', confession: 'none', anniversary: null, dates: [], heartUnlocked: 0, memory: [], nickname: '', visibility: 'private', publicConfirmedAt: null };
   });
   return {
     schema: 2, version: VERSION, migratedFrom: null, audit: [],
@@ -66,6 +66,14 @@ function defaults() {
       /* 選項好感數值未定案：可配置占位，null＝不套用、不外露，
          與 storynew CHOICE_EFFECTS 同為 PENDING，待蓮定案才填。 */
       choiceEffects: { status: 'PENDING_未定案', affinityPerChoice: null },
+      /* 戀愛規則（2026-12-21 蓮批准，可配置）：各成員世界線獨立、
+         不互斥、不自動公開、公開須玩家主動確認、告白加主線進度
+         前置、稱呼依階段漸進（親暱稱呼只在交往後）；交往不影響
+         其他團員、資源與經營（core 不寫主存檔）。 */
+      romanceRules: { mutualExclusion: false, autoPublic: false,
+        publicRequiresPlayerConfirm: true,
+        confessRequiresChapter: 'ch12',
+        nicknameThresholds: [30, 80] },
       status: 'CANDIDATE_NOT_FINAL' },
     knowledge: { hotelFamily: { player: true, lujin: true, baiyuche: true, shenluheng: false, xiayaoan: false, public: false },
                  auntRelation: { player: true, lujin: false, baiyuche: false, shenluheng: false, xiayaoan: false, public: false },
@@ -118,6 +126,8 @@ function normalizeWorldlines(state) {
     if (!isObj(state.worldlines[m.id])) state.worldlines[m.id] = fresh[m.id];
     if (!state.worldlines[m.id].visibility)
       state.worldlines[m.id].visibility = 'private';
+    if (state.worldlines[m.id].publicConfirmedAt === undefined)
+      state.worldlines[m.id].publicConfirmedAt = null;
   });
 }
 /* 世界線玩家隔離（就地修改 state）：同玩家/改名（knownOwnerKeys 含
@@ -170,21 +180,72 @@ function applyChoiceEffect(state, memberId, choiceId) {
 /* Confession is a state machine; never auto-accepts, rejection never locks or deducts.
    只改該成員自己的世界線：不動其他團員、不動資源/通告（那些不在
    core 內，本函式也不寫主存檔）、不自動公開（visibility 不變）。 */
-function confess(state, memberId, choice, dateStr) {
+function romanceRules(state) {
+  var r = state && state.config && state.config.romanceRules;
+  return isObj(r) ? r : defaults().config.romanceRules;
+}
+function confess(state, memberId, choice, dateStr, ctx) {
   var w = state.worldlines[memberId]; if (!w) throw new Error('unknown member');
   if (!w.visibility) w.visibility = 'private';
   /* 門檻與戀愛入口一致：好感未達 confessAffinity 不能接受告白，
      狀態不變（defer/reject 不受門檻限制，拒絕不扣分不封鎖） */
   if (choice === 'accept' && (Number(w.affection) || 0) < confessThreshold(state)) {
     w.confessBlocked = confessThreshold(state) - (Number(w.affection) || 0);
+    w.confessBlockedReason = 'affinity';
+    return w;
+  }
+  /* 主線進度前置（可配置 confessRequiresChapter；ctx.readChapters
+     由呼叫端提供，舊呼叫未提供時不擋以免誤鎖既有存檔流程） */
+  var reqCh = romanceRules(state).confessRequiresChapter;
+  if (choice === 'accept' && reqCh && ctx &&
+      Array.isArray(ctx.readChapters) &&
+      ctx.readChapters.indexOf(reqCh) < 0) {
+    w.confessBlocked = 0;
+    w.confessBlockedReason = 'progress';
     return w;
   }
   delete w.confessBlocked;
+  delete w.confessBlockedReason;
   if (choice === 'accept') { w.confession = 'accepted'; w.stage = 'lover'; w.anniversary = dateStr || null; }
   else if (choice === 'defer') { w.confession = 'deferred'; }
   else if (choice === 'reject') { w.confession = 'rejected_reopenable'; }
   else throw new Error('unknown choice');
   return w;
+}
+/* 公開確認（2026-12-21 批准）：交往永不自動公開；改公開須已交往
+   且玩家主動確認（playerConfirmed===true），只改該成員世界線，
+   不影響其他團員/資源/經營；改回私人同樣須玩家主動操作。 */
+function setVisibility(state, memberId, visibility, opts) {
+  var w = state && state.worldlines && state.worldlines[memberId];
+  if (!w) return { ok: false, reason: 'unknown-member' };
+  if (visibility !== 'public' && visibility !== 'private')
+    return { ok: false, reason: 'unknown-visibility' };
+  opts = opts || {};
+  if (romanceRules(state).publicRequiresPlayerConfirm &&
+      opts.playerConfirmed !== true)
+    return { ok: false, reason: 'needs-player-confirm',
+      visibility: w.visibility || 'private' };
+  if (visibility === 'public' && w.confession !== 'accepted')
+    return { ok: false, reason: 'not-accepted',
+      visibility: w.visibility || 'private' };
+  w.visibility = visibility;
+  w.publicConfirmedAt = visibility === 'public'
+    ? (opts.at || new Date().toISOString()) : null;
+  return { ok: true, visibility: w.visibility,
+    publicConfirmedAt: w.publicConfirmedAt };
+}
+/* 稱呼階段（漸進，不分階段叫親暱稱呼）：0 正式／1 熟悉／
+   2 專屬暱稱／3 交往後親暱。實際暱稱文字由 index callName 擁有，
+   門檻與其一致（30/80，可配置）。 */
+function nicknameStage(state, memberId) {
+  var w = state && state.worldlines && state.worldlines[memberId];
+  if (!w) return 0;
+  if (w.confession === 'accepted') return 3;
+  var th = romanceRules(state).nicknameThresholds || [30, 80];
+  var aff = Number(w.affection) || 0;
+  if (aff >= (Number(th[1]) || 80)) return 2;
+  if (aff >= (Number(th[0]) || 30)) return 1;
+  return 0;
 }
 function addMemory(state, memberId, text) {
   var w = state.worldlines[memberId]; if (!w) throw new Error('unknown member');
@@ -200,6 +261,7 @@ function fixNames(text) {
 var api = { VERSION: VERSION, MEMBERS: MEMBERS, CITIES: CITIES, CHAPTERS: CHAPTERS, ARCHIVE: ARCHIVE, HEART: HEART,
   defaults: defaults, merge: merge, stageFor: stageFor, STAGE_NAMES: STAGE_NAMES,
   confessThreshold: confessThreshold, canKnow: canKnow, confess: confess, addMemory: addMemory, fixNames: fixNames,
+  romanceRules: romanceRules, setVisibility: setVisibility, nicknameStage: nicknameStage,
   playerKeyFor: playerKeyFor, ensureRomanceOwner: ensureRomanceOwner,
   applyChoiceEffect: applyChoiceEffect,
   open: function () {} /* browser layer replaces with real panel opener */ };
@@ -318,7 +380,12 @@ function render() {
       rejected_reopenable: '維持原本關係（可再談）' }[w.confession] || '尚未告白';
     b.innerHTML = '<div class="ac-tabs">' + MEMBERS.map(function (x) { return '<button class="ac-tab' + (curMember === x.id ? ' on' : '') + '" data-m="' + x.id + '">' + x.name + '</button>'; }).join('') + '</div>' +
       '<div class="ac-box"><h3>' + m.name + '｜' + m.core + '</h3><p class="ac-muted">約會方向：' + m.dateSpot + '<br>關係：' + relText + (w.anniversary ? '｜紀念日 ' + esc(w.anniversary) : '') + '<br>你們的階段：' + stageFor(w.affection, S.config.thresholds) +
-      (w.confession === 'accepted' ? '<br>這是只屬於你們兩個人的事，不會自動公開。' : '') + '</p>' +
+      (w.confession === 'accepted' ? '<br>這是只屬於你們兩個人的事，不會自動公開。' +
+        '<br>目前狀態：' + (w.visibility === 'public' ? '已公開' : '未公開') : '') + '</p>' +
+      (w.confession === 'accepted'
+        ? '<button class="ac-act" id="ac-visibility">' +
+          (w.visibility === 'public' ? '改回未公開' : '公開我們的關係') +
+          '</button>' : '') +
       '<p class="ac-muted">告白須綜合主線、個人故事與玩家意願，不因數值自動交往；拒絕不扣分、不封鎖。' +
       ((Number(w.affection) || 0) < confessThreshold(S)
         ? '感情還在慢慢累積，不用急著定義。' : '') + '</p>' +
@@ -328,11 +395,26 @@ function render() {
       '<button class="ac-act" id="ac-switch">切到此世界線</button></div>' +
       '<div class="ac-box"><h4>AI 記憶（此世界線獨立）</h4><p class="ac-muted">共 ' + w.memory.length + ' 筆，只屬於' + m.name + '世界線，不與其他成員互讀。</p><textarea id="ac-mem" rows="2" placeholder="記下一件共同經歷"></textarea><button class="ac-act" id="ac-addmem">加入記憶</button></div>';
     b.querySelectorAll('[data-m]').forEach(function (x) { x.onclick = function () { curMember = x.dataset.m; render(); }; });
-    b.querySelectorAll('[data-confess]').forEach(function (x) { x.onclick = function () { syncRomanceFromMain(); var wAfter = confess(S, curMember, x.dataset.confess, new Date().toISOString().slice(0, 10)); if (x.dataset.confess === 'accept' && !wAfter.confessBlocked) S.currentWorldline = curMember; S.audit.push({ at: new Date().toISOString(), action: 'confession-' + x.dataset.confess, member: curMember, via: 'core-romance' }); save(); render(); }; });
+    b.querySelectorAll('[data-confess]').forEach(function (x) { x.onclick = function () { syncRomanceFromMain(); var prog = readStored('astra-storynew-progress-v1'); var wAfter = confess(S, curMember, x.dataset.confess, new Date().toISOString().slice(0, 10), { readChapters: (prog && prog.read) || [] }); if (x.dataset.confess === 'accept' && !wAfter.confessBlocked && !wAfter.confessBlockedReason) S.currentWorldline = curMember; S.audit.push({ at: new Date().toISOString(), action: 'confession-' + x.dataset.confess, member: curMember, via: 'core-romance' }); save(); render(); }; });
+    var visBtn = b.querySelector('#ac-visibility');
+    if (visBtn) visBtn.onclick = function () {
+      var target = S.worldlines[curMember].visibility === 'public' ? 'private' : 'public';
+      var ask = target === 'public'
+        ? '確定要公開你們的關係嗎？公開後大家都會知道。'
+        : '確定要改回未公開嗎？';
+      if (!window.confirm(ask)) return;
+      var r = setVisibility(S, curMember, target, { playerConfirmed: true });
+      if (r.ok) { S.audit.push({ at: new Date().toISOString(), action: 'visibility-' + target, member: curMember, via: 'core-romance' }); save(); }
+      render();
+    };
     b.querySelector('#ac-switch').onclick = function () { S.currentWorldline = curMember; save(); render(); };
     b.querySelector('#ac-addmem').onclick = function () { var v = b.querySelector('#ac-mem').value.trim(); if (v) { addMemory(S, curMember, v); save(); render(); } };
   } else if (cur === 'world') {
-    b.innerHTML = '<h3>星瀾國五城市</h3>' + boxes(CITIES.map(function (c) { return [c[0], c[1] + (c[2] ? '' : '｜未解鎖')]; })) +
+    b.innerHTML = '<h3>星瀾國五城市</h3>' + boxes(CITIES.map(function (c) {
+      var open = c[2] || (global.AstraPlayerLife && global.AstraPlayerLife.logic.cityOpenByName &&
+        global.AstraPlayerLife.logic.cityOpenByName(c[0]));
+      return open ? [c[0], c[1]] : ['尚未前往的城市', '等行程走到那裡，再慢慢認識它。'];
+    })) +
       '<h3>其他團體</h3>' + boxes(GROUPS) + '<h3>星蝕方舟娛樂 NPC</h3>' + boxes(NPCS);
   } else if (cur === 'producer') {
     b.innerHTML = '<div class="ac-box"><h3>製作人工具（本機測試版）</h3><p class="ac-muted">伺服器後台權限與營運控制仍待施工；此處只管理本機測試設定，不影響正式服與其他玩家。</p>' +

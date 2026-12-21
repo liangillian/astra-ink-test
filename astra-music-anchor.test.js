@@ -197,10 +197,10 @@ t("淡出中斷恢復接線：stopMusic 對齊 src、resumeMusic 補音量、同
   assert.ok(flow.includes("if(audio.src!==MUSIC[songId].src)loadSong(songId)"));
 });
 
-t("邊界：不改好感門檻與選項好感數值", () => {
+t("邊界：雙人歌取消好感門檻（2026-12-21批准）、選項好感仍PENDING", () => {
   assert.strictEqual(F.CHOICE_EFFECTS.affinityPerChoice, null);
   assert.ok(F.CHOICE_EFFECTS.status.includes("PENDING"));
-  /* ECLIPSE/SUNDAY/CHECKMATE 仍走 metKey（index 好感門檻不動） */
+  /* ECLIPSE/SUNDAY/CHECKMATE 完成支線寫 metKey 即全解鎖，無好感門檻 */
   assert.strictEqual(F.DUO_SONGS["side.duo01"].metKey, "eclipse");
   assert.strictEqual(F.DUO_SONGS["side.duo03"].metKey, "checkmate");
   assert.strictEqual(F.DUO_SONGS["side.duo04"].metKey, "sunday");
