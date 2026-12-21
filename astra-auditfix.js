@@ -64,7 +64,25 @@ css.textContent=[
 "#astra-lock-modal .alm-row{display:flex;gap:.6rem}",
 "#astra-lock-modal button{flex:1;padding:.8rem .6rem;border-radius:999px;font:inherit;font-weight:900;cursor:pointer}",
 "#astra-lock-modal .alm-go{border:0;background:linear-gradient(120deg,#e9dcc0,#c9a86a);color:#241a05}",
-"#astra-lock-modal .alm-close{background:transparent;border:1px solid rgba(214,209,232,.55);color:#f4f1ff}"
+"#astra-lock-modal .alm-close{background:transparent;border:1px solid rgba(214,209,232,.55);color:#f4f1ff}",
+/* ---- 2026-12-19 版面修復A(b)：故事頁右緣截切 ----
+   story-new 的 main 是 content-box：max-width:760px+padding 48px，
+   視窗 768-807px 時總寬 808px 超出右緣，導覽與繼續閱讀列被切。
+   統一 border-box＋寬度不超視窗；音樂鈕留安全邊距。 */
+"body>main:has(#sn-nav){width:100%!important;max-width:760px!important;box-sizing:border-box!important;margin-inline:auto!important}",
+"body>main:has(#sn-nav) section,#sn-top,#sn-nav,#sn-resume{box-sizing:border-box!important;max-width:100%!important}",
+"#sn-nav a{box-sizing:border-box;max-width:100%}",
+"#sn-resume{overflow-wrap:anywhere}",
+"#sn-music-btn{right:max(14px,env(safe-area-inset-right,0px))!important;max-width:calc(100vw - 28px)!important;box-sizing:border-box!important}",
+"main,header,#astra-main-home .mh-wrap{box-sizing:border-box}",
+/* ---- 2026-12-19 版面修復A(c)：主頁故事篇章卡進度重疊 ----
+   .mh-rename-main small（已讀 x/13・續第N章）與 batch3 的
+   [data-mh-sub=story] 藥丸（續第N章）同位置疊字；有完整進度
+   小字時藥丸只留螢幕閱讀器，畫面只顯示一份進度。 */
+"#astra-main-home .mh-rename-main{box-sizing:border-box!important;padding-right:6%!important}",
+"#astra-main-home .mh-rename-main small{max-width:92%;overflow:hidden;text-overflow:ellipsis}",
+"#astra-main-home .mh-mainstory:has(.mh-rename-main small:not(:empty)) [data-mh-sub='story']{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;clip-path:inset(50%)!important;white-space:nowrap!important;border:0!important;background:transparent!important}",
+"#astra-main-home .mh-mainstory [data-mh-sub='story']{max-width:85%!important;overflow:hidden;text-overflow:ellipsis}"
 ].join("\n");
 document.head.appendChild(css);
 

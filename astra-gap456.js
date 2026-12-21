@@ -178,9 +178,16 @@ function stripPrivateChat(raw) {
   } catch (e) {}
   return raw;
 }
-var SYNC_EXCLUDE = /^(astra-cloud-session|astra-private-config|astra-safe-session|sb-|astra-local-backup|astra-cloud-conflict-backup|astra-sync-state|astra-device-id)/;
+/* 養成封存鍵（<鍵>:owner:<playerKey>，見 astra-owner-isolation.js）
+   與養成登記簿、主存檔本機備份永不上雲/不進同步備份：封存裡是
+   其他玩家的養成副本，備份裡可能是上一位的主存檔。 */
+var SYNC_EXCLUDE = /^(astra-cloud-session|astra-private-config|astra-safe-session|sb-|astra-local-backup|astra-cloud-conflict-backup|astra-sync-state|astra-device-id|astra-raising-owner|astra-ink-share-save-backup)/;
+function isRaisingStashKey(k) {
+  return typeof k === 'string' && /:owner:(guest|p[^:]+)$/.test(k);
+}
 function isSyncKey(k) {
-  return typeof k === 'string' && k.indexOf('astra-') === 0 && !SYNC_EXCLUDE.test(k);
+  return typeof k === 'string' && k.indexOf('astra-') === 0 &&
+    !SYNC_EXCLUDE.test(k) && !isRaisingStashKey(k);
 }
 /* per-player 鍵的擁有者後綴（聊天/郵箱/reader）；非 per-player 回 null */
 function ownerSuffixOf(k) {
@@ -204,9 +211,21 @@ function knownOrphanKeys(keys, knownNames, curKey) {
 }
 function collectSyncData(storage, curKey) {
   var out = {};
+  /* 養成作用中那份若還沒切換（登記簿擁有者 != 目前玩家），
+     整批養成鍵不上雲，不把上一位的養成上傳到新帳號；
+     切換完成（owner-isolation tick/雲端套用）後才恢復上傳。 */
+  var raisingStale = false;
+  if (curKey && global.AstraOwnerIsolation) {
+    try {
+      var regOwner = global.AstraOwnerIsolation.registryOwner(storage);
+      raisingStale = !!regOwner && regOwner !== curKey;
+    } catch (e) {}
+  }
   for (var i = 0; i < storage.length; i++) {
     var k = storage.key(i);
     if (!isSyncKey(k)) continue;
+    if (raisingStale && global.AstraOwnerIsolation.isRaisingKey(k))
+      continue;
     /* 上雲/備份只帶目前玩家：別人的聊天/郵箱/reader 不跟著走 */
     var suffix = ownerSuffixOf(k);
     if (curKey && suffix != null && suffix !== curKey) continue;
@@ -461,6 +480,7 @@ var api = {
   playerKeyFor: playerKeyFor, mergeChatStores: mergeChatStores,
   mergeMailboxStores: mergeMailboxStores, countChatMsgs: countChatMsgs,
   stripPrivateChat: stripPrivateChat, isSyncKey: isSyncKey,
+  isRaisingStashKey: isRaisingStashKey,
   collectSyncData: collectSyncData, knownOrphanKeys: knownOrphanKeys,
   ownerSuffixOf: ownerSuffixOf, syncHash: syncHash,
   revDecision: revDecision, weekKeyOf: weekKeyOf,
@@ -670,10 +690,19 @@ function applyCloudMerge(cloudData, cloudUpdatedAt) {
     if (n) knownSuffix[playerKeyFor(n)] = true;
   });
   function cloudKeyAllowed(k) {
+    /* 雲端混入的養成封存鍵/登記簿不套用（本機封存不被雲端覆蓋） */
+    if (isRaisingStashKey(k) || k === 'astra-raising-owner-v1')
+      return false;
     var s = ownerSuffixOf(k);
     if (s == null) return true;
     return s === curKey || s === 'guest' || !!knownSuffix[s];
   }
+  /* 養成鍵：雲端那份屬目前帳號。套用前先把本機上一位那份封存
+     （owner-isolation），不直接覆蓋遺失，也不把兩人養成聯集。 */
+  try {
+    if (global.AstraOwnerIsolation)
+      global.AstraOwnerIsolation.applyCloudRaising(LS, cloudData, curKey);
+  } catch (e) {}
   Object.keys(cloudData).forEach(function (k) {
     try {
       if (!cloudKeyAllowed(k)) return; /* 雲端混入的他人鍵不併入 */
@@ -1121,6 +1150,15 @@ function renderRomance() {
         try { LS.setItem(k, String(bk.data[k])); } catch (e) {}
       }
     });
+    /* 還原後作用中養成鍵是備份那位玩家的：登記簿指向他，
+       避免 owner-isolation 下次 tick 誤把還原資料封存給別人 */
+    try {
+      var bkSave = JSON.parse(bk.data['astra-ink-share-save-v1'] || 'null');
+      var bkName = bkSave && bkSave.player && bkSave.player.name;
+      if (global.AstraOwnerIsolation)
+        global.AstraOwnerIsolation.adoptRegistry(LS, bkName || '');
+      else LS.removeItem('astra-raising-owner-v1');
+    } catch (e) {}
     location.reload();
   };
 }

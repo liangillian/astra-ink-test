@@ -81,11 +81,30 @@ function corruptCheck(){
 function showBanner(msg,btn,fn){
  if(document.getElementById('astra-qa3-banner'))return;
  var d=document.createElement('div');d.id='astra-qa3-banner';d.setAttribute('role','alert');
- d.style.cssText='position:fixed;left:12px;right:12px;bottom:92px;z-index:99998;background:#241a4a;color:#f2ecff;border:1px solid #8b6fd8;border-radius:16px;padding:14px 16px;display:flex;gap:12px;align-items:center;box-shadow:0 12px 40px rgba(0,0,0,.45)';
- d.innerHTML='<span style="flex:1;line-height:1.6"></span>';
+ /* 2026-12-19 版面修復A(a)：舊版全寬固定橫幅直接蓋住聊天列表底部
+    （列與引導卡被遮、捲不到）。改置中限寬、貼底欄上方，並在主要
+    捲動區預留等高 padding-bottom，讓列表能捲到橫幅上方完整露出。 */
+ d.style.cssText='position:fixed;left:50%;transform:translateX(-50%);width:min(560px,calc(100vw - 24px));box-sizing:border-box;bottom:calc(var(--astra-nav-h,63px) + 10px + env(safe-area-inset-bottom,0px));z-index:99998;background:#241a4a;color:#f2ecff;border:1px solid #8b6fd8;border-radius:16px;padding:10px 12px;display:flex;gap:10px;align-items:center;font-size:14px;box-shadow:0 12px 40px rgba(0,0,0,.45)';
+ d.innerHTML='<span style="flex:1;min-width:0;line-height:1.55"></span>';
  d.querySelector('span').textContent=msg;
- var b=document.createElement('button');b.textContent=btn;b.style.cssText='padding:10px 16px;border-radius:999px;border:0;background:#7c5cd6;color:#fff;font-weight:800;white-space:nowrap';
+ var b=document.createElement('button');b.textContent=btn;b.style.cssText='flex:none;padding:9px 14px;border-radius:999px;border:0;background:#7c5cd6;color:#fff;font-weight:800;white-space:nowrap';
  b.onclick=fn;d.appendChild(b);document.body.appendChild(d);
+ var st=document.getElementById('astra-qa3-banner-space');
+ if(!st){st=document.createElement('style');st.id='astra-qa3-banner-space';
+  st.textContent='html.astra-qa3-banner-open #astra-chat .ac-list,'+
+   'html.astra-qa3-banner-open #astra-chat .ac-msgs,'+
+   'html.astra-qa3-banner-open #astra-main-home .mh-wrap,'+
+   'html.astra-qa3-banner-open main{padding-bottom:var(--qa3-banner-reserve,190px)!important;scroll-padding-bottom:var(--qa3-banner-reserve,190px)}'+
+   'html.astra-qa3-banner-open #astra-stage-intro{bottom:calc(var(--qa3-banner-reserve,190px) - 4px)!important}';
+  document.head.appendChild(st);}
+ function reserve(){
+  var navH=parseFloat(getComputedStyle(document.documentElement)
+    .getPropertyValue('--astra-nav-h'));
+  if(!navH||navH<20)navH=63; /* 變數是 calc(3.95rem+...)，parseFloat 只拿到 3.95 */
+  document.documentElement.style.setProperty('--qa3-banner-reserve',
+    Math.ceil(d.offsetHeight+navH+22)+'px');}
+ document.documentElement.classList.add('astra-qa3-banner-open');
+ reserve();window.addEventListener('resize',reserve);
 }
 /* 5 chapter leave button + tutorial single layer + nav aria-current */
 function domFix(){

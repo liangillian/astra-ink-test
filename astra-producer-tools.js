@@ -467,6 +467,12 @@
       if (entries[k] == null) ls.removeItem(k);
       else ls.setItem(k, String(entries[k]));
     });
+    /* 養成 owner 登記簿（astra-owner-isolation）：槽位/匯入若含
+       登記簿已隨 entries 還原；舊槽位沒有登記簿時移除現有登記簿，
+       讓還原那位玩家在下次載入接續作用中養成鍵，不被誤封存給別人 */
+    if (!("astra-raising-owner-v1" in entries)) {
+      try { ls.removeItem("astra-raising-owner-v1"); } catch (e) {}
+    }
     return keys;
   }
   function restoreSlot(ls, name, opts) {
