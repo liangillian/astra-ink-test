@@ -25283,5 +25283,21 @@ form[aria-label="玩家名字與經紀人藝名設定"] button[type="submit"]{po
 <script src="astra-authority-client.js?v=20261222a"></script>
 <script src="astra-card-registry.js?v=20261222a"></script>
 <script src="astra-authority-gate.js?v=20261222b"></script>
+<style id="astra-transition-fullscreen-20261227">
+/* 全部過場全屏無留白：載入/開場/序章/章節完成/入職/抽卡演出，任何寬度貼齊四邊 */
+#astra-loading-orbit,#astra-login-splash{position:fixed!important;inset:0!important;width:100dvw!important;height:100dvh!important;max-width:none!important;margin:0!important;padding:0!important;overflow:hidden!important;background:#07040f!important}
+#astra-loading-orbit .alo-bg,#astra-login-splash .als-stage,#astra-login-splash .als-title{position:absolute!important;inset:0!important;left:0!important;right:0!important;top:0!important;bottom:0!important;width:100%!important;height:100%!important;max-width:none!important;transform:none!important;object-fit:cover!important;object-position:50% 42%!important;display:block!important;box-shadow:none!important}
+#astra-login-splash .als-orbit-anim{width:min(73vw,560px)!important}
+#astra-loading-orbit .alo-orbit{width:min(74vw,420px)!important}
+.fo-wrap{position:fixed!important;inset:0!important;width:100dvw!important;height:100dvh!important;background:#0d0a1c!important}
+.fo-panel{width:100%!important;max-width:none!important;height:100dvh!important;max-height:none!important;border-radius:0!important;margin:0!important}
+.fo-panel img.fo-cover,.fo-done-img{width:100%!important;object-fit:cover!important}
+#astra-chapter-done,#astra-onboard,#astra-ach-card{position:fixed!important;inset:0!important;width:100dvw!important;height:100dvh!important;padding:0!important;background:linear-gradient(165deg,#241a44,#0d0a1c 72%)!important}
+#astra-chapter-done .cd-card,.ob-card,.ach-inner{width:100%!important;max-width:none!important;height:100dvh!important;max-height:none!important;border-radius:0!important;margin:0!important;overflow-y:auto!important;box-sizing:border-box!important}
+.gacha-overlay{position:fixed!important;inset:0!important;width:100dvw!important;height:100dvh!important;max-height:none!important}
+.gacha-overlay-inner{max-width:none!important;width:100%!important;min-height:100dvh!important;box-sizing:border-box!important}
+#astra-staff-guide{position:fixed!important;inset:0!important;width:100dvw!important;height:100dvh!important}
+html,body{margin:0!important;padding:0!important;background:#07040f!important}
+</style>
 </body>
 </html>
