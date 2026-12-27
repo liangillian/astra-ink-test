@@ -109,7 +109,9 @@ function showBanner(msg,btn,fn){
 /* 5 chapter leave button + tutorial single layer + nav aria-current */
 function domFix(){
  /* tutorial/guide overlays: keep only topmost visible, below bottom nav */
- var guides=[].slice.call(document.querySelectorAll('#kb-panel,#kb-hint,[aria-label*="指南"],[aria-label*="教學"]')).filter(function(e){var r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).display!=='none'});
+ var sg=document.getElementById('astra-staff-guide');
+ if(sg&&sg.dataset.qa3Hidden){delete sg.dataset.qa3Hidden;sg.style.removeProperty('display');}
+ var guides=[].slice.call(document.querySelectorAll('#kb-panel,#kb-hint')).filter(function(e){var r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).display!=='none'});
  guides.forEach(function(e,i){e.style.zIndex='60';if(i<guides.length-1){e.dataset.qa3Hidden='1';e.style.display='none'}});
  /* reading dialog leave button */
  var dialogs=[].slice.call(document.querySelectorAll('[role=dialog]')).filter(function(e){var r=e.getBoundingClientRect();return r.width>0&&r.height>0});

@@ -8,7 +8,9 @@
 var KEY = 'astra-management-v1';
 var CONFIG = {
   candidate: true,
-  offerRefresh: 'weekly-candidate',
+  /* 邀約週刷新（2026-12-21 施工）：每週一輪替送到工作台，週預算
+     同步核發；數值為候選可配置，非最終平衡。 */
+  offerRefresh: 'weekly', offersPerWeek: 4, weeklyBudget: 20,
   budgetStart: 100, budgetCap: 999,
   dims: ['音樂創作','舞台表演','大眾知名度','商業影響力','粉絲連結'],
   abilities: ['企劃能力','溝通能力','商務能力','危機處理','業界聲望']
@@ -33,6 +35,38 @@ var OFFERS = [
    time:'一天',gain:'團體知名度＋18、粉絲活躍＋12',stamina:-25,
    opinion:'沈律衡：「先確認錄製時間，別跟下週的排練撞上。」',risk:'與排練衝突需協商',negotiable:true,
    fx:{'大眾知名度':5,'粉絲連結':4},ability:'溝通能力',budget:8},
+  {id:'radio-bai',name:'電台音樂專訪',partner:'澄曜電台',members:['白予澈'],type:'個人工作',
+   time:'兩小時',gain:'音樂口碑＋8、個人人氣＋6',stamina:-8,
+   opinion:'白予澈：「談音樂可以。先把訪綱給我看。」',risk:'訪談題目需先確認',negotiable:true,
+   fx:{'音樂創作':3,'大眾知名度':2},ability:'溝通能力',budget:3},
+  {id:'dance-xia-shen',name:'舞蹈挑戰合作影片',partner:'星瀾影音平台',members:['夏曜安','沈律衡'],type:'雙人工作',
+   time:'半天',gain:'粉絲活躍＋14、舞台話題＋8',stamina:-15,
+   opinion:'夏曜安：「這個我可以！律衡哥跟我一起跳嘛。」',risk:'排練時間需另外排',negotiable:true,
+   fx:{'舞台表演':4,'粉絲連結':3},ability:'企劃能力',budget:4},
+  {id:'brand-shen',name:'腕錶品牌形象拍攝',partner:'星瀾腕錶品牌',members:['沈律衡'],type:'個人工作',
+   time:'半天',gain:'商業影響力＋10、個人人氣＋8',stamina:-10,
+   opinion:'沈律衡：「合約和拍攝時間先給我，我確認完再回覆。」',risk:'合約條款需法務確認',negotiable:true,
+   fx:{'商業影響力':4,'大眾知名度':2},ability:'商務能力',budget:6},
+  {id:'live-lu',name:'Live House 特別演出',partner:'澄曜 Live House',members:['陸燼'],type:'個人工作',
+   time:'一晚',gain:'音樂口碑＋14、粉絲連結＋6',stamina:-18,
+   opinion:'陸燼：「小場地啊。那更要唱好，離得近，騙不了人。」',risk:'深夜結束需安排交通',negotiable:true,
+   fx:{'音樂創作':4,'粉絲連結':3},ability:'企劃能力',budget:5},
+  {id:'photo-all',name:'團體寫真拍攝',partner:'星瀾攝影工作室',members:['ASTRA:INK 全員'],type:'團體工作',
+   time:'一天',gain:'團體知名度＋10、粉絲活躍＋8',stamina:-15,
+   opinion:'夏曜安：「我要站邊邊！這樣跳起來才拍得到。」',risk:'造型與場地需提前定',negotiable:true,
+   fx:{'大眾知名度':3,'粉絲連結':3},ability:'溝通能力',budget:7},
+  {id:'school-all',name:'校園音樂分享會',partner:'澄曜藝術學校',members:['ASTRA:INK 全員'],type:'團體工作',
+   time:'半天',gain:'粉絲連結＋12、口碑＋6',stamina:-12,
+   opinion:'白予澈：「跟學生聊創作，是不錯的安排。」',risk:'需配合學校行事曆',negotiable:true,
+   fx:{'粉絲連結':4,'音樂創作':2},ability:'業界聲望',budget:3},
+  {id:'ost-lu-bai',name:'影視主題曲合作',partner:'星瀾影視製作',members:['陸燼','白予澈'],type:'雙人工作',
+   time:'兩週',gain:'音樂口碑＋16、商業影響力＋8',stamina:-20,
+   opinion:'陸燼：「先聽故事。歌要配得上人家的戲。」',risk:'交件時間緊，需排開其他錄音',negotiable:true,
+   fx:{'音樂創作':5,'商業影響力':3},ability:'商務能力',budget:9},
+  {id:'charity-xia',name:'公益市集舞台',partner:'澄曜公益市集',members:['夏曜安'],type:'個人工作',
+   time:'半天',gain:'口碑＋10、粉絲連結＋8',stamina:-10,
+   opinion:'夏曜安：「去！我還可以幫忙顧攤子，順便偷吃。」',risk:'戶外天氣需備案',negotiable:false,
+   fx:{'粉絲連結':3,'大眾知名度':2},ability:'業界聲望',budget:2},
   {id:'rest',name:'保留休假',partner:'—',members:['ASTRA:INK 全員'],type:'生活行程',
    time:'一天',gain:'體力＋20、心情＋10',stamina:20,
    opinion:'夏曜安：「真的放假？那我們要不要一起出去玩！」',risk:'無，好好休息',negotiable:false,
@@ -59,6 +93,8 @@ var PR_EVENT = {title:'演出後短影片被剪輯流傳',
            ['explain','若確有不當，安排合理說明及改善','業界聲望']]};
 var ASSISTANT = ['新人助理','熟悉團隊','可靠夥伴','成熟經紀人才'];
 var EVENTS = ['小型公開演出','出道 Showcase','粉絲見面會','音樂祭','專場演出','城市巡演','大型演唱會','週年紀念演唱會'];
+var ACH_TIER={group:'copper',dream:'copper',trust:'copper',behind:'copper',delegate:'copper',chaos:'copper','music-show':'silver',fanmeet:'silver',brand:'silver',solo:'silver',heard:'silver','stage-out':'silver',album:'gold',debut:'gold',award:'gold',concert:'gold',anniv:'gold',applause:'gold'}; /* U17金銀銅分級:早期/內部成就銅級6,中段公開成果銀級6,重大里程碑金級6 */
+var ACH_TIER_NAME={gold:'金級成就徽章',silver:'銀級成就徽章',copper:'銅級成就徽章'};
 var ACHIEVEMENTS = [
   ['group','正式組團'],['album','完成首張專輯'],['debut','正式出道'],['music-show','首次音樂節目'],
   ['fanmeet','首次粉絲見面會'],['brand','首次重要品牌合作'],['award','首次獲獎'],
@@ -70,7 +106,7 @@ var ACHIEVEMENTS = [
 
 function defaults(){var d={career:0,mode:'mixed',
   delegate:{routine:true,general:true,important:false,album:false,big:false,prNotify:true},
-  offers:{},week:{},albumStage:0,direction:'',dims:{},abilities:{},
+  offers:{},offerWeek:'',offerHistory:[],week:{},albumStage:0,direction:'',dims:{},abilities:{},
   budget:CONFIG.budgetStart,budgetLog:[],assistant:0,assistantXp:0,
   achievements:{},archive:[],pr:[],brands:[],events:{},log:[],delegateDate:'',assistDate:'',budgetApplied:false};
   CONFIG.dims.forEach(function(x){d.dims[x]=0;});
@@ -96,9 +132,51 @@ function unlock(id){if(!S.achievements[id]){S.achievements[id]=new Date(Date.now
   var a=ACHIEVEMENTS.filter(function(x){return x[0]===id;})[0];
   if(a)S.archive.push('成就：'+a[1]);}}
 function applyFx(fx){Object.keys(fx||{}).forEach(function(k){S.dims[k]=(S.dims[k]||0)+fx[k];});}
-function decideOffer(id,action){
+/* ---- 邀約週刷新：以台北日期的週一為週鍵；每週從邀約池輪替
+   offersPerWeek-1 份工作邀約＋「保留休假」常駐（休假也是行程）。
+   輪替為確定性位移（週序×步長），同週重進不變、隔週換一批，
+   不用隨機，避免重整刷邀約。跨週時上週決定封存進 offerHistory、
+   週行程清空、週預算核發（上限 budgetCap）。首次啟用（舊存檔
+   無 offerWeek）只記週鍵、保留既有決定、不補發預算，避免與
+   既有預算申請重複。已接受的工作紀錄在 archive，不因刷新消失。 */
+function taipeiToday(){return new Date(Date.now()+288e5).toISOString().slice(0,10);}
+function weekKeyOf(dateStr){
+  var d=new Date((dateStr||taipeiToday())+'T00:00:00Z');
+  if(isNaN(d))d=new Date(taipeiToday()+'T00:00:00Z');
+  var dow=(d.getUTCDay()+6)%7; /* 週一=0 */
+  d.setUTCDate(d.getUTCDate()-dow);
+  return d.toISOString().slice(0,10);
+}
+function offersForWeek(weekKey){
+  var pool=OFFERS.filter(function(o){return o.id!=='rest';});
+  var rest=OFFERS.filter(function(o){return o.id==='rest';})[0];
+  var n=Math.max(1,CONFIG.offersPerWeek-1);
+  var weekNo=Math.floor(new Date(weekKey+'T00:00:00Z').getTime()/604800000);
+  var start=((weekNo*n)%pool.length+pool.length)%pool.length;
+  var out=[];for(var i=0;i<n;i++)out.push(pool[(start+i)%pool.length]);
+  if(rest)out.push(rest);
+  return out;
+}
+function currentOffers(dateStr){return offersForWeek(weekKeyOf(dateStr));}
+function ensureWeek(dateStr){
+  var wk=weekKeyOf(dateStr);
+  if(S.offerWeek===wk)return {refreshed:false,week:wk};
+  if(!S.offerWeek){S.offerWeek=wk;save();return {refreshed:false,week:wk,adopted:true};}
+  S.offerHistory.push({week:S.offerWeek,decisions:Object.assign({},S.offers)});
+  if(S.offerHistory.length>26)S.offerHistory=S.offerHistory.slice(-26);
+  S.offers={};S.week={};S.offerWeek=wk;
+  var grant=Math.min(CONFIG.weeklyBudget,CONFIG.budgetCap-S.budget);
+  if(grant>0){S.budget+=grant;S.budgetLog.push('週預算核發 +'+grant);}
+  S.archive.push('新的一週：新的邀約已送到工作台');
+  save();
+  return {refreshed:true,week:wk,budgetGranted:grant};
+}
+function decideOffer(id,action,dateStr){
   var o=OFFERS.filter(function(x){return x.id===id;})[0];if(!o)return '找不到邀約';
+  ensureWeek(dateStr);
   if(S.offers[id]==='已接受')return '「'+o.name+'」已經接下了，行程表上排好了。';
+  if(!currentOffers(dateStr).some(function(x){return x.id===id;}))
+    return '「'+o.name+'」不是本週送到的邀約，下週一會有新的一批，再一起評估。';
   if(action==='accept'&&S.offers[id]==='已婉拒')return '「'+o.name+'」本週已經婉拒，下週有新的邀約再一起評估。';
   if(action==='hold'){S.offers[id]='保留討論';save();return '先保留著，等大家有空再一起討論。';}
   if(action==='decline'){S.offers[id]='已婉拒';S.log.push('婉拒：'+o.name);save();
@@ -154,6 +232,7 @@ function applyBudget(n){if(S.budgetApplied||S.budgetLog.some(function(x){return 
 
 global.AstraManagement={config:CONFIG,logic:{decideOffer:decideOffer,chooseDirection:chooseDirection,
   advanceAlbum:advanceAlbum,resolvePR:resolvePR,delegateRun:delegateRun,applyBudget:applyBudget,
+  weekKeyOf:weekKeyOf,offersForWeek:offersForWeek,currentOffers:currentOffers,ensureWeek:ensureWeek,
   state:function(){return S;},offers:OFFERS,career:CAREER}};
 if(typeof document==='undefined')return;
 
@@ -165,11 +244,16 @@ css.textContent='#amg-panel{position:fixed;inset:0;background:rgba(10,6,28,.72);
 '.amg-grid{display:grid;grid-template-columns:1fr;gap:10px}@media(min-width:640px){.amg-grid{grid-template-columns:1fr 1fr}}@media(min-width:1024px){.amg-grid{grid-template-columns:1fr 1fr 1fr}}'+
 '.amg-box{background:#1f1740;border:1px solid #463a7d;border-radius:12px;padding:12px}.amg-muted{color:#b9aede;font-size:14px;line-height:1.6}'+
 '.amg-act{background:#3a2c72;color:#fff;border:1px solid #8a76e8;border-radius:10px;padding:8px 12px;margin:4px 4px 0 0;cursor:pointer;min-height:40px}.amg-act[disabled]{opacity:.45}'+
-'.amg-bar{height:8px;background:#2a1d5c;border-radius:99px;overflow:hidden}.amg-bar i{display:block;height:100%;background:linear-gradient(90deg,#8a76e8,#e8b45a)}';
+'.amg-ach-badge{width:72px;height:72px;object-fit:contain;display:block;margin:0 auto 6px;background:transparent!important;border:0!important;box-shadow:none!important}.amg-ach-locked{filter:grayscale(1);opacity:.35}'+
+'.amg-bar{height:8px;background:#2a1d5c;border-radius:99px;overflow:hidden}.amg-bar i{display:block;height:100%;background:linear-gradient(90deg,#8a76e8,#e8b45a)}'+
+/* U16 經營表頭（2026-12-24 蓮提供兩版，選扁平深藍版：平直邊、中央深色面寬，文字疊加清楚；紫緞帶橫幅版蓮2026-12-24棄案不接入不備選） */
+'.amg-head{position:relative;background:url("assets/ui/ui-header-management.png") center/contain no-repeat;aspect-ratio:1176/285;display:flex;align-items:center;justify-content:center;margin:-4px 0 2px}'+
+'.amg-head h2{margin:0;padding-top:3%;font-size:clamp(18px,4.5vw,30px);letter-spacing:.35em;text-indent:.35em;color:#fff3d6;text-shadow:0 1px 8px rgba(20,10,50,.9)}'+
+'.amg-headrow{display:flex;justify-content:flex-end;margin-top:-6px}';
 document.head.appendChild(css);
 var panel=document.createElement('div');panel.id='amg-panel';panel.setAttribute('role','dialog');
 panel.setAttribute('aria-label','經紀人職涯與團體經營');
-panel.innerHTML='<div id="amg-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0">經紀經營</h2><button class="amg-act" id="amg-close">關閉</button></div>'+
+panel.innerHTML='<div id="amg-card"><div class="amg-head"><h2>經紀經營</h2></div><div class="amg-headrow"><button class="amg-act" id="amg-close">關閉</button></div>'+
 '<p class="amg-muted">星蝕方舟娛樂・經紀工作台，窗外是澄曜傍晚的燈火</p>'+
 '<div class="amg-tabs" id="amg-tabs"></div><div id="amg-body"></div><p class="amg-muted" id="amg-msg" role="status"></p></div>';
 document.body.appendChild(panel);
@@ -183,6 +267,7 @@ function msg(t){panel.querySelector('#amg-msg').textContent=t;}
 function bars(obj){return Object.keys(obj).map(function(k){
   var v=obj[k];return '<p class="amg-muted" style="margin:6px 0 2px">'+esc(k)+' '+v+'</p><div class="amg-bar"><i style="width:'+Math.min(100,v*10)+'%"></i></div>';}).join('');}
 function render(){
+  ensureWeek();
   var t=panel.querySelector('#amg-tabs');t.innerHTML='';
   TABS.forEach(function(x){var b=document.createElement('button');
     b.className='amg-tab'+(cur===x[0]?' on':'');b.textContent=x[1];
@@ -192,7 +277,7 @@ function render(){
     b.innerHTML='<h3>今日重要事項</h3>'+boxes([
       ['目前職涯階段',CAREER[S.career][0]+' '+CAREER[S.career][1]+'｜'+CAREER[S.career][2],
        CAREER.map(function(c,i){return '<button class="amg-act" data-career="'+i+'">'+c[0]+'</button>';}).join('')],
-      ['待處理邀約',OFFERS.filter(function(o){return !S.offers[o.id];}).length+' 份還沒決定；重要的親自確認，例行的可以交給助理'],
+      ['待處理邀約',currentOffers().filter(function(o){return !S.offers[o.id];}).length+' 份還沒決定；重要的親自確認，例行的可以交給助理'],
       ['公司企劃預算',S.budget+'（用於音樂、舞台與宣傳）'],
       ['助理回報',S.assistant>0?'徐可昕（'+ASSISTANT[S.assistant]+'）整理行程與邀約中':'公司行政及經紀部門協助例行工作'],
       ['經營模式','目前：'+({self:'自主經營',delegate:'委託處理',mixed:'混合模式'}[S.mode]),
@@ -209,10 +294,11 @@ function render(){
       S.delegate[x.dataset.del]=!S.delegate[x.dataset.del];save();render();};});
     b.querySelector('#amg-delegate').onclick=function(){msg(delegateRun());render();};
   }else if(cur==='offers'){
-    var _acc=OFFERS.filter(function(o){return S.offers[o.id]==='已接受';}).length;
-    var _dec=OFFERS.filter(function(o){return S.offers[o.id]==='已婉拒';}).length;
-    var _pend=OFFERS.length-_acc-_dec;
-    b.innerHTML='<h3>本週工作概覽</h3><div class="amg-box"><p class="amg-muted">公司企劃預算餘額 '+S.budget+'｜邀約：已接受 '+_acc+' 份、已婉拒 '+_dec+' 份、待決定 '+_pend+' 份。接受邀約時會扣公司預算；新的邀約每週一送到工作台，週預算也會在週一核發。</p><p class="amg-muted">最近預算明細：'+esc(S.budgetLog.slice(-5).join('；')||'尚無紀錄')+'</p></div>'+'<h3>本週工作邀約</h3>'+boxes(OFFERS.map(function(o){
+    var _cur=currentOffers();
+    var _acc=_cur.filter(function(o){return S.offers[o.id]==='已接受';}).length;
+    var _dec=_cur.filter(function(o){return S.offers[o.id]==='已婉拒';}).length;
+    var _pend=_cur.length-_acc-_dec;
+    b.innerHTML='<h3>本週工作概覽</h3><div class="amg-box"><p class="amg-muted">公司企劃預算餘額 '+S.budget+'｜邀約：已接受 '+_acc+' 份、已婉拒 '+_dec+' 份、待決定 '+_pend+' 份。接受邀約時會扣公司預算；新的邀約每週一送到工作台，週預算也會在週一核發。本週自 '+esc(S.offerWeek)+' 起。</p><p class="amg-muted">最近預算明細：'+esc(S.budgetLog.slice(-5).join('；')||'尚無紀錄')+'</p></div>'+'<h3>本週工作邀約</h3>'+boxes(_cur.map(function(o){
       return [o.name+'｜'+o.members.join('、'),
         o.partner+'・'+o.type+'・時間 '+o.time+'・預算成本 '+o.budget+'・'+o.gain+'・體力 '+(o.stamina>0?'+':'')+o.stamina+
         '・風險：'+o.risk+'・'+o.opinion+(S.offers[o.id]?'・狀態：'+S.offers[o.id]:''),
@@ -270,7 +356,9 @@ function render(){
         return [e,S.events[e]?'已企劃':'隨著團體成長，一步步走到的舞台',
           '<button class="amg-act" data-event="'+esc(e)+'">企劃</button>'];}))+
       '<h3>成就與星墨紀事</h3>'+boxes(ACHIEVEMENTS.map(function(a){
-        return [a[1],S.achievements[a[0]]?'達成於 '+S.achievements[a[0]]:'還在路上，敬請期待'];}))+
+        var got=!!S.achievements[a[0]];
+        return [a[1],got?'達成於 '+S.achievements[a[0]]:'還在路上，敬請期待',
+          '<img class="amg-ach-badge'+(got?'':' amg-ach-locked')+'" src="assets/ui/ui-achievement-'+(ACH_TIER[a[0]]||'copper')+'.png" alt="'+(got?ACH_TIER_NAME[ACH_TIER[a[0]]||'copper']:'尚未達成')+'" loading="lazy" onerror="this.remove()">'];}))+
       '<h3>經營紀事</h3><p class="amg-muted">'+esc(S.archive.slice(-8).join('；')||'尚無紀錄')+'</p>';
     b.querySelector('#amg-budget').onclick=function(){msg(applyBudget(20));render();};
     b.querySelectorAll('[data-event]').forEach(function(x){x.onclick=function(){

@@ -123,6 +123,118 @@ function setStatus(month,status,approved){
   s.audit=s.audit||[];s.audit.push({month:month,status:status,approved:!!approved,at:new Date().toISOString()});
   save(s);return {ok:true};
 }
+
+/* ---- 年度活動玩家端接線（2026-12-21 任務C）----
+   行事曆原本只存製作人狀態，玩家端看不到也不受日期驅動。本段把
+   「日期 + 製作人狀態」換算成玩家可見資訊，規則：
+   - 當月活動只有狀態 LIVE / RERUN 才對玩家顯示（標題＋週節奏），
+     PLANNED/IDEA/TESTING 等儲備狀態一律不顯示，items/focus 等
+     企劃內容永不進玩家端（無劇透）。
+   - 下月活動只有 SCHEDULED（已批准排定）且距月初 <=7 天才預告，
+     只露標題與月份。
+   - 限定池窗口鏡像 index.html 既有 b1 定義（christmas/newyear/
+     valentine/summer），不另定日期；測試會比對 index 字串防漂移。
+     預告＝開始前 7 天內；復刻＝同一池次年再開，獎勵去重鍵
+     poolId:occurrenceYear，已完成/已領不重複（規則文字玩家端已公告：
+     限定錯過可於復刻取得、不永久絕版）。
+   - 四人生日（公開設定日期）當天顯示生日提示。
+   純函式吃 'YYYY-MM-DD' 字串，node 可測；瀏覽器端以本機日期組裝。 */
+var POOL_WINDOWS = [
+ {id:'christmas',label:'雪國星鈴夜',kind:'聖誕限定',start:'12-01',end:'12-26',windowLabel:'12/1–12/26'},
+ {id:'newyear',label:'零點星軌',kind:'跨年限定',start:'12-27',end:'01-03',windowLabel:'12/27–1/3'},
+ {id:'valentine',label:'緋紅星語',kind:'情人節限定',start:'02-01',end:'02-15',windowLabel:'2/1–2/15'},
+ {id:'summer',label:'盛夏星浪',kind:'夏日限定',start:'07-01',end:'08-31',windowLabel:'7/1–8/31'}
+];
+var PREVIEW_DAYS = 7;
+var RERUN_PLAYER_NOTE = '限定卡錯過後可於復刻或補收集途徑取得，不會永久絕版';
+function parseDateStr(ds){
+  var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(ds||''));
+  if(!m)return null;
+  var y=+m[1],mo=+m[2],d=+m[3];
+  if(mo<1||mo>12||d<1||d>31)return null;
+  return {y:y,mo:mo,d:d,md:m[2]+'-'+m[3]};
+}
+function dayNum(y,mo,d){return Math.floor(Date.UTC(y,mo-1,d)/86400000);}
+function mdParts(md){return {mo:+md.slice(0,2),d:+md.slice(3,5)};}
+/* 單一限定池在某日的階段：open / preview（開始前7天內）/ upcoming。
+   occurrenceYear＝這一輪的起始年份（跨年池 1 月屬前一年那輪），
+   claimKey 供獎勵/完成去重：同池同輪只領一次，復刻新輪新鍵。 */
+function poolPhaseAt(pool,ds){
+  var p=parseDateStr(ds);if(!p||!pool)return null;
+  var wrap=pool.start>pool.end;
+  var inWin=wrap?(p.md>=pool.start||p.md<=pool.end)
+               :(p.md>=pool.start&&p.md<=pool.end);
+  var sp=mdParts(pool.start),ep=mdParts(pool.end);
+  if(inWin){
+    var occY=(wrap&&p.md<=pool.end)?p.y-1:p.y;
+    var endY=wrap?occY+1:occY;
+    return {id:pool.id,label:pool.label,kind:pool.kind,
+      windowLabel:pool.windowLabel,phase:'open',
+      occurrenceYear:occY,claimKey:pool.id+':'+occY,
+      daysLeft:dayNum(endY,ep.mo,ep.d)-dayNum(p.y,p.mo,p.d),
+      rerunNote:RERUN_PLAYER_NOTE};
+  }
+  /* 下一輪開始日：今年開始日已過（且不在窗內）就看明年。 */
+  var startY=p.y;
+  if(dayNum(p.y,sp.mo,sp.d)<=dayNum(p.y,p.mo,p.d))startY=p.y+1;
+  var daysToStart=dayNum(startY,sp.mo,sp.d)-dayNum(p.y,p.mo,p.d);
+  return {id:pool.id,label:pool.label,kind:pool.kind,
+    windowLabel:pool.windowLabel,
+    phase:daysToStart<=PREVIEW_DAYS?'preview':'upcoming',
+    occurrenceYear:startY,claimKey:pool.id+':'+startY,
+    daysToStart:daysToStart,rerunNote:RERUN_PLAYER_NOTE};
+}
+function poolStatusesAt(ds){
+  return POOL_WINDOWS.map(function(pool){return poolPhaseAt(pool,ds);})
+    .filter(Boolean);
+}
+/* 是否復刻輪：historyYears 為過去實際開過的起始年份清單；
+   本輪年份不在清單且清單有更早年份＝復刻。無歷史資料不宣稱復刻。 */
+function isRerunOccurrence(poolId,occurrenceYear,historyYears){
+  if(!Array.isArray(historyYears)||!historyYears.length)return false;
+  if(historyYears.indexOf(occurrenceYear)>=0)return false;
+  return historyYears.some(function(y){return y<occurrenceYear;});
+}
+function monthPhaseLabel(day){
+  if(day<=7)return RHYTHM[0].replace(/^第1週 /,'');
+  if(day<=14)return RHYTHM[1].replace(/^第2週 /,'');
+  if(day<=21)return RHYTHM[2].replace(/^第3週 /,'');
+  return RHYTHM[3].replace(/^第4週 /,'');
+}
+/* 玩家端年度視圖。overrides＝{month:status}（測試/製作人本機狀態），
+   未給就讀 statusOf（本機 astra-ops-v1）。只回玩家安全欄位。 */
+function annualPlayerView(ds,overrides){
+  var p=parseDateStr(ds);
+  if(!p)return {date:null,current:null,preview:null,birthdays:[],pools:[]};
+  function st(m){
+    if(overrides&&overrides[m])return overrides[m];
+    return statusOf(m);
+  }
+  var cur=null,curStatus=st(p.mo);
+  if(curStatus==='LIVE'||curStatus==='RERUN'){
+    cur={month:p.mo,title:CALENDAR[p.mo-1].title,
+      phase:monthPhaseLabel(p.d),rerun:curStatus==='RERUN'};
+  }
+  var preview=null;
+  var nextMo=p.mo===12?1:p.mo+1;
+  var nextY=p.mo===12?p.y+1:p.y;
+  var daysToNextMonth=dayNum(nextY,nextMo,1)-dayNum(p.y,p.mo,p.d);
+  if(!cur&&st(nextMo)==='SCHEDULED'&&daysToNextMonth<=PREVIEW_DAYS){
+    preview={month:nextMo,title:CALENDAR[nextMo-1].title,
+      daysToStart:daysToNextMonth};
+  }
+  var bdays=BIRTHDAYS.filter(function(b){
+    var m=/^(\d+)\/(\d+)$/.exec(b.date||'');
+    return m&&+m[1]===p.mo&&+m[2]===p.d;
+  }).map(function(b){return {who:b.who,date:b.date};});
+  return {date:ds,current:cur,preview:preview,birthdays:bdays,
+    pools:poolStatusesAt(ds).filter(function(x){return x.phase!=='upcoming';})};
+}
+function todayStr(){
+  var d=new Date();
+  function z(n){return ('0'+n).slice(-2);}
+  return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate());
+}
 function validate(){
   var errs=[];
   if(CALENDAR.length!==12)errs.push('calendar!=12');
@@ -137,6 +249,9 @@ function validate(){
 }
 global.AstraOps={SCALES:SCALES,STATUSES:STATUSES,CALENDAR:CALENDAR,
  BIRTHDAYS:BIRTHDAYS,POOLS:POOLS,WORKFLOW:WORKFLOW,VERSIONS:VERSIONS,
+ POOL_WINDOWS:POOL_WINDOWS,poolPhaseAt:poolPhaseAt,
+ poolStatusesAt:poolStatusesAt,isRerunOccurrence:isRerunOccurrence,
+ annualPlayerView:annualPlayerView,
  statusOf:statusOf,setStatus:setStatus,validate:validate};
 if(typeof module!=='undefined'&&module.exports)module.exports=global.AstraOps;
 if(typeof document==='undefined')return;
@@ -227,7 +342,90 @@ function render(){
 }
 function isProducerFlag(){try{return /[?&]producer=1/.test(location.search)||localStorage.getItem('astra-producer')==='1';}catch(e){return false;}}
 function openPanel(){if(!isProducerFlag())return false;wrap.style.display='flex';render();}
+/* 玩家端年度提示：只顯示 annualPlayerView 的玩家安全欄位（當月已
+   批准活動/下月預告/生日/限定池開放或預告），儲備企劃不露面。
+   當日可關閉，關閉紀錄只存日期鍵，不碰玩家存檔。 */
+function annualBannerLines(view){
+  var lines=[];
+  if(view.current)lines.push((view.current.rerun?'復刻進行中｜':'活動進行中｜')+
+    view.current.title+'・'+view.current.phase);
+  if(view.preview)lines.push('即將開始｜'+view.preview.title+
+    '（'+view.preview.month+'月，'+view.preview.daysToStart+'天後）');
+  view.birthdays.forEach(function(b){
+    lines.push('今天是'+b.who+'的生日');});
+  view.pools.forEach(function(x){
+    lines.push(x.phase==='open'
+      ?('限定卡池開放中｜'+x.label+'（'+x.windowLabel+'，還剩'+x.daysLeft+'天）')
+      :('限定卡池預告｜'+x.label+'（'+x.windowLabel+'，'+x.daysToStart+'天後開放）'));
+  });
+  return lines;
+}
+function showAnnualBanner(){
+  try{
+    var ds=todayStr();
+    var view=annualPlayerView(ds);
+    var lines=annualBannerLines(view);
+    if(!lines.length)return false;
+    var dismissKey='astra-annual-banner-dismissed-'+ds;
+    try{if(global.localStorage.getItem(dismissKey)==='1')return false;}catch(e){}
+    if(document.getElementById('astra-annual-banner'))return false;
+    /* 彈窗統一順序：登記/教學/成就/章節完成/故事沉浸期間不跳活動
+       橫幅，延後重試，阻擋層關閉後才出現（不與其他彈窗堆疊） */
+    if(document.querySelector('#astra-staff-guide,#astra-ach-card,'+
+        '#astra-onboard,#astra-chapter-done,#sn-nav,'+
+        '[role="dialog"][aria-label="登記經紀人資料"]')||
+        document.body.classList.contains('astra-immersive')){
+      setTimeout(showAnnualBanner,1500);return false;
+    }
+    var bar=document.createElement('div');
+    bar.id='astra-annual-banner';
+    bar.setAttribute('role','status');
+    /* 公告改主頁 in-flow 槽位（成員列之後、入口列之前）：推開
+       內容、不浮壓入口/故事卡；無主頁容器時才退回 fixed。 */
+    var slot=document.querySelector('#astra-main-home .mh-wrap');
+    var inFlow=!!slot;
+    bar.style.cssText=inFlow
+      ?('position:static;margin:.35rem .75rem .6rem;display:flex;gap:10px;'+
+        'align-items:center;background:rgba(23,27,52,.96);color:#f5efe4;'+
+        'border:1px solid rgba(201,168,106,.55);border-radius:1rem;'+
+        'padding:9px 8px 9px 16px;font:600 13px/1.5 system-ui,sans-serif;'+
+        'box-sizing:border-box')
+      :('position:fixed;left:50%;transform:translateX(-50%);'+
+        'bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:9000;'+
+        'max-width:min(92vw,560px);display:flex;gap:10px;align-items:center;'+
+        'background:rgba(23,27,52,.96);color:#f5efe4;'+
+        'border:1px solid rgba(201,168,106,.55);border-radius:1rem;'+
+        'padding:9px 8px 9px 16px;font:600 13px/1.5 system-ui,sans-serif;'+
+        'box-shadow:0 14px 36px rgba(0,0,0,.45)');
+    var text=document.createElement('span');
+    text.textContent=lines.join('　・　');
+    var btn=document.createElement('button');
+    btn.type='button';btn.textContent='知道了';
+    btn.setAttribute('aria-label','關閉今日活動提示');
+    btn.style.cssText='flex:none;min-width:44px;min-height:44px;padding:6px 14px;'+
+      'border-radius:999px;border:0;background:#c9a86a;color:#171225;'+
+      'font-weight:800;cursor:pointer';
+    btn.onclick=function(){
+      try{global.localStorage.setItem(dismissKey,'1');}catch(e){}
+      bar.remove();
+    };
+    bar.appendChild(text);bar.appendChild(btn);
+    if(inFlow){
+      var anchor=slot.querySelector('.mh-menu')||slot.firstChild;
+      if(anchor&&anchor.parentNode===slot)slot.insertBefore(bar,anchor);
+      else slot.appendChild(bar);
+    }else document.body.appendChild(bar);
+    return true;
+  }catch(e){return false;}
+}
+if(document.readyState==='loading')
+  document.addEventListener('DOMContentLoaded',showAnnualBanner);
+else showAnnualBanner();
+
 global.AstraOps={open:openPanel,SCALES:SCALES,STATUSES:STATUSES,CALENDAR:CALENDAR,
  BIRTHDAYS:BIRTHDAYS,POOLS:POOLS,WORKFLOW:WORKFLOW,VERSIONS:VERSIONS,
+ POOL_WINDOWS:POOL_WINDOWS,poolPhaseAt:poolPhaseAt,
+ poolStatusesAt:poolStatusesAt,isRerunOccurrence:isRerunOccurrence,
+ annualPlayerView:annualPlayerView,
  statusOf:statusOf,setStatus:setStatus,validate:validate};
 })(typeof window!=='undefined'?window:globalThis);

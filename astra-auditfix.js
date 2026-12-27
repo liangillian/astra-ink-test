@@ -43,6 +43,11 @@ css.textContent=[
 "#sn-flow-toast{top:calc(var(--astra-banner-h,28px) + 10px)!important;bottom:auto!important;max-width:min(92vw,26rem)!important}",
 "#astra-ach-toast{top:calc(var(--astra-banner-h,28px) + 10px)!important}",
 "#astra-lock-tip{bottom:calc(var(--astra-nav-h) + 12px)!important}",
+/* 每日登入橫幅（React 靜態節點被紫銀樣式放大成浮卡）：主頁開啟時
+   下移避開頁首貨幣欄/商城/設定，不遮頂部中央（2026-12-22 健康檢查） */
+"body.mh-open div[class*='bg-[#2a2110]']{margin-top:9.75rem!important;pointer-events:auto!important;position:relative!important;z-index:120!important}",
+"div[class*='bg-[#2a2110]']>p{margin-top:0!important}",
+"div[class*='bg-[#2a2110]'] button[aria-label='關閉通知']{min-width:44px!important;min-height:44px!important;flex:none!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;font-size:1.15rem!important;line-height:1!important;pointer-events:auto!important}",
 /* ---- 設定金色按鈕：深色字高對比、圓角收斂 ---- */
 "#astra-settings .as-btn{background:linear-gradient(120deg,#e9dcc0,#c9a86a)!important;color:#241a05!important;border-radius:1rem!important}",
 "#astra-settings .as-btn .as-txt,#astra-settings .as-btn b{color:#241a05!important}",
@@ -239,6 +244,9 @@ var TEXT_MAP=[
   ["Chapter 01 — 《星光尚未抵達》","主線・序章"],
   ["下一步：序章","依進度接著讀"],
   ["番外・VOL.01","特別活動・番外"],
+  ["主線進度：第","先前的篇章（封存）：第"],
+  ["繼續主線：第","繼續先前的篇章：第"],
+  ["主線第 ","先前的篇章（封存）第 "],
   ["回報問題・BUG","回報問題"]
 ];
 var NAME_MAP={VIREN:"陸燼",SILAS:"白予澈",NOVA:"夏曜安",NOIR:"沈律衡"};
@@ -292,19 +300,9 @@ function scan(){
       if(label&&label.indexOf(name)!==0)
         el.setAttribute("aria-label",name+"・"+label);
     });
-    /* 故事大卡標籤依新版主線進度（點下去去 story-new，名實相符） */
-    var sub=document.querySelector('#astra-main-home [data-mh-sub="story"]');
-    if(sub){
-      var read=[];try{var pp=readJSON("astra-storynew-progress-v1");
-        if(pp&&Array.isArray(pp.read))read=pp.read;}catch(e){}
-      var titles=["序章","第一章","第二章","第三章","第四章","第五章","第六章",
-        "第七章","第八章","第九章","第十章","第十一章","第十二章"];
-      var label;
-      if(read.length>=13)label="主線已完成・重看章節";
-      else if(!read.length)label="主線・序章開始";
-      else label="主線・續"+titles[Math.min(read.length,12)];
-      if(sub.textContent!==label)sub.textContent=label;
-    }
+    /* 故事大卡已讀計數由 astra-storynew-flow fixLabels 單一權威
+       同步（讀統一進度）；本模組不再寫 sub，避免三方 MutationObserver
+       輪流覆寫造成計數閃爍（C線實測 0/13↔2/13）。 */
     /* 主頁開啟時底欄選中態同步到「主頁」 */
     if(document.body.classList.contains("mh-open")){
       document.querySelectorAll(".ly-nav button[data-cat]").forEach(function(b){
@@ -314,6 +312,18 @@ function scan(){
         b.classList.toggle("ly-on",on);
       });
     }
+    /* 每日登入通知關閉鈕：✕(U+2715) 易缺字，改 ×(U+00D7)；
+       觸控尺寸與 pointer-events 由上方 CSS 保證可點。 */
+    document.querySelectorAll(
+      "div[class*='bg-[#2a2110]'] button[aria-label='關閉通知']")
+      .forEach(function(b){
+        if((b.textContent||"").trim()==="✕")b.textContent="×";
+      });
+    /* 長群名以…截斷時，title 補全名供懸停/長按查看（2026-12-22 健康檢查） */
+    document.querySelectorAll("#astra-chat .ac-name").forEach(function(el){
+      var t=(el.textContent||"").trim();
+      if(t&&el.title!==t)el.title=t;
+    });
     var journey=document.querySelector('#astra-main-home [data-aef="journey"]');
     if(journey&&!journey.getAttribute("aria-label"))
       journey.setAttribute("aria-label","開啟完整體驗旅程，依主線進度接著下一步");
@@ -552,6 +562,11 @@ function mergeLedgerSave(incoming,stored){
   incoming.ledger.forEach(function(e){if(e)have[ledgerKey(e)]=1;});
   var missing=stored.ledger.filter(function(e){
     return e&&!have[ledgerKey(e)];});
+  if(incoming.gacha&&stored.gacha&&Array.isArray(stored.gacha.claims)){
+    if(!Array.isArray(incoming.gacha.claims))incoming.gacha.claims=[];
+    stored.gacha.claims.forEach(function(c){
+      if(incoming.gacha.claims.indexOf(c)<0)incoming.gacha.claims.push(c);});
+  }
   if(!missing.length)return incoming;
   var merged=incoming.ledger.concat(missing);
   merged.sort(function(a,b){

@@ -126,10 +126,35 @@ function planTour(city) {
   S.tour[city] = true; S.archive.push('巡演企劃：' + city); save();
   return '已企劃 ' + city + ' 巡演：場地、場次與周邊慢慢確認，票務由公司同仁協助。';
 }
+/* 大型企劃結案寫入（2026-12-21）：新聞/粉絲/聲望以本模組為權威，
+   megaproject 不再平行保存一份真相；以 projectId 冪等，重送不重複
+   加粉絲/發新聞。fansDelta/fameDelta 為候選可配置換算（非星墨）。 */
+function recordProjectOutcome(o) {
+  o = o || {};
+  if (!o.id) return { ok: false, msg: '缺少企劃 id' };
+  S.projectOutcomes = (S.projectOutcomes && typeof S.projectOutcomes === 'object'
+    && !Array.isArray(S.projectOutcomes)) ? S.projectOutcomes : {};
+  if (S.projectOutcomes[o.id])
+    return { ok: true, duplicate: true, msg: '這件企劃成果已經記入產業紀事' };
+  var fansDelta = Math.max(0, Math.round(Number(o.fansDelta) || 0));
+  var fameDelta = Math.max(0, Math.round(Number(o.fameDelta) || 0));
+  S.fans += fansDelta; S.fame += fameDelta;
+  var headline = String(o.headline || '').slice(0, 160);
+  if (headline) S.social.push(headline);
+  S.archive.push('大型企劃結案：' + String(o.title || o.id) +
+    (o.grade ? '（評級 ' + o.grade + '）' : ''));
+  S.projectOutcomes[o.id] = { at: o.at || '', grade: o.grade || '',
+    fansDelta: fansDelta, fameDelta: fameDelta, headline: headline };
+  save();
+  return { ok: true, fans: S.fans, fame: S.fame,
+    msg: '產業新聞與粉絲反應已更新' };
+}
 global.AstraIndustry = { config: CONFIG, data: { groups: GROUPS, works: WORKS, duos: DUOS },
   logic: { releaseWork: releaseWork, chartScore: chartScore, chartRank: chartRank,
     musicShow: musicShow, advanceComeback: advanceComeback, advanceFan: advanceFan,
-    socialPost: socialPost, planTour: planTour }, state: function () { return S; } };
+    socialPost: socialPost, planTour: planTour,
+    recordProjectOutcome: recordProjectOutcome },
+  state: function () { return S; } };
 if (typeof document === 'undefined') return;
 var css = document.createElement('style');
 css.textContent = '#aid-panel{position:fixed;inset:0;background:rgba(10,6,28,.72);z-index:99992;display:none;align-items:flex-start;justify-content:center;padding:44px 10px 10px;box-sizing:border-box}' +

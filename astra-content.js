@@ -20,7 +20,7 @@ var REGISTRY = [
  {id:'main.ch9-12',cat:'MAIN',title:'第9–12章 首專創作・出道倒數・FIRST STAGE・出道後',prereq:'第8章',timeline:'SE127.08.12 出道',chars:'四人＋玩家＋公司NPC',assets:'FIRST ORBIT 六曲、MV／舞台',status:'STORY_DONE',priority:'P0'},
  {id:'main.growth',cat:'MAIN',title:'SE128–129 成長與多元發展（新人獎・個人雙人・品牌）',prereq:'第12章',timeline:'SE128–129',chars:'四人＋玩家＋徐可昕',assets:'AMA新人獎、雙人歌',status:'IN_PROGRESS',priority:'P0'},
  {id:'main.finale',cat:'MAIN',title:'終章 SE130 三週年演唱會（回收序章留座）',prereq:'SE129 主線',timeline:'SE130.08.12',chars:'四人＋玩家',assets:'大型演唱會場景、紀念票券',status:'PLANNED',priority:'P0'},
- {id:'main.reveal',cat:'MAIN',title:'家世兩階段揭露（酒店家世→董事長親姪女）',prereq:'成立後／出道後關係穩定，章節PENDING',timeline:'SE127 前後',chars:'玩家＋四人＋裴靜嵐',assets:'宿舍／璟庭場景',status:'PLANNED',priority:'P0'},
+ {id:'main.reveal',cat:'MAIN',title:'家世兩階段揭露（酒店家世→董事長親姪女）',prereq:'上篇第9章／下篇出道後（D2分段，2026-12-22）',timeline:'SE126末–SE127',chars:'玩家＋四人＋裴靜嵐',assets:'宿舍／璟庭場景',status:'LIVE_TEST',priority:'P0'},
  /* PERSONAL */
  {id:'personal.career',cat:'PERSONAL',title:'四人個人職涯與夢想支線（各一）',prereq:'對應主線階段',timeline:'SE127–130',chars:'陸燼／白予澈／夏曜安／沈律衡',assets:'個人曲 Velvet Eclipse／Lunar Code／Shine Brighter／Silent Crown',status:'IN_PROGRESS',priority:'P1'},
  {id:'personal.family',cat:'PERSONAL',title:'四人家庭關係與重要人生選擇',prereq:'主線認識家人階段',timeline:'SE126–130 分段',chars:'四人＋家人（候選PENDING）',assets:'家庭場所 ART PENDING',status:'LIVE_TEST',priority:'P1'},

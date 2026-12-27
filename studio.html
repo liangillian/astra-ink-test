@@ -49,6 +49,11 @@ label{font-size:13px;color:#cbbff5}.check{display:block;margin:6px 0;font-size:1
 <button id="btnExport" class="ghost">匯出草稿 JSON</button>
 <label>匯入草稿 JSON<input type="file" id="fileDrafts" accept=".json,application/json"></label>
 <div id="draftList"></div>
+<h2 style="margin-top:16px">AI 生成草稿入庫（強制 DRAFT）</h2>
+<label>標題<input id="aiTitle" placeholder="AI 草稿標題"></label>
+<label>正文<textarea id="aiBody" style="min-height:120px" placeholder="貼上 AI 生成的草稿…"></textarea></label>
+<button id="btnAiIngest">入庫為 DRAFT（不自動發布）</button>
+<p class="note">AI 草稿入庫一律 DRAFT、自檢與分數清空，須重新自檢＋Gemini 複審才能標記待蓮批准。</p>
 </section>
 </div>
 <section>
@@ -67,13 +72,48 @@ label{font-size:13px;color:#cbbff5}.check{display:block;margin:6px 0;font-size:1
 <button id="btnDelete" class="danger">刪除草稿</button>
 <h2 style="margin-top:20px">自檢清單（全勾才能標記待批准）</h2>
 <div id="checks"></div>
+<label>自檢分數（實際記錄，須 ≥85）<input id="fSelfScore" type="number" min="0" max="100" placeholder="未自檢留空"></label>
+<label>Gemini 複審分數（實際記錄，須 ≥85；未跑留空）<input id="fGeminiScore" type="number" min="0" max="100" placeholder="未跑複審留空"></label>
 <button id="btnPending">標記待蓮批准</button>
+<h2 style="margin-top:20px">版本歷史（append-only，還原＝新增一版）</h2>
+<div id="historyList" class="note">尚無版本快照；儲存草稿時自動快照。</div>
+<label>複審者（具名，獨立；與複審分數一起記錄，綁目前內容）<input id="fReviewer" placeholder="例 Gemini 複審"></label>
+<h2 style="margin-top:20px">AI 自主營運開關（製作人控制，本機）</h2>
+<div id="autonomyState" class="note">載入中…</div>
+<label>緊急停止/解除原因<input id="fEmergencyReason" placeholder="緊急停止必填原因"></label>
+<button id="btnMaster" class="ghost">切換自動營運總開關</button>
+<button id="btnPause" class="ghost">暫停/恢復</button>
+<button id="btnEmergency" class="danger">緊急停止</button>
+<button id="btnEmergencyClear" class="ghost">解除緊急停止</button>
+<p class="note">總開關、暫停、緊急停止三者獨立，任一成立不跑新任務；緊急停止另擋排程/發布，撤回與回滾仍可用。操作須先在下方填製作人名字。模擬/本機範本永遠標 simulation，不排程不發布；Gemini 複審不可用時停待複審，不跳審。</p>
+<h2 style="margin-top:20px">批准佇列・排程・回滾（本機紀錄，未發布未部署）</h2>
+<label>AI 自主 brief（本機範本生成，強制 DRAFT）<input id="fBrief" placeholder="例：節慶日常短篇主題"></label>
+<button id="btnJob" class="ghost">入列並生成草稿</button>
+<label>批准者（具名人工）<input id="fProducer" placeholder="製作人名字"></label>
+<label>排程日期（可空）<input id="fSchedule" type="date"></label>
+<div id="queueList"></div>
+<button id="btnRollback" class="ghost">回滾本機釋出清單</button>
+<div id="auditList" class="note"></div>
+<h2 style="margin-top:20px">年度節慶/卡池/音樂供應（候選，須批准才排定）</h2>
+<label>年份<input id="fYear" type="number" min="2026" max="2100"></label>
+<button id="btnSupply" class="ghost">產生供應表</button>
+<div id="supplyList" class="note"></div>
 <button disabled title="本頁不發布">發布（不可用：須蓮批准後另行處理）</button>
-<p class="note">自檢 85 分門檻與 Gemini 複審不在本頁執行；清單只是提醒，勾選不代表已通過複審。</p>
+<p class="note">自檢 85 分門檻與 Gemini 複審不在本頁執行；分數須實際記錄，未跑複審（或複審管道未通）就留空，系統會擋下送待批准，不以自評代替。</p>
 </section>
 </main>
+<script src="astra-studio-core.js"></script>
+<script src="astra-studio-pipeline.js"></script>
+<script src="astra-studio-consistency.js"></script>
+<script src="astra-studio-autonomy.js"></script>
+<script src="astra-ai-providers.js"></script>
+<script src="astra-evidence-trust.js"></script>
+<script src="astra-free-channels.js"></script>
+<script src="astra-studio-readiness.js"></script>
 <script>
 'use strict';
+const Core = window.AstraStudioCore, Pipe = window.AstraStudioPipeline;
+const Auto = window.AstraStudioAutonomy;
 // 狀態機（與 supabase-schema.sql 的 guard 一致；test-stage1.mjs 會抽出驗證）
 const STORY_TRANSITIONS = {
 DRAFT: ['DRAFT', 'CANON_APPROVED'],
@@ -94,12 +134,21 @@ const SELF_CHECKS = [
 '時間軸/伏筆與 canon 沒有矛盾，新設定已標待蓮確認'
 ];
 const LS_KEY = 'astra-story-studio-stage1-drafts-v1';
+const PIPE_KEY = 'astra-story-studio-pipeline-v1';
+let pipeStore = (() => { try { const raw = JSON.parse(localStorage.getItem(PIPE_KEY));
+const st = Pipe.sanitizeStore(raw);
+if (Auto && raw && raw.autonomy) Auto.restoreAutonomyState(st, raw.autonomy, {trustedLocal: true});
+else if (Auto) Auto.ensureAutonomy(st);
+return st; } catch { const st = Pipe.createStore(); if (Auto) Auto.ensureAutonomy(st); return st; } })();
+function persistPipe() { localStorage.setItem(PIPE_KEY, JSON.stringify(pipeStore)); }
 let drafts = load();
 let chapters = [];
 let selectedId = drafts[0]?.id || null;
 
 function load() {
-try { return JSON.parse(localStorage.getItem(LS_KEY)) || [];} catch { return [];}
+try { const arr = JSON.parse(localStorage.getItem(LS_KEY)) || [];
+return Array.isArray(arr)? arr.map(d => Core.sanitizeDraft(d, {keepLocalState: true})): [];}
+catch { return [];}
 }
 function persist() { localStorage.setItem(LS_KEY, JSON.stringify(drafts));}
 function msg(t) { document.getElementById('msg').textContent = t;}
@@ -113,7 +162,7 @@ for (const d of drafts) {
 const div = document.createElement('div');
 div.className = 'item' + (d.id === selectedId? ' sel': '');
 div.innerHTML = `<b>${esc(d.title || '(未命名)')}</b><br>
-<span class="tag">${esc(d.status)}</span>
+<span class="tag">${esc(d.status)}</span><span class="tag">${esc(d.generationMode || Core.classifyProvenance(d))}</span>
 ${d.pendingApproval? '<span class="tag pending">待蓮批准</span>': ''}
 <span class="note">${esc(d.chapterUid)} v${d.version}・${new Date(d.updatedAt).toLocaleString('zh-TW')}</span>`;
 div.onclick = () => { selectedId = d.id; renderAll();};
@@ -139,24 +188,43 @@ document.getElementById('fUid').value = d?.chapterUid || '';
 document.getElementById('fVersion').value = d?.version || 1;
 document.getElementById('fBody').value = d?.body || '';
 document.getElementById('fStatus').textContent = d?.status || 'DRAFT';
+document.getElementById('fSelfScore').value = d?.selfScore ?? '';
+document.getElementById('fGeminiScore').value = d?.geminiScore ?? '';
+renderHistory(d);
 document.getElementById('fPending').innerHTML =
 d?.pendingApproval? '<span class="tag pending">待蓮批准（尚未批准、未發布）</span>': '';
 updateCount();
+}
+function renderHistory(d) {
+const el = document.getElementById('historyList');
+if (!d || !d.history || !d.history.length) { el.textContent = '尚無版本快照；儲存草稿時自動快照。'; return;}
+el.innerHTML = '';
+[...d.history].reverse().forEach(h => {
+const div = document.createElement('div');
+div.className = 'item';
+div.innerHTML = `<b>v${h.version}</b> <span class="note">${esc(h.title || '(未命名)')}・${h.wordCount}字・${esc(h.at)}</span> `;
+const btn = document.createElement('button');
+btn.className = 'ghost'; btn.textContent = '還原為新版本';
+btn.onclick = () => {
+const r = Core.restoreVersion(d, h.version);
+if (!r.ok) return msg(r.reason);
+persist(); renderAll();
+msg(`已還原 v${h.version} 為目前內容（新版 v${r.version}），回到 DRAFT 重新審查。`);};
+div.appendChild(btn); el.appendChild(div);});
 }
 function updateCount() {
 const t = document.getElementById('fBody').value;
 document.getElementById('wordCount').textContent =
 `字數 ${t.replace(/\s/g, '').length}・段落 ${t.split(/\n\s*\n/).filter(Boolean).length}`;
 }
-function renderAll() { renderList(); renderEditor();}
+function renderAll() { renderList(); renderEditor(); if (typeof renderPipe === 'function') renderPipe(); }
 
 function newDraft(partial = {}) {
-const d = Object.assign({
+const d = Core.sanitizeDraft(Object.assign({
 id: 'draft-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
 title: '', chapterUid: '', version: 1, status: 'DRAFT',
-pendingApproval: false, body: '', selfCheck: {},
-createdAt: Date.now(), updatedAt: Date.now()
-}, partial);
+body: '', createdAt: Date.now(), updatedAt: Date.now()
+}, partial), {keepLocalState: true});
 drafts.unshift(d); selectedId = d.id; persist(); renderAll();
 return d;
 }
@@ -169,10 +237,16 @@ if (!d) d = newDraft();
 d.title = document.getElementById('fTitle').value.trim();
 d.chapterUid = document.getElementById('fUid').value.trim();
 d.version = Math.max(1, parseInt(document.getElementById('fVersion').value, 10) || 1);
-d.body = document.getElementById('fBody').value;
+const newBody = document.getElementById('fBody').value;
+if (newBody !== d.body && d.status !== 'DRAFT') {
+Core.transition(d, 'RETURNED_FOR_REVISION');
+Core.transition(d, 'DRAFT');}
+d.body = newBody;
 d.status = 'DRAFT'; // 本頁儲存永遠維持 DRAFT，不產生批准/發布
+const snap = Core.snapshotVersion(d);
 d.updatedAt = Date.now();
-persist(); renderAll(); msg('已存到本機 localStorage（DRAFT，未上傳、未發布）。');
+persist(); renderAll();
+msg(`已存到本機 localStorage（DRAFT v${snap.version}，未上傳、未發布）。`);
 };
 document.getElementById('btnDup').onclick = () => {
 const d = current(); if (!d) return msg('先選一份草稿。');
@@ -191,13 +265,19 @@ document.getElementById('fBody').addEventListener('input', updateCount);
 // --- 批准：僅標記待蓮批准，絕不自動發布 ---
 document.getElementById('btnPending').onclick = () => {
 const d = current(); if (!d) return msg('先選一份草稿。');
-const done = SELF_CHECKS.every((_, i) => d.selfCheck && d.selfCheck[i]);
-if (!done) return msg('自檢清單還沒全勾，不能標記待批准。');
-if (!canTransition(d.status, 'CANON_APPROVED')) return msg('目前狀態不能送批准。');
-d.pendingApproval = true; // 只標記待蓮批准
-d.status = 'DRAFT'; // 狀態不變：不是 CANON_APPROVED、更不是 PUBLISHED
-d.updatedAt = Date.now(); persist(); renderAll();
-msg('已標記「待蓮批准」。這不是批准、沒有發布，等蓮確認。');
+// 先把編輯區內容存回草稿，複審 hash 才綁到目前內容
+d.title = document.getElementById('fTitle').value.trim();
+d.body = document.getElementById('fBody').value;
+const gScore = document.getElementById('fGeminiScore').value;
+if (gScore !== '') {
+const rr = Pipe.recordReview(pipeStore, d,
+document.getElementById('fReviewer').value, parseFloat(gScore));
+if (!rr.ok) return msg(rr.reason);}
+const r = Pipe.submitForApproval(pipeStore, d,
+parseFloat(document.getElementById('fSelfScore').value));
+if (!r.ok) { persist(); persistPipe(); renderAll(); return msg(r.reason);}
+persist(); persistPipe(); renderAll();
+msg('已送入待批准佇列。這不是批准、沒有發布，等蓮確認。');
 };
 
 // --- 匯入 story-data 章節 ---
@@ -260,13 +340,127 @@ try {
 const arr = JSON.parse(await f.text());
 if (!Array.isArray(arr)) throw new Error('not array');
 // 匯入一律降回 DRAFT，防止外部檔夾帶 PUBLISHED 繞過批准
-drafts = arr.map(d => ({...d, status: 'DRAFT'}));
+drafts = Core.sanitizeImport(arr);
 selectedId = drafts[0]?.id || null; persist(); renderAll();
 msg(`已匯入 ${drafts.length} 份草稿，狀態一律 DRAFT。`);
 } catch { msg('草稿 JSON 解析失敗。');}
 };
 
-renderAll();
+document.getElementById('btnAiIngest').onclick = () => {
+const body = document.getElementById('aiBody').value;
+if (!body.trim()) return msg('先貼上 AI 生成的草稿正文。');
+const d = Core.ingestAiDraft({
+title: document.getElementById('aiTitle').value.trim(), body});
+Core.snapshotVersion(d);
+drafts.unshift(d); selectedId = d.id; persist(); renderAll();
+msg('AI 草稿已入庫為 DRAFT（未自動發布）；請自檢＋Gemini 複審後再送待批准。');};
+
+// --- 管線 UI ---
+function renderAutonomy() {
+const el = document.getElementById('autonomyState'); if (!el || !Auto) return;
+const a = Auto.ensureAutonomy(pipeStore);
+const inv = Auto.inventory(pipeStore, drafts);
+el.innerHTML = '總開關：<b>' + (a.masterEnabled ? '開' : '關') + '</b>・暫停：<b>' +
+(a.paused ? '是' : '否') + '</b>・緊急停止：<b>' +
+(a.emergencyStop.active ? '啟動中（' + esc(a.emergencyStop.by || '') + '）' : '否') +
+'</b>・閘門：<b>' + esc(inv.gate) + '</b><br>草稿來源分標：' +
+esc(JSON.stringify(inv.draftsByProvenance)) + '（simulation/ai-unverified 不排程不發布）';
+const Ready = window.AstraStudioReadiness;
+if (Ready) {
+const rd = Ready.assessReadiness();
+el.innerHTML += '<br>AI 閉環就緒度（真實可跑 ' + rd.realReady + '/' + rd.total + '）：' +
+rd.stages.map(s => esc(s.label) + '=' + (s.status === 'real-ready' ? '真實可跑' : '本機邏輯完成・真運作待部署')).join('、') +
+'<br>' + esc(rd.note) + '（本頁載入不連網、不呼叫 AI）';
+}
+}
+function producerName() { return document.getElementById('fProducer').value.trim(); }
+document.getElementById('btnMaster').onclick = () => {
+const a = Auto.ensureAutonomy(pipeStore);
+const r = Auto.setMasterSwitch(pipeStore, !a.masterEnabled, producerName());
+msg(r.ok ? '自動營運總開關已' + (r.masterEnabled ? '開啟' : '關閉') + '。' : r.reason);
+persistPipe(); renderAll(); };
+document.getElementById('btnPause').onclick = () => {
+const a = Auto.ensureAutonomy(pipeStore);
+const r = a.paused ? Auto.resumeAutonomy(pipeStore, producerName())
+: Auto.pauseAutonomy(pipeStore, producerName(), '製作人暫停');
+msg(r.ok ? (a.paused ? '已暫停自主營運。' : '已恢復自主營運。') : r.reason);
+persistPipe(); renderAll(); };
+document.getElementById('btnEmergency').onclick = () => {
+const r = Auto.emergencyStopAutonomy(pipeStore, producerName(),
+document.getElementById('fEmergencyReason').value);
+msg(r.ok ? '緊急停止已啟動：不生成、不排程、不發布；撤回與回滾仍可用。' : r.reason);
+persistPipe(); renderAll(); };
+document.getElementById('btnEmergencyClear').onclick = () => {
+const r = Auto.clearEmergencyStop(pipeStore, producerName(),
+document.getElementById('fEmergencyReason').value);
+msg(r.ok ? '緊急停止已解除（總開關/暫停狀態不變，閘門：' + r.gate.code + '）。' : r.reason);
+persistPipe(); renderAll(); };
+function renderPipe() {
+renderAutonomy();
+const el = document.getElementById('queueList'); if (!el) return;
+el.innerHTML = pipeStore.queue.length ? '' : '<p class="note">批准佇列是空的。</p>';
+for (const q of [...pipeStore.queue].reverse()) {
+const div = document.createElement('div'); div.className = 'item';
+div.innerHTML = `<span class="tag">${esc(q.status)}</span><span class="note">草稿 ${esc(q.draftId)} v${q.version} hash ${esc(q.hash)}${q.scheduledFor ? ' 排程 ' + esc(q.scheduledFor) : ''}${q.decidedBy ? ' 決定者 ' + esc(q.decidedBy) : ''}</span>`;
+if (q.status === 'PENDING') {
+const bA = document.createElement('button'); bA.textContent = '批准（本機排程）';
+bA.onclick = () => decideUi(q.id, true);
+const bR = document.createElement('button'); bR.textContent = '退回修正'; bR.className = 'danger';
+bR.onclick = () => decideUi(q.id, false);
+div.append(bA, bR);}
+if (q.status === 'APPROVED' || q.status === 'SCHEDULED') {
+const b = document.createElement('button'); b.textContent = '產生本機釋出清單';
+b.onclick = () => { const r = Pipe.releaseLocal(pipeStore, q.id);
+msg(r.ok ? '已產生本機釋出清單（未部署、未發布）。' : r.reason);
+persistPipe(); renderPipe(); };
+div.append(b);}
+el.appendChild(div);}
+const cur = Pipe.currentRelease(pipeStore);
+document.getElementById('auditList').innerHTML =
+(cur ? '目前本機釋出清單：' + esc(cur.id) + ' v' + cur.version + '<br>' : '目前無本機釋出清單。<br>') +
+pipeStore.audit.slice(-8).reverse().map(a => esc(a.at) + ' ' + esc(a.action) + ' ' + esc(a.detail)).join('<br>');
+}
+function decideUi(queueId, approve) {
+const r = Pipe.decide(pipeStore, drafts, queueId, approve,
+document.getElementById('fProducer').value, approve ? '' : '退回修正',
+approve ? (document.getElementById('fSchedule').value || null) : null);
+msg(r.ok ? (approve ? '已批准進本機排程（未發布、未部署）。' : '已退回修正，舊分數清除須重審。') : r.reason);
+persist(); persistPipe(); renderAll();}
+document.getElementById('btnJob').onclick = () => {
+const en = Pipe.enqueueJob(pipeStore, document.getElementById('fBrief').value, 'story');
+if (!en.ok) return msg(en.reason);
+const r = Pipe.runJobs(pipeStore, drafts);
+selectedId = drafts[0]?.id || selectedId;
+persist(); persistPipe(); renderAll();
+msg('已生成 ' + r.done + ' 份草稿（DRAFT，未自動發布；自動檢查不代替複審）。');};
+document.getElementById('btnRollback').onclick = () => {
+const r = Pipe.rollback(pipeStore, '製作人手動回滾');
+msg(r.ok ? '已回滾本機釋出清單。' : r.reason);
+persistPipe(); renderPipe();};
+const SUPPLY_KEY = 'astra-story-studio-supply-v1';
+function renderSupply() {
+const year = parseInt(document.getElementById('fYear').value, 10) || new Date().getFullYear();
+let states = {}; try { states = JSON.parse(localStorage.getItem(SUPPLY_KEY)) || {}; } catch {}
+const r = Pipe.buildAnnualSupply(year, states[year] || {});
+const el = document.getElementById('supplyList');
+if (!r.ok) { el.textContent = r.reason; return; }
+el.innerHTML = r.warnings.map(w => '⚠ ' + esc(w)).join('<br>') +
+(r.warnings.length ? '<br>' : '') + esc(r.note);
+for (const s of r.slots) {
+const div = document.createElement('div'); div.className = 'item';
+div.innerHTML = `<b>${esc(s.open)} ${esc(s.name)}</b> <span class="tag">${esc(s.scale)}</span>` +
+`<span class="note">卡池 ${esc(s.pool)}・音樂 ${esc(s.musicKind)}・就緒 ${s.readiness}%${s.overdue ? '・有里程碑逾期' : ''}・${esc(s.phase)}</span><br>`;
+for (const d of s.deliverables) {
+const b = document.createElement('button'); b.className = 'ghost';
+b.textContent = d.key + (d.status === 'ready' ? ' ✓' : ' 待備');
+b.onclick = () => { states[year] = states[year] || {}; states[year][s.key] = states[year][s.key] || {};
+states[year][s.key][d.key] = d.status === 'ready' ? 'pending' : 'ready';
+localStorage.setItem(SUPPLY_KEY, JSON.stringify(states)); renderSupply(); };
+div.append(b);}
+el.appendChild(div);}}
+document.getElementById('btnSupply').onclick = renderSupply;
+document.getElementById('fYear').value = new Date().getFullYear();
+renderAll(); renderSupply();
 </script>
 <!-- ===== ASTRA:INK UI 融合層 2026-12-18（B 現代時尚星空舞台乙女 × A 精品墨軌）=====
      只做視覺與素材接入：不刪功能、不改劇情/存檔/數值。移除本段即回到上一版。

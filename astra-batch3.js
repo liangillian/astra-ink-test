@@ -47,7 +47,10 @@ function pickDaily(dateStr){
   var out={};
   Object.keys(EVENTS).forEach(function(cat,ci){
     var pool=EVENTS[cat], s=seedOf(dateStr+cat);
-    out[cat]=[0,1,2].map(function(k){ var idx=(s+ci*7+k*3)%pool.length; return {id:cat+'-'+idx,title:pool[idx][0],desc:pool[idx][1]}; });
+    /* 步距不可與池長有公因數到首尾重複：池長6、步距3時
+       k=0 與 k=2 同 idx，每類第一項與第三項重複（C線實測）。
+       步距2：idx/idx+2/idx+4 三項相異。 */
+    out[cat]=[0,1,2].map(function(k){ var idx=(s+ci*7+k*2)%pool.length; return {id:cat+'-'+idx,title:pool[idx][0],desc:pool[idx][1]}; });
   });
   return out;
 }
@@ -57,6 +60,45 @@ function anniversaryInfo(anniv, todayStr){
   var days=Math.floor((t-a)/86400000);
   var milestones=[1,30,100,365].map(function(d){ return {days:d, reached:days>=d}; });
   return {date:anniv, daysTogether:days, milestones:milestones};
+}
+/* ---- 戀愛後續（2026-12-21 施工）：告白接受後的紀念日里程碑與
+   共同回憶。里程碑到了不會自動慶祝、不扣分、不強制——玩家在
+   約會與紀念日頁自己按下慶祝，才寫進該世界線的共同回憶；
+   錯過當天之後補慶祝也可以（due 保留到慶祝為止）。
+   共同回憶只屬於該成員世界線，聊天注入沿用 buildPromptContext
+   的世界線隔離（見 opts.romanceMemories）。 ---- */
+var MILESTONE_DAYS=[1,30,100,365];
+function dueMilestones(anniv,todayStr,celebrated){
+  var info=anniversaryInfo(anniv,todayStr); if(!info)return [];
+  var done=Array.isArray(celebrated)?celebrated:[];
+  return MILESTONE_DAYS.filter(function(d){
+    return info.daysTogether>=d&&done.indexOf(d)<0;});
+}
+function nextMilestone(anniv,todayStr){
+  var info=anniversaryInfo(anniv,todayStr); if(!info)return null;
+  for(var i=0;i<MILESTONE_DAYS.length;i++)
+    if(info.daysTogether<MILESTONE_DAYS[i])
+      return {days:MILESTONE_DAYS[i],inDays:MILESTONE_DAYS[i]-info.daysTogether};
+  return null;
+}
+/* 共同回憶清單（就地修改 list）：同 key 去重、上限 50 筆。 */
+function addSharedMemory(list,entry){
+  if(!Array.isArray(list)||!entry||!entry.key||!entry.text)
+    return {added:false,list:list};
+  if(list.some(function(e){return e&&e.key===entry.key;}))
+    return {added:false,list:list};
+  list.push(entry);
+  while(list.length>50)list.shift();
+  return {added:true,list:list};
+}
+function romanceAftercare(wl,todayStr,celebrated,memories){
+  if(!wl||wl.confession!=='accepted')return null;
+  var info=anniversaryInfo(wl.anniversary,todayStr);
+  return {anniversary:wl.anniversary||null,
+    daysTogether:info?info.daysTogether:null,
+    due:dueMilestones(wl.anniversary,todayStr,celebrated),
+    next:nextMilestone(wl.anniversary,todayStr),
+    memoryCount:Array.isArray(memories)?memories.length:0};
 }
 /* Build promptContext strictly from canon + core state; only this character's
    worldline memory, only facts this character already knows.
@@ -98,6 +140,24 @@ function buildPromptContext(canon, coreState, characterRaw, opts){
     confession: wl?wl.confession:'none',
     anniversary: wl?wl.anniversary:null,
     knowledge: know,
+    /* 共同回憶（探索偶遇等共同世界線經歷）：只有在場成員記得；
+       群聊須所有發話者都在場；夢境不注入（夢不是回憶）。 */
+    sharedMemories: (function(){
+      if(opts.dream||!Array.isArray(opts.sharedMemories))return [];
+      var speakers=opts.group&&Array.isArray(opts.speakerIds)&&opts.speakerIds.length
+        ? opts.speakerIds.map(function(x){return MEMBER_MAP[String(x||'').toLowerCase()]||null;})
+        : [id];
+      if(!speakers.length||speakers.some(function(x){return !x;}))return [];
+      return opts.sharedMemories.filter(function(e){
+        return e&&Array.isArray(e.members)&&typeof e.text==='string'&&
+          speakers.every(function(sid){return e.members.indexOf(sid)>=0;});
+      }).slice(-5).map(function(e){return e.text;});
+    })(),
+    /* 戀愛後續共同回憶（約會/里程碑）：只在該成員世界線私人聊天注入。 */
+    romanceMemories: (inOwnWorldline&&Array.isArray(opts.romanceMemories))
+      ? opts.romanceMemories.filter(function(e){
+          return e&&e.member===id&&typeof e.text==='string';})
+        .slice(-5).map(function(e){return e.text;}) : [],
     worldlineMemory: wl?(wl.memory||[]).slice(-10)
       .map(function(m){return typeof m==='string'?m:(m&&m.text);})
       .filter(function(t){return typeof t==='string'&&t.trim();}):[],
@@ -122,7 +182,9 @@ function inventoryFromMap(map){
     plan:['唯讀盤點，不覆寫既有存檔','舊玩家補填顧姓與藝名（不覆寫原名）','好感以分布盤點後再定換算，不固定倍數、不重置','遷移前備份，失敗回滾']};
 }
 var api={EVENTS:EVENTS,ROLES:ROLES,canAccess:canAccess,pickDaily:pickDaily,
-  anniversaryInfo:anniversaryInfo,buildPromptContext:buildPromptContext,inventoryFromMap:inventoryFromMap,MEMBERS:MEMBERS};
+  anniversaryInfo:anniversaryInfo,dueMilestones:dueMilestones,nextMilestone:nextMilestone,
+  addSharedMemory:addSharedMemory,romanceAftercare:romanceAftercare,MILESTONE_DAYS:MILESTONE_DAYS,
+  buildPromptContext:buildPromptContext,inventoryFromMap:inventoryFromMap,MEMBERS:MEMBERS};
 if(typeof module!=='undefined'&&module.exports) module.exports=api;
 global.AstraBatch3=api;
 if(typeof document==='undefined') return;
@@ -137,8 +199,13 @@ if(origFetch&&!global.__astraBatch3Fetch){
       if(typeof url==='string'&&url.indexOf('chat-relay')>=0&&init&&typeof init.body==='string'){
         var body=JSON.parse(init.body);
         var canon=global.AstraCanon&&global.AstraCanon.CANON;
+        var plMem=[];try{var pl=JSON.parse(localStorage.getItem('astra-playerlife-v1')||'null');
+          if(pl&&Array.isArray(pl.sharedMemories))plMem=pl.sharedMemories;}catch(e2){}
+        var romMem=[];try{Object.keys(S.romanceMemories||{}).forEach(function(k){
+          (S.romanceMemories[k]||[]).forEach(function(e){romMem.push(e);});});}catch(e3){}
         body.promptContext=buildPromptContext(canon,coreState(),body.character||body.characterId,
-          {dream:body.dream,group:body.group,speakerIds:body.speakerCharacterIds,storyProgress:body.storyProgress});
+          {dream:body.dream,group:body.group,speakerIds:body.speakerCharacterIds,storyProgress:body.storyProgress,
+           sharedMemories:plMem,romanceMemories:romMem});
         init=Object.assign({},init,{body:JSON.stringify(body)});
       }
     }catch(e){}
@@ -148,10 +215,10 @@ if(origFetch&&!global.__astraBatch3Fetch){
 
 /* ---------- state & UI ---------- */
 function isProducerFlag(){try{return /[?&]producer=1/.test(location.search)||localStorage.getItem('astra-producer')==='1';}catch(e){return false;}}
-function load(){ var d={role:'viewer',flags:{},eventsDone:{},dates:{},audit:[]};
+function load(){ var d={role:'viewer',flags:{},eventsDone:{},dates:{},celebrated:{},romanceMemories:{},audit:[]};
   try{ var s=JSON.parse(localStorage.getItem(KEY)||'null');
     if(s&&typeof s==='object'){ if(ROLES[s.role])d.role=s.role;
-      ['flags','eventsDone','dates'].forEach(function(k){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k]))d[k]=s[k];});
+      ['flags','eventsDone','dates','celebrated','romanceMemories'].forEach(function(k){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k]))d[k]=s[k];});
       if(Array.isArray(s.audit))d.audit=s.audit; } }catch(e){} return d; }
 var S=load();
 function save(){ try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){} }
@@ -214,10 +281,22 @@ function render(){
     var wl=(core.worldlines&&core.worldlines[curMember])||{confession:'none',anniversary:null};
     var info=anniversaryInfo(wl.anniversary,today);
     var myDates=S.dates[curMember]||[];
+    var myMem=S.romanceMemories[curMember]||[];
+    var after=romanceAftercare(wl,today,S.celebrated[curMember]||[],myMem);
+    var afterHtml='';
+    if(after){
+      afterHtml='<p class="ab3-muted">'+(after.due.length
+        ? '交往 '+after.due[after.due.length-1]+' 天的紀念到了，想慶祝的時候再慶祝就好，不用趕在今天。'
+        : after.next?'下一個紀念是交往 '+after.next.days+' 天，還有 '+after.next.inDays+' 天。'
+        : '重要的日子都一起走過了，之後的每一天也算數。')+
+        '<br>你們的共同回憶已經記下 '+after.memoryCount+' 件。</p>'+
+        after.due.map(function(d){return '<button class="ab3-act" data-celebrate="'+d+'">慶祝交往 '+d+' 天</button>';}).join('')+
+        (myMem.length?'<p class="ab3-muted">最近的回憶：'+esc(myMem.slice(-3).map(function(e){return e.text;}).join('；'))+'</p>':'');
+    }
     b.innerHTML='<div class="ab3-tabs">'+MEMBERS.map(function(x){return '<button class="ab3-tab'+(curMember===x.id?' on':'')+'" data-m="'+x.id+'">'+x.name+'</button>';}).join('')+'</div>'+
       '<div class="ab3-box"><h3 style="margin-top:0">'+m.name+'｜'+m.core+'</h3><p class="ab3-muted">'+esc({accepted:'正式交往中',deferred:'告白先擱置，慢慢來',rejected_reopenable:'維持原本的關係'}[wl.confession]||'還在慢慢熟悉彼此')+
       (info?'｜紀念日 '+esc(info.date)+'，交往第 '+info.daysTogether+' 天':'｜先從日常陪伴開始')+
-      '<br>一起去過的地方，已經記下 '+myDates.length+' 次。</p>'+
+      '<br>一起去過的地方，已經記下 '+myDates.length+' 次。</p>'+afterHtml+
       boxes(m.spots.map(function(s,i){return [s,['音樂與燈光都很剛好的地方。','適合慢慢走、慢慢聊的角落。','他私下常去、也很放鬆的地方。'][i%3],'<button class="ab3-act" data-date="'+i+'">記錄一次約會</button>'];}))+
       '<p class="ab3-muted">想靠近的時候先問一聲，他的回答就是答案。</p>'+
       '<button class="ab3-act" data-touch="hand">問他：可以牽手嗎？</button><button class="ab3-act" data-touch="hug">問他：可以抱一下嗎？</button><p class="ab3-muted" id="ab3-touch"></p></div>';
@@ -226,7 +305,21 @@ function render(){
       if(!Array.isArray(S.dates[curMember]))S.dates[curMember]=[];
       var spot=m.spots[+x.dataset.date];
       if(!S.dates[curMember].some(function(d){return d.at===today&&d.spot===spot;})){
-        S.dates[curMember].push({at:today,spot:spot});audit('date-'+curMember);save();}render();};});
+        S.dates[curMember].push({at:today,spot:spot});
+        if(!Array.isArray(S.romanceMemories[curMember]))S.romanceMemories[curMember]=[];
+        addSharedMemory(S.romanceMemories[curMember],
+          {key:'date|'+curMember+'|'+today+'|'+spot,member:curMember,at:today,
+           text:today+' 和'+m.name+'一起去了'+spot});
+        audit('date-'+curMember);save();}render();};});
+    b.querySelectorAll('[data-celebrate]').forEach(function(x){x.onclick=function(){
+      var d=+x.dataset.celebrate;
+      if(!Array.isArray(S.celebrated[curMember]))S.celebrated[curMember]=[];
+      if(S.celebrated[curMember].indexOf(d)<0)S.celebrated[curMember].push(d);
+      if(!Array.isArray(S.romanceMemories[curMember]))S.romanceMemories[curMember]=[];
+      addSharedMemory(S.romanceMemories[curMember],
+        {key:'milestone|'+curMember+'|'+d,member:curMember,at:today,
+         text:'慶祝了和'+m.name+'交往 '+d+' 天（'+today+'）'});
+      audit('milestone-'+curMember+'-'+d);save();render();};});
     b.querySelectorAll('[data-touch]').forEach(function(x){x.onclick=function(){
       var lover=wl.confession==='accepted';
       b.querySelector('#ab3-touch').textContent=lover?'他點了點頭，伸出手等妳。':'他有點不好意思，說現在先這樣就好——沒關係，慢慢來。';
@@ -291,7 +384,7 @@ st.textContent=
 '.ly-sheet{max-height:calc(100dvh - 120px)!important;overflow-y:auto!important;padding-top:28px!important;box-sizing:border-box}'+
 '#astra-mailbox{padding:48px 0 28px!important;box-sizing:border-box}'+
 '#astra-mailbox .mb-panel{height:calc(100dvh - 110px)!important;max-height:calc(100dvh - 110px)!important;margin-bottom:12px!important}'+
-'[role="dialog"]{max-height:calc(100dvh - 110px)!important;overflow-y:auto!important;margin-top:44px!important;margin-bottom:24px!important;box-sizing:border-box}'+
+'[role="dialog"]:not(#astra-main-home):not(#astra-chat){max-height:calc(100dvh - 110px)!important;overflow-y:auto!important;margin-top:44px!important;margin-bottom:24px!important;box-sizing:border-box}'+
 'main{padding-bottom:180px!important}'+
 '.ab3-chapter-label{display:block;font-size:13px;opacity:.92;margin-top:2px}';
 document.head.appendChild(st);
@@ -321,7 +414,7 @@ function fix(){
    if(el.children.length>12)return;
    var t=el.textContent||'';
    if(t.indexOf('雪國星鈴夜')>=0&&t.length<400){
-     el.style.scrollMarginBottom='180px'; el.style.marginBottom='150px';
+     el.style.scrollMarginBottom='1rem'; el.style.marginBottom='.75rem';
    }
  });
 }
@@ -370,14 +463,17 @@ st.textContent=
 /* 3) music bar in flow, never sticky-over the activity line */
 '#astra-main-home .mh-wrap{padding-bottom:.75rem!important}'+
 '#astra-main-home .mh-event-real{margin-bottom:.75rem!important;scroll-margin-bottom:1rem}'+
-'#astra-home-music{position:static!important;margin:.7rem auto calc(var(--mh-nav-h,4.4rem) + 1.25rem)!important}';
+'#astra-home-music{position:static!important;margin:.7rem auto calc(.75rem + env(safe-area-inset-bottom,0px))!important}';
 document.head.appendChild(st);
 function syncStoryLabel(){
   var sub=document.querySelector('#astra-main-home [data-mh-sub="story"]');
   var btn=document.querySelector('#astra-main-home [data-mh="story"]');
   if(!sub||!btn)return;
   var t=(sub.textContent||'').trim();
-  if(t)btn.setAttribute('aria-label','故事篇章，'+t+'，主線・支線・日常・番外');
+  var cur=btn.getAttribute('aria-label')||'';
+  /* 已讀計數 aria 由 storynew-flow 單一權威寫入，不覆寫防閃爍 */
+  if(t&&cur.indexOf('FIRST ORBIT')<0)
+    btn.setAttribute('aria-label','故事篇章，'+t+'，主線・支線・日常・番外');
 }
 var q=false;
 new MutationObserver(function(){if(q)return;q=true;setTimeout(function(){q=false;syncStoryLabel();},300);})

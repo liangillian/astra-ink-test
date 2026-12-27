@@ -66,7 +66,9 @@ var RAISING_KEYS = [
   'astra-staff-guide-v1',
   'astra-mainline-pref-v1',
   'astra-storynew-onboarded-v1',
-  'astra-qa2-endday'          /* 每日結束領獎防重 */
+  'astra-qa2-endday'          /* 每日結束領獎防重 */,
+  'astra-affinity-blite-v1'   /* B-lite 好感每日計數/去重/ledger（owner 隔離） */,
+  'astra-memory-romance-v1'   /* 記憶分層/戀愛後續/待同步事件（owner 隔離） */
 ];
 var RAISING_PREFIXES = [
   'astra-dialogue-choices-',  /* 沉浸章選項紀錄 */

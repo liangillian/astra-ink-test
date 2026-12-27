@@ -209,6 +209,103 @@ function knownOrphanKeys(keys, knownNames, curKey) {
       (k.indexOf(CHAT_PREFIX) === 0 || k.indexOf(MAIL_PREFIX) === 0);
   });
 }
+/* 改名接續主線進度（2026-12-27 全系統實測：改名只搬聊天/郵箱，
+   reader 與 story-progress 留在舊 owner，主線已讀 2/13 變 0/13）。
+   store 為 {key: rawString} 純物件，回傳有變更的鍵清單；冪等。 */
+function migrateStoryKeys(store, knownNames, curKey) {
+  var changed = [];
+  if (!isObj(store) || !curKey) return changed;
+  var oldKeys = [];
+  (knownNames || []).forEach(function (n) {
+    var k = playerKeyFor(n);
+    if (n && k !== curKey && oldKeys.indexOf(k) < 0) oldKeys.push(k);
+  });
+  if (!oldKeys.length) return changed;
+  function parse(raw) { try { var v = JSON.parse(raw || 'null'); return isObj(v) ? v : null; } catch (e) { return null; } }
+  /* reader：choices/sideRead/sideFront/reveal/songUnlocks 聯集、memories 去重 */
+  var readerKey = 'astra-storynew-reader-v1:' + curKey;
+  var reader = parse(store[readerKey]) || {};
+  var readerTouched = false;
+  oldKeys.forEach(function (ok2) {
+    var old = parse(store['astra-storynew-reader-v1:' + ok2]);
+    if (!old) return;
+    ['choices','sideRead','sideFront','songUnlocks'].forEach(function (f) {
+      if (!isObj(old[f])) return;
+      if (!isObj(reader[f])) reader[f] = {};
+      Object.keys(old[f]).forEach(function (kk) {
+        if (reader[f][kk] === undefined) { reader[f][kk] = clone(old[f][kk]); readerTouched = true; }
+      });
+    });
+    if (isObj(old.reveal)) {
+      if (!isObj(reader.reveal)) reader.reveal = {};
+      Object.keys(old.reveal).forEach(function (kk) {
+        var v = Number(old.reveal[kk]) || 0;
+        if (v > (Number(reader.reveal[kk]) || 0)) { reader.reveal[kk] = v; readerTouched = true; }
+      });
+    }
+    if (Array.isArray(old.memories)) {
+      if (!Array.isArray(reader.memories)) reader.memories = [];
+      var seen = {};
+      reader.memories.forEach(function (m) { seen[(m && (m.id || m.text)) || ''] = true; });
+      old.memories.forEach(function (m) {
+        var id = (m && (m.id || m.text)) || '';
+        if (id && !seen[id]) { seen[id] = true; reader.memories.push(clone(m)); readerTouched = true; }
+      });
+    }
+    if (Array.isArray(old.archive)) {
+      if (!Array.isArray(reader.archive)) reader.archive = [];
+      old.archive.forEach(function (a) {
+        if (reader.archive.indexOf(a) < 0) { reader.archive.push(a); readerTouched = true; }
+      });
+    }
+  });
+  if (readerTouched) {
+    reader.owner = curKey;
+    store[readerKey] = JSON.stringify(reader);
+    changed.push(readerKey);
+  }
+  /* story-progress v2：byOwner 舊名進度併入新名，owner 跟著換 */
+  var prog = parse(store['astra-story-progress-v2']);
+  if (prog && isObj(prog.byOwner)) {
+    var progTouched = false;
+    if (!isObj(prog.byOwner[curKey])) prog.byOwner[curKey] = {};
+    var dst = prog.byOwner[curKey];
+    oldKeys.forEach(function (ok2) {
+      var src = prog.byOwner[ok2];
+      if (!isObj(src)) return;
+      if (isObj(src.mainline)) {
+        if (!isObj(dst.mainline)) dst.mainline = { engine: 'story-new', chapters: {} };
+        if (!isObj(dst.mainline.chapters)) dst.mainline.chapters = {};
+        var srcCh = isObj(src.mainline.chapters) ? src.mainline.chapters : {};
+        Object.keys(srcCh).forEach(function (uid) {
+          var cur = dst.mainline.chapters[uid];
+          if (!cur || (srcCh[uid] && srcCh[uid].state === 'read' && cur.state !== 'read')) {
+            dst.mainline.chapters[uid] = clone(srcCh[uid]); progTouched = true;
+          }
+        });
+        ['lastChapterUid','lastSectionId'].forEach(function (f) {
+          if (!dst.mainline[f] && src.mainline[f]) { dst.mainline[f] = src.mainline[f]; progTouched = true; }
+        });
+      }
+      ['archive','sideStories'].forEach(function (f) {
+        if (isObj(src[f]) && !isObj(dst[f])) { dst[f] = clone(src[f]); progTouched = true; }
+      });
+    });
+    if (oldKeys.indexOf(prog.owner) >= 0) { prog.owner = curKey; progTouched = true; }
+    if (progTouched) {
+      store['astra-story-progress-v2'] = JSON.stringify(prog);
+      changed.push('astra-story-progress-v2');
+    }
+  }
+  /* storynew-progress 鏡像：owner 是舊名就換新名（read 不動） */
+  var mirror = parse(store['astra-storynew-progress-v1']);
+  if (mirror && oldKeys.indexOf(mirror.owner) >= 0) {
+    mirror.owner = curKey;
+    store['astra-storynew-progress-v1'] = JSON.stringify(mirror);
+    changed.push('astra-storynew-progress-v1');
+  }
+  return changed;
+}
 function collectSyncData(storage, curKey) {
   var out = {};
   /* 養成作用中那份若還沒切換（登記簿擁有者 != 目前玩家），
@@ -346,7 +443,8 @@ function offerLockReason(offerId, readSections) {
 }
 function storyProgressText(readSections, lastSection) {
   var read = (readSections || []).filter(function (s) {
-    return /^ch\d{2}$/.test(String(s));
+    var m = /^ch(\d{2})$/.exec(String(s));
+    return !!m && CHAPTER_TITLES[parseInt(m[1], 10)] !== undefined;
   });
   if (!read.length)
     return '新版主線（招募篇，序章加十二章）尚未開始閱讀；招募與出道事件都還沒發生，不要假裝已經歷。';
@@ -354,8 +452,9 @@ function storyProgressText(readSections, lastSection) {
   var max = Math.max.apply(null, idx);
   var lastIdx = /^ch\d{2}$/.test(String(lastSection || ''))
     ? parseInt(String(lastSection).slice(2), 10) : max;
-  var done = read.length >= 13;
-  return '新版主線（招募篇）已讀 ' + read.length + '/13 章，目前讀到' +
+  var total = CHAPTER_TITLES.length;
+  var done = read.length >= total;
+  return '新版主線（招募篇）已讀 ' + read.length + '/' + total + ' 章，目前讀到' +
     CHAPTER_TITLES[lastIdx] + '，最遠讀到' + CHAPTER_TITLES[max] +
     (done ? '，全篇已讀完' : '；後面的章節還沒讀，不要提前透露，也不要把舊版八章進度當成現在的進度') + '。';
 }
@@ -523,6 +622,7 @@ var api = {
   isRaisingStashKey: isRaisingStashKey,
   collectSyncData: collectSyncData, knownOrphanKeys: knownOrphanKeys,
   ownerSuffixOf: ownerSuffixOf, syncHash: syncHash,
+  migrateStoryKeys: migrateStoryKeys,
   revDecision: revDecision, weekKeyOf: weekKeyOf,
   advanceManagementWeek: advanceManagementWeek,
   careerStageFromRead: careerStageFromRead, offerLockReason: offerLockReason,
@@ -659,9 +759,27 @@ function reconcileIdentity(initial) {
         ? mailOut.letters.length : 0) - mailBefore;
     }
   }
+  /* 改名接續主線進度（reader/story-progress），與聊天/郵箱同批 */
+  var storyChanged = false;
+  try {
+    var storyStore = {};
+    for (var si = 0; si < LS.length; si++) {
+      var sk = LS.key(si);
+      if (sk && (sk.indexOf('astra-storynew-reader-v1:') === 0 ||
+          sk === 'astra-story-progress-v2' ||
+          sk === 'astra-storynew-progress-v1'))
+        storyStore[sk] = LS.getItem(sk);
+    }
+    var storyKeys = migrateStoryKeys(storyStore, knownNames, curKey);
+    if (storyKeys.length) {
+      snapshotLocal('before-story-rename-merge');
+      storyKeys.forEach(function (k) { LS.setItem(k, storyStore[k]); });
+      storyChanged = true; changed = true;
+    }
+  } catch (e) {}
   try { LS.setItem(IDENTITY_KEY, JSON.stringify(reg)); } catch (e) {}
   reconcileState.lastName = name;
-  if (changed && mergedMsgs > 0) {
+  if (changed && (mergedMsgs > 0 || storyChanged)) {
     /* 聊天層在載入時已把舊（空）store 讀進記憶體；合併後需重整一次
        才看得到接續的紀錄。initial 時自動重整（session 內只一次）；
        遊玩中改名則提示，不擅自打斷。 */
@@ -1191,7 +1309,7 @@ function renderRomance() {
         '<button type="button" class="ag4-act" data-confess="reject">維持原本關係</button>') +
     '<p class="ag4-muted" id="ag4-msg" role="status"></p></div>' +
     '<div class="ag4-box"><h4 style="margin:0 0 6px">進度與備份</h4>' +
-    '<p class="ag4-muted">主線招募篇已讀 ' + prog.read.filter(function (s) { return /^ch\d{2}$/.test(s); }).length + '／13 章。<br>' +
+    '<p class="ag4-muted">主線招募篇已讀 ' + prog.read.filter(function (s) { return /^ch\d{2}$/.test(s); }).length + '／' + CHAPTER_TITLES.length + ' 章。<br>' +
     '雲端同步：' + (syncState.knownRev == null ? '尚未同步，登入後會自動備份進度' : '已同步') + '<br>' +
     '本機備份：' + (backup ? esc(String(backup.at).slice(0, 16).replace('T', ' ')) : '尚無') + '</p>' +
     '<button type="button" class="ag4-act" id="ag4-backup-now">立即備份本機進度</button>' +

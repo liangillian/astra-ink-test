@@ -1,0 +1,351 @@
+{
+  "source": "index.html chapterMusic/MEMBER_SONG/LIGHT_SONG/proTrack/CHIMG/readBeats endOpts",
+  "chapters": [
+    {
+      "chapterId": "prologue",
+      "title": "群星為此刻而亮",
+      "beats": 45,
+      "bgmCues": [
+        {
+          "musicId": "ink",
+          "src": "assets/music/ink-the-stars.mp3",
+          "beatFrom": 0,
+          "beatTo": 13,
+          "startSec": null,
+          "endSec": null,
+          "volume": 0.85,
+          "inMusicTableMn": true,
+          "localAssetExists": false,
+          "note": "本機快照 assets 不完整，線上檔案存在與否待測試環境驗證"
+        },
+        {
+          "musicId": "bgm",
+          "src": "assets/music/bgm-starry-night.mp3",
+          "beatFrom": 14,
+          "beatTo": 32,
+          "startSec": null,
+          "endSec": null,
+          "volume": 0.32,
+          "inMusicTableMn": true,
+          "localAssetExists": false,
+          "note": "本機快照 assets 不完整，線上檔案存在與否待測試環境驗證"
+        },
+        {
+          "musicId": "orbit",
+          "src": "assets/music/orbit-line.mp3",
+          "beatFrom": 33,
+          "beatTo": 44,
+          "startSec": null,
+          "endSec": null,
+          "volume": 0.85,
+          "inMusicTableMn": true,
+          "localAssetExists": false,
+          "note": "本機快照 assets 不完整，線上檔案存在與否待測試環境驗證"
+        }
+      ],
+      "completionImage": "assets/group/scene-concert-four-dz8bc1d5.webp",
+      "completionImageLocalExists": false,
+      "legacyChapterDoneImage_CHIMG": null,
+      "legacyNote": ""
+    },
+    {
+      "chapterId": "ch1",
+      "title": "星光尚未抵達",
+      "beats": 36,
+      "bgmCues": [
+        {
+          "musicId": "bgm",
+          "src": "assets/music/bgm-starry-night.mp3",
+          "beatFrom": 0,
+          "beatTo": 35,
+          "startSec": null,
+          "endSec": null,
+          "volume": 0.32,
+          "inMusicTableMn": true,
+          "localAssetExists": false,
+          "note": "本機快照 assets 不完整，線上檔案存在與否待測試環境驗證"
+        }
+      ],
+      "completionImage": "assets/group/group-meeting-day-zfz35c4p.jpg",
+      "completionImageLocalExists": false,
+      "legacyChapterDoneImage_CHIMG": "assets/group/group-meeting-day-zfz35c4p.jpg",
+      "legacyNote": ""
+    },
+    {
+      "chapterId": "ch2",
+      "title": "不同的軌道",
+      "beats": 35,
+      "bgmCues": [
+        {
+          "musicId": "bgm2",
+          "src": "assets/music/bgm-starry-night-2.mp3",
+          "beatFrom": 0,
+          "beatTo": 34,
+          "startSec": null,
+          "endSec": null,
+          "volume": 0.3,
+          "inMusicTableMn": true,
+          "localAssetExists": false,
+          "note": "本機快照 assets 不完整，線上檔案存在與否待測試環境驗證"
+        }
+      ],
+      "completionImage": "assets/group/scene-concert-four-dz8bc1d5.webp",
+      "completionImageLocalExists": false,
+      "legacyChapterDoneImage_CHIMG": "assets/group/scene-practice.jpg",
+      "legacyNote": ""
+    },
+    {
+      "chapterId": "ch3",
+      "title": "笑容之外",
+      "beats": 32,
+      "bgmCues": [
+        {
+          "musicId": "shine",
+          "src": "assets/music/shine-brighter.mp3",
+          "beatFrom": 0,
+          "beatTo": 31,
+          "startSec": 138.1,
+          "endSec": 176,
+          "volume": 0.5,
+          "inMusicTableMn": true,
+          "localAssetExists": false,
+          "note": "本機快照 assets 不完整，線上檔案存在與否待測試環境驗證"
+        }
+      ],
+      "completionImage": "assets/group/scene-concert-four-dz8bc1d5.webp",
+      "completionImageLocalExists": false,
+      "legacyChapterDoneImage_CHIMG": "assets/xiayaoan/nova-main-9sqs47n1.jpg",
+      "legacyNote": ""
+    },
+    {
+      "chapterId": "ch4",
+      "title": "黑夜的聲音",
+      "beats": 32,
+      "bgmCues": [
+        {
+          "musicId": "velvet",
+          "src": "assets/music/velvet-eclipse.mp3",
+          "beatFrom": 0,
+          "beatTo": 31,
+          "startSec": 157,
+          "endSec": 195,
+          "volume": 0.5,
+          "inMusicTableMn": true,
+          "localAssetExists": false,
+          "note": "本機快照 assets 不完整，線上檔案存在與否待測試環境驗證"
+        }
+      ],
+      "completionImage": "assets/group/scene-concert-four-dz8bc1d5.webp",
+      "completionImageLocalExists": false,
+      "legacyChapterDoneImage_CHIMG": "assets/lujin/viren-main-crdmb4cf.jpg",
+      "legacyNote": ""
+    },
+    {
+      "chapterId": "ch5",
+      "title": "休止符",
+      "beats": 32,
+      "bgmCues": [
+        {
+          "musicId": "lunar",
+          "src": "assets/music/lunar-code.mp3",
+          "beatFrom": 0,
+          "beatTo": 31,
+          "startSec": 102.4,
+          "endSec": 138,
+          "volume": 0.5,
+          "inMusicTableMn": true,
+          "localAssetExists": false,
+          "note": "本機快照 assets 不完整，線上檔案存在與否待測試環境驗證"
+        }
+      ],
+      "completionImage": "assets/group/scene-concert-four-dz8bc1d5.webp",
+      "completionImageLocalExists": false,
+      "legacyChapterDoneImage_CHIMG": "assets/baiyuche/silas-main-mwdaab3k.jpg",
+      "legacyNote": ""
+    },
+    {
+      "chapterId": "ch6",
+      "title": "沉默的重量",
+      "beats": 30,
+      "bgmCues": [
+        {
+          "musicId": "crown",
+          "src": "assets/music/silent-crown.mp3",
+          "beatFrom": 0,
+          "beatTo": 29,
+          "startSec": 101,
+          "endSec": 140,
+          "volume": 0.5,
+          "inMusicTableMn": true,
+          "localAssetExists": false,
+          "note": "本機快照 assets 不完整，線上檔案存在與否待測試環境驗證"
+        }
+      ],
+      "completionImage": "assets/group/scene-concert-four-dz8bc1d5.webp",
+      "completionImageLocalExists": false,
+      "legacyChapterDoneImage_CHIMG": "assets/shenluheng/noir-main-6xfn8j4j.jpg",
+      "legacyNote": ""
+    },
+    {
+      "chapterId": "ch7",
+      "title": "星群交會",
+      "beats": 32,
+      "bgmCues": [
+        {
+          "musicId": "bgm",
+          "src": "assets/music/bgm-starry-night.mp3",
+          "beatFrom": 0,
+          "beatTo": 31,
+          "startSec": null,
+          "endSec": null,
+          "volume": 0.32,
+          "inMusicTableMn": true,
+          "localAssetExists": false,
+          "note": "本機快照 assets 不完整，線上檔案存在與否待測試環境驗證"
+        }
+      ],
+      "completionImage": "assets/group/scene-concert-four-dz8bc1d5.webp",
+      "completionImageLocalExists": false,
+      "legacyChapterDoneImage_CHIMG": "assets/group/group-night-city.jpg",
+      "legacyNote": ""
+    },
+    {
+      "chapterId": "ch8",
+      "title": "聚光燈之外",
+      "beats": 30,
+      "bgmCues": [
+        {
+          "musicId": "bgm2",
+          "src": "assets/music/bgm-starry-night-2.mp3",
+          "beatFrom": 0,
+          "beatTo": 29,
+          "startSec": null,
+          "endSec": null,
+          "volume": 0.3,
+          "inMusicTableMn": true,
+          "localAssetExists": false,
+          "note": "本機快照 assets 不完整，線上檔案存在與否待測試環境驗證"
+        }
+      ],
+      "completionImage": "assets/group/scene-concert-four-dz8bc1d5.webp",
+      "completionImageLocalExists": false,
+      "legacyChapterDoneImage_CHIMG": "assets/group/scene-rooftop-four-mzns986b.webp",
+      "legacyNote": ""
+    },
+    {
+      "chapterId": "ch9",
+      "title": "偏離軌道",
+      "beats": 32,
+      "bgmCues": [
+        {
+          "musicId": "velvet",
+          "src": "assets/music/velvet-eclipse.mp3",
+          "beatFrom": 0,
+          "beatTo": 31,
+          "startSec": 157,
+          "endSec": 195,
+          "volume": 0.5,
+          "inMusicTableMn": true,
+          "localAssetExists": false,
+          "note": "本機快照 assets 不完整，線上檔案存在與否待測試環境驗證"
+        }
+      ],
+      "completionImage": "assets/group/scene-concert-four-dz8bc1d5.webp",
+      "completionImageLocalExists": false,
+      "legacyChapterDoneImage_CHIMG": null,
+      "legacyNote": "CHIMG 僅定義 1-8 章，9-12/終章走 fallback 演唱會圖"
+    },
+    {
+      "chapterId": "ch10",
+      "title": "我們的軌道",
+      "beats": 30,
+      "bgmCues": [
+        {
+          "musicId": "bgm",
+          "src": "assets/music/bgm-starry-night.mp3",
+          "beatFrom": 0,
+          "beatTo": 29,
+          "startSec": null,
+          "endSec": null,
+          "volume": 0.32,
+          "inMusicTableMn": true,
+          "localAssetExists": false,
+          "note": "本機快照 assets 不完整，線上檔案存在與否待測試環境驗證"
+        }
+      ],
+      "completionImage": "assets/group/scene-concert-four-dz8bc1d5.webp",
+      "completionImageLocalExists": false,
+      "legacyChapterDoneImage_CHIMG": null,
+      "legacyNote": "CHIMG 僅定義 1-8 章，9-12/終章走 fallback 演唱會圖"
+    },
+    {
+      "chapterId": "ch11",
+      "title": "燈光亮起之前",
+      "beats": 32,
+      "bgmCues": [
+        {
+          "musicId": "bgm2",
+          "src": "assets/music/bgm-starry-night-2.mp3",
+          "beatFrom": 0,
+          "beatTo": 31,
+          "startSec": null,
+          "endSec": null,
+          "volume": 0.3,
+          "inMusicTableMn": true,
+          "localAssetExists": false,
+          "note": "本機快照 assets 不完整，線上檔案存在與否待測試環境驗證"
+        }
+      ],
+      "completionImage": "assets/group/scene-concert-four-dz8bc1d5.webp",
+      "completionImageLocalExists": false,
+      "legacyChapterDoneImage_CHIMG": null,
+      "legacyNote": "CHIMG 僅定義 1-8 章，9-12/終章走 fallback 演唱會圖"
+    },
+    {
+      "chapterId": "ch12",
+      "title": "此刻群星閃耀",
+      "beats": 35,
+      "bgmCues": [
+        {
+          "musicId": "ink",
+          "src": "ink",
+          "beatFrom": 0,
+          "beatTo": 34,
+          "startSec": 205.2,
+          "endSec": 240,
+          "volume": 0.55,
+          "inMusicTableMn": true,
+          "localAssetExists": false,
+          "note": "本機快照 assets 不完整，線上檔案存在與否待測試環境驗證"
+        }
+      ],
+      "completionImage": "assets/group/scene-concert-four-dz8bc1d5.webp",
+      "completionImageLocalExists": false,
+      "legacyChapterDoneImage_CHIMG": null,
+      "legacyNote": "CHIMG 僅定義 1-8 章，9-12/終章走 fallback 演唱會圖"
+    },
+    {
+      "chapterId": "finale",
+      "title": "光抵達之後",
+      "beats": 32,
+      "bgmCues": [
+        {
+          "musicId": "orbit",
+          "src": "orbit",
+          "beatFrom": 0,
+          "beatTo": 31,
+          "startSec": 151,
+          "endSec": 189,
+          "volume": 0.5,
+          "inMusicTableMn": true,
+          "localAssetExists": false,
+          "note": "本機快照 assets 不完整，線上檔案存在與否待測試環境驗證"
+        }
+      ],
+      "completionImage": "assets/group/scene-concert-four-dz8bc1d5.webp",
+      "completionImageLocalExists": false,
+      "legacyChapterDoneImage_CHIMG": null,
+      "legacyNote": "CHIMG 僅定義 1-8 章，9-12/終章走 fallback 演唱會圖"
+    }
+  ]
+}

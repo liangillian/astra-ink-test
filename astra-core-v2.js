@@ -364,8 +364,27 @@ function render() {
   });
   var b = panel.querySelector('#ac-body');
   if (cur === 'story') {
-    b.innerHTML = '<p class="ac-muted">主線章節目錄；未讀到的章節先不展開，避免劇透。</p>' +
-      CHAPTERS.map(function (c) { return '<details class="ac-box"><summary><strong>' + esc(c[0]) + '《' + esc(c[1]) + '》</strong> <span class="ac-muted">點開看本章概要</span></summary><p class="ac-muted">' + esc(c[2]) + '</p></details>'; }).join('');
+    /* 未讀章不顯示標題與概要（2026-12-22 修復：先前全章概要可直接
+       點開，屬提前揭露）；已讀進度讀 storynew 權威進度，製作人全開。 */
+    var readSet = {};
+    try {
+      var prog = global.AstraStoryProgress
+        ? global.AstraStoryProgress.legacyView(localStorage)
+        : JSON.parse(localStorage.getItem(
+            'astra-storynew-progress-v1') || 'null');
+      ((prog && prog.read) || []).forEach(function (id) {
+        readSet[id] = true; });
+    } catch (e) {}
+    b.innerHTML = '<p class="ac-muted">主線章節目錄；還沒讀到的章節，先不展開。</p>' +
+      CHAPTERS.map(function (c, i) {
+        var secId = 'ch' + String(i).padStart(2, '0');
+        if (!isProducerFlag() && !readSet[secId])
+          return '<div class="ac-box"><strong>' + esc(c[0]) +
+            '</strong> <span class="ac-muted">讀完上一章後展開</span></div>';
+        return '<details class="ac-box"><summary><strong>' + esc(c[0]) +
+          '《' + esc(c[1]) + '》</strong> <span class="ac-muted">點開看本章概要</span></summary><p class="ac-muted">' +
+          esc(c[2]) + '</p></details>';
+      }).join('');
   } else if (cur === 'life') {
     var cols = [['work', 'WORK 工作', ['確認通告', '企劃進度', '跨部門聯繫']], ['life', 'LIFE 生活', ['宿舍日常', '城市探索', '休假安排']], ['bond', 'BOND 情感', ['私人訊息', '陪伴互動', '共同回憶']]];
     b.innerHTML = '<p class="ac-muted">不強迫每日全完成、未登入不扣分；角色有獨立作息與拒絕權。</p><div class="ac-grid">' +
@@ -375,7 +394,7 @@ function render() {
     b.querySelectorAll('[data-life]').forEach(function (cb) { cb.onchange = function () { var p = cb.dataset.life.split('-'); S.life[p[0]][cb.dataset.life] = cb.checked; save(); }; });
   } else if (cur === 'archive') {
     b.innerHTML = '<h3>星墨紀事 ARCHIVE（主線免費，與抽卡分開）</h3>' + boxes(ARCHIVE.map(function (x, i) {
-      return [S.archiveUnlocked.indexOf(i) >= 0 ? x : '未解鎖紀事', S.archiveUnlocked.indexOf(i) >= 0 ? '已收藏' : '隨主線進度解鎖，未解鎖不顯示劇透標題'];
+      return [S.archiveUnlocked.indexOf(i) >= 0 ? x : '未解鎖紀事', S.archiveUnlocked.indexOf(i) >= 0 ? '已收藏' : '隨主線進度慢慢收藏'];
     })) + '<h3>心動紀事 HEART ARCHIVE</h3><p class="ac-muted">核心情感紀事不強制抽卡；未解鎖不提前顯示標題與 CG。</p>' +
       boxes(MEMBERS.map(function (m) { return [m.name, '已解鎖 ' + S.worldlines[m.id].heartUnlocked + ' / ' + HEART[m.id].length + ' 節點']; }));
   } else if (cur === 'romance') {

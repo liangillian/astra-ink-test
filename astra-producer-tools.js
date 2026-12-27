@@ -26,13 +26,15 @@
     backup: "astra-producer-backup-v1",
     audit: "astra-producer-audit-v1",
     slots: "astra-producer-slots-v1",
-    mark: "astra-producer-test-mark-v1"
+    mark: "astra-producer-test-mark-v1",
+    testPreset: "astra-producer-test-preset-v1"
   };
   /* 永不進測試槽/匯出/匯入的鍵（憑證與私人設定） */
   var EXCLUDED = {};
   ["astra-cloud-session-v1", "astra-private-config-v1",
    "astra-producer-slots-v1", "astra-producer-backup-v1",
-   "astra-producer-audit-v1"].forEach(function (k) { EXCLUDED[k] = 1; });
+   "astra-producer-audit-v1",
+   "astra-producer-test-preset-v1"].forEach(function (k) { EXCLUDED[k] = 1; });
 
   var CHAPTERS = ["ch00", "ch01", "ch02", "ch03", "ch04", "ch05", "ch06",
     "ch07", "ch08", "ch09", "ch10", "ch11", "ch12"];
@@ -386,19 +388,44 @@
       note: "已倒退日期；下次開主頁時遊戲會自動跨 " + days + " 天（含心情變化）" };
   }
 
+  /* ---------- 製作人 preset 後端授權請求（本工具不發網路） ----------
+     診斷（2026-12-21）：本機 romance preset 只改 localStorage，
+     chat-relay 以權威進度＋好感 fail-closed 驗證，權威表無 ch12
+     就把 accepted 降 none——這是正確防竄改，?producer=1／存檔
+     宣稱都不是授權。合法路徑：登入製作人帳號後，由有 session 的
+     製作人頁面把下方 payload 以本人 JWT 送 producer-gate
+     （test_preset.set/clear），後端驗 is_producer 後寫隔離表
+     producer_test_presets（有時效、稽核），不動一般進度/好感。
+     本工具維持無網路隔離，只產生 payload 與本機意圖紀錄。 */
+  function buildProducerPresetRequest(memberId, op, hours) {
+    var m = memberOf(memberId);
+    if (!m) return { ok: false, error: "未知成員: " + memberId };
+    if (op !== "set" && op !== "clear")
+      return { ok: false, error: "未知 preset 操作: " + op };
+    var payload = { action: "test_preset." + op, character: m.coreId };
+    if (op === "set") payload.hours = clampInt(hours || 24, 1, 72);
+    return { ok: true, endpoint: "producer-gate", payload: payload,
+      note: "須以製作人本人登入 session 送出；未送出前聊天後端仍依" +
+        "一般規則把本機 accepted 降 none，屬預期行為不是故障" };
+  }
+
   /* ---------- 結局測試預設（測試標記，非正史結局判定） ---------- */
   function endingPreset(ls, kind, memberId, opts) {
     var g = guard(ls, opts); if (g) return g;
     if (kind === "main-complete") {
-      var r = jumpChapter(ls, "ch12", "read-up-to", opts);
+      /* 最後一章由已發布清單推導，終章接入後自動跟上不寫死 */
+      var lastSec = CHAPTERS[CHAPTERS.length - 1];
+      var r = jumpChapter(ls, lastSec, "read-up-to", opts);
       if (!r.ok) return r;
       snapshotBefore(ls, [KEYS.save], "endingPreset:main-complete");
       var s = loadSave(ls);
       if (s) {
         if (!isObj(s.story)) s.story = {};
         s.story.completed = true;
-        s.story.chapter = Math.max(Number(s.story.chapter) || 1, 12);
-        s.story.unlocked = Math.max(Number(s.story.unlocked) || 1, 13);
+        s.story.chapter = Math.max(Number(s.story.chapter) || 1,
+          CHAPTERS.length - 1);
+        s.story.unlocked = Math.max(Number(s.story.unlocked) || 1,
+          CHAPTERS.length);
         s.story.step = 0;
         saveSave(ls, s);
       }
@@ -421,9 +448,20 @@
       w.anniversary = (opts && opts.today) || todayTaipei();
       c.currentWorldline = m.coreId;
       writeJSON(ls, KEYS.core, c);
+      /* 本機意圖紀錄（排除於槽位/匯出，不同步雲端、不構成授權） */
+      var intent = readJSON(ls, KEYS.testPreset);
+      if (!isObj(intent)) intent = {};
+      intent[m.coreId] = { preset: "romance_accepted",
+        at: new Date().toISOString(), backendActivated: false };
+      writeJSON(ls, KEYS.testPreset, intent);
       audit(ls, "endingPreset", "romance " + m.name);
+      var req = buildProducerPresetRequest(m.coreId, "set",
+        opts && opts.presetHours);
       return { ok: true, kind: kind, member: m.name,
-        note: "好感 400＋core 告白 accepted/lover；僅供結局/戀愛線畫面測試" };
+        backend: req,
+        note: "好感 400＋core 告白 accepted/lover（本機畫面測試）；" +
+          "聊天後端須另經 producer-gate test_preset.set 授權，" +
+          "未授權時 accepted 被降 none 為預期防竄改行為" };
     }
     if (kind === "reset") {
       snapshotBefore(ls, [KEYS.save], "endingPreset:reset");
@@ -580,6 +618,7 @@
     triggerMemory: triggerMemory, completeEvent: completeEvent,
     setAffinity: setAffinity, setResources: setResources,
     advanceTime: advanceTime, endingPreset: endingPreset,
+    buildProducerPresetRequest: buildProducerPresetRequest,
     saveSlot: saveSlot, restoreSlot: restoreSlot, deleteSlot: deleteSlot,
     exportAll: exportAll, importAll: importAll, undoLast: undoLast,
     clearMark: clearMark, summary: summary };

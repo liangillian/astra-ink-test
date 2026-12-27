@@ -16,8 +16,8 @@ css.textContent=
 '#astra-main-home .mh-icon-btn{width:2rem!important;height:2rem!important}}'+
 /* 聊天面板是固定全屏層（role=dialog），不可吃通用 dialog 的
    margin-top:44px/max-height，否則整層被推下、輸入列沉出畫面（390x844 底邊864） */
-'#astra-chat{margin-top:0!important;margin-bottom:0!important;max-height:none!important;'+
-'overflow:hidden!important;top:30px!important;bottom:0!important;height:auto!important}'+
+'#astra-chat{margin-top:0!important;margin-bottom:0!important;max-height:none!important;max-width:none!important;'+
+'border-radius:0!important;overflow:hidden!important;top:30px!important;bottom:0!important;height:auto!important}'+
 '.ac-avatar{width:2.9rem!important;height:2.9rem!important;max-width:2.9rem;flex:none!important}'+
 '.ac-avatar.sm{width:2.35rem!important;height:2.35rem!important}'+
 /* 主視覺：四人完整露出不裁臉，contain＋星軌底填滿 */
@@ -35,7 +35,8 @@ css.textContent=
 'img.mgx-ava,img[class*="avatar"]{object-fit:cover;background:linear-gradient(145deg,#4b367c,#17102c)}'+
 '.ly-sheet.pg-collect .pg-collect-hero h2{padding-right:.2rem;min-width:0}'+
 '.ly-sheet.pg-collect .pg-collect-hero h2::after{white-space:nowrap}'+
-'.abp-story-link{text-decoration:none;display:block;text-align:center}'+
+/* display 不可 block：會蓋掉 .aef-btn flex 使 ::before 圖示消失 */
+'.abp-story-link{text-decoration:none;text-align:center}'+
 /* 786 平板：測試橫幅不截斷、頁首齒輪不被橫幅/邊緣裁切 */
 '@media(min-width:700px) and (max-width:900px){'+
 'body{padding-top:52px!important}header{margin-top:38px!important;box-sizing:border-box;'+
@@ -87,12 +88,28 @@ function storyProgress(){if(window.AstraStoryProgress)return AstraStoryProgress.
  try{var p=JSON.parse(localStorage.getItem(PROG_KEY)||'null');
  return p&&Array.isArray(p.read)?p:{read:[],last:''};}catch(e){return{read:[],last:''};}}
 var CH_TITLES=['序章','第一章','第二章','第三章','第四章','第五章','第六章','第七章','第八章','第九章','第十章','第十一章','第十二章'];
+/* 續讀口徑與故事大卡 fixLabels／storyNewHref 同一來源：續下一未讀章，
+   不用 prog.last（最後讀完/造訪章）——否則已讀1/13顯示續序章、全讀完
+   顯示續第十二章，與已讀計數不一致（2026-12-22 健康檢查）。 */
+function storyEntryState(prog,total){
+  total=total||CH_TITLES.length;
+  var read=(prog&&prog.read)||[];
+  var doneN=0,nextIdx=-1;
+  for(var i=0;i<total;i++){
+    var id='ch'+(i<10?'0':'')+i;
+    if(read.indexOf(id)>=0)doneN++;
+    else if(nextIdx<0)nextIdx=i;
+  }
+  var sub=doneN>=total?'全章讀完・可重看'
+    :'已讀'+doneN+'/'+total+'章・續'+(CH_TITLES[nextIdx]||'序章');
+  var href='story-new.html'+(nextIdx>=0?'#ch'+(nextIdx<10?'0':'')+nextIdx:'');
+  return {doneN:doneN,nextIdx:nextIdx,sub:sub,href:href};
+}
 function addStoryEntry(){
   var pref=mainlinePref(),prog=storyProgress();
-  var lastIdx=prog.last?parseInt(String(prog.last).slice(2),10):-1;
-  var sub=prog.read.length?('已讀'+prog.read.length+'/13章'+(lastIdx>=0?'・續'+CH_TITLES[lastIdx]:''))
-                           :'序章–12章・支線19篇';
-  var sig=pref+'|'+sub+'|'+(prog.last||'');
+  var total=(window.AstraStoryNewFlow&&AstraStoryNewFlow.CHAPTERS)?AstraStoryNewFlow.CHAPTERS.length:CH_TITLES.length;
+  var st=storyEntryState(prog,total),sub=st.sub;
+  var sig=pref+'|'+sub+'|'+st.href;
   document.querySelectorAll('.aef-bar').forEach(function(bar){
     var a=bar.querySelector('[data-aef="storynew"]');
     if(!a){a=document.createElement('a');a.className='aef-btn abp-story-link';a.dataset.aef='storynew';}
@@ -100,7 +117,7 @@ function addStoryEntry(){
     if(t)t.remove();t=null; /* 舊版封存：移除切換預設鈕，舊主線本體保留不刪 */
     if(bar.dataset.abpSig===sig&&a.parentNode===bar)return;
     bar.dataset.abpSig=sig;
-    a.href='story-new.html'+(prog.last?'#'+prog.last:'');
+    a.href=st.href;
     a.innerHTML='主線・招募篇<small>★ '+sub+'</small>';
     a.setAttribute('aria-label','開啟主線招募篇，'+sub);
     bar.insertBefore(a,bar.firstChild);
@@ -121,7 +138,7 @@ new MutationObserver(function(){if(q)return;q=true;setTimeout(function(){q=false
   .observe(document.documentElement,{childList:true,subtree:true});
 document.addEventListener('DOMContentLoaded',scan);
 setTimeout(scan,700);setTimeout(scan,2000);
-window.AstraBigPush={scan:scan,fixImg:fixImg,durations:durations,fmt:fmt,mainlinePref:mainlinePref,storyProgress:storyProgress,addStoryEntry:addStoryEntry};
+window.AstraBigPush={scan:scan,fixImg:fixImg,durations:durations,fmt:fmt,mainlinePref:mainlinePref,storyProgress:storyProgress,addStoryEntry:addStoryEntry,storyEntryState:storyEntryState};
 /* QA第二輪修復層 */
 var qaCss=document.createElement('style');qaCss.textContent=
 '#astra-test-banner{position:fixed!important;top:0;left:0;right:0;z-index:9998;height:30px!important;min-height:30px!important;padding:4px 10px!important;font-size:12px;display:flex;align-items:center;gap:8px}'+

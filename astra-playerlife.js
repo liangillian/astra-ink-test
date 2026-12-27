@@ -84,7 +84,7 @@ function defaults() { return { style:'奶油輕奢', rooms:{}, furniture:{}, dis
   interests:{}, vacation:{}, city:'celoria', explored:{}, encounters:{},
   lifeCoins:CONFIG.lifeCoinStart, purchases:{}, wardrobe:{}, friends:{},
   revealStage:0, family:{}, visits:{}, trips:{}, season:'春季', festivals:{},
-  archive:[], shared:[], log:[] }; }
+  archive:[], shared:[], sharedMemories:[], log:[] }; }
 function load() { try { var s = JSON.parse(localStorage.getItem(KEY) || 'null');
   if (!s || typeof s !== 'object' || Array.isArray(s)) return defaults();
   var d = defaults(); Object.keys(d).forEach(function (k) { var v = s[k]; if (v === undefined) return;
@@ -178,17 +178,34 @@ function explore(cityId, place, dateStr) {
   S.explored[key] = (S.explored[key] || 0) + 1;
   if (firstVisit) S.lifeCoins += 15; /* 首次探索生活幣（候選），商店不致死局 */
   var day = dateStr || new Date().toISOString().slice(0, 10);
-  var found = [];
+  var found = [], foundIds = [];
   MEMBERS.forEach(function (m) {
     var pref = (PREF[m[0]] || []).some(function (p) { return place.indexOf(p) >= 0 || p.indexOf(place) >= 0; });
     var p = CONFIG.encounterBase + (pref ? CONFIG.encounterPrefBonus : 0);
-    if (seedOf(day + key + m[0]) < p) found.push(m[1]);
+    if (seedOf(day + key + m[0]) < p) { found.push(m[1]); foundIds.push(m[0]); }
   });
   if (found.length) { S.encounters[key] = found.join('、'); }
   if (firstVisit) S.archive.push('城市足跡：' + city.name + '・' + place);
+  /* 共同記憶（2026-12-21 施工）：只有真的偶遇、一起經歷過的事才寫入，
+     並標記在場成員——聊天時只有在場的人記得（batch3 依 members 過濾）。
+     一個人探索是私人生活，不寫共同記憶、不自動被任何人知道。
+     同日同地同人去重，上限 100 筆。 */
+  var remembered = false;
+  if (found.length) {
+    var memKey = day + '|' + key + '|' + foundIds.join(',');
+    if (!S.sharedMemories.some(function (e) { return e && e.key === memKey; })) {
+      S.sharedMemories.push({ key: memKey, at: day, city: city.name, place: place,
+        members: foundIds.slice(),
+        text: day + ' 在' + city.name + '的' + place + '偶遇' + found.join('、') + '，一起逛了一會兒' });
+      if (S.sharedMemories.length > 100)
+        S.sharedMemories = S.sharedMemories.slice(-100);
+      remembered = true;
+    }
+  }
   save();
   var earn = firstVisit ? '（首次探索，生活幣 +15）' : '';
-  return (found.length ? '在' + place + '偶遇' + found.join('、') + '，他剛好也來這裡。'
+  return (found.length ? '在' + place + '偶遇' + found.join('、') + '，他剛好也來這裡。' +
+      (remembered ? '這件事已經記進你們的共同回憶。' : '')
     : '一個人慢慢逛了' + place + '，悠閒地度過一段自己的時間。') + earn;
 }
 function unlockCity(cityId) { var city = CITIES.filter(function (c) { return c.id === cityId; })[0];
@@ -251,6 +268,9 @@ function aiContext(worldline) { var wl = worldline || currentWorldline();
     if (a.indexOf('世界線') >= 0 && a.indexOf(wl + '世界線') < 0) return false;
     return true; }).slice(-5);
   if (arch.length) lines.push('已發生的共同/公開紀錄：' + arch.join('；'));
+  var mem = S.sharedMemories.slice(-5).map(function (e) { return e && e.text; })
+    .filter(Boolean);
+  if (mem.length) lines.push('一起經歷過的共同回憶（只有在場的人記得）：' + mem.join('；'));
   if (!familyVisible()) lines.push('不得提及或暗示玩家家世、父母與董事長親屬關係。');
   lines.push('不得假設玩家去了哪裡、買了什麼、與誰見面；私人行程不需報備。');
   return lines.join('\n'); }
@@ -264,6 +284,7 @@ global.AstraPlayerLife = { config: CONFIG,
     visiblePlaces: visiblePlaces, readChapters: readChapters,
     setReveal: setReveal, inviteVisit: inviteVisit, planTrip: planTrip,
     displayItem: displayItem, visibleDisplay: visibleDisplay, shareLife: shareLife, earnLifeCoins: earnLifeCoins,
+    sharedMemories: function () { return S.sharedMemories.slice(); },
     aiContext: aiContext }, state: function () { return S; } };
 if (typeof document === 'undefined') return;
 var css = document.createElement('style');

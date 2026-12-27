@@ -39,6 +39,14 @@
   ];
   var SEC2UID = {}, UID2SEC = {};
   CHAPTERS.forEach(function (p) { SEC2UID[p[0]] = p[1]; UID2SEC[p[1]] = p[0]; });
+  /* 終章接入預備（2026-12-21 A線）：登記表 ch13–ch15 未發布，
+     不進 CHAPTERS／目錄／計數，mark/setLast 仍拒絕；但 validate
+     容忍未來 uid——新版存檔在舊版開啟時不被判定損壞而重建，
+     終章進度原樣保留、不重置、不曝光（legacyView 只回已發布）。 */
+  var FUTURE_CHAPTERS = [["ch13", "fo2.ch13"], ["ch14", "fo2.ch14"],
+                         ["ch15", "fo2.ch15"]];
+  var FUTURE_UIDS = {};
+  FUTURE_CHAPTERS.forEach(function (p) { FUTURE_UIDS[p[1]] = p[0]; });
   /* 舊引擎 legacyId -> 封存 chapterUid（story-data.json），僅供封存命名空間 */
   var OLD_IDS = ["prologue", "ch1", "ch2", "ch3", "ch4", "ch5", "ch6",
                  "ch7", "ch8", "ch9", "ch10", "ch11", "ch12", "finale"];
@@ -152,11 +160,14 @@
     if (u.version !== VERSION) errs.push("version 不是 " + VERSION);
     if (!isObj(u.mainline) || !isObj(u.mainline.chapters)) errs.push("mainline.chapters 缺失");
     else Object.keys(u.mainline.chapters).forEach(function (uid) {
-      if (!UID2SEC[uid]) errs.push("未知主線 chapterUid: " + uid);
+      if (!UID2SEC[uid] && !FUTURE_UIDS[uid])
+        errs.push("未知主線 chapterUid: " + uid);
       else if (!RANK[u.mainline.chapters[uid].state]) errs.push("state 不合法: " + uid);
     });
     if (!isObj(u.archive) || !isObj(u.archive.chapters)) errs.push("archive.chapters 缺失");
-    if (u.mainline && u.mainline.lastChapterUid && !UID2SEC[u.mainline.lastChapterUid])
+    if (u.mainline && u.mainline.lastChapterUid &&
+        !UID2SEC[u.mainline.lastChapterUid] &&
+        !FUTURE_UIDS[u.mainline.lastChapterUid])
       errs.push("lastChapterUid 未知: " + u.mainline.lastChapterUid);
     if (u.owner != null && typeof u.owner !== "string") errs.push("owner 不合法");
     if (u.byOwner != null && !isObj(u.byOwner)) errs.push("byOwner 不合法");
@@ -203,7 +214,7 @@
     if (pOld.corrupt) warnings.push(LEGACY_OLD_KEY + " 損壞，已保留原字串於備份，未覆蓋");
     else if (isObj(pOld.value) && sourceAllowed("old", pOld.value.owner)) {
       var read = isObj(pOld.value.read) ? pOld.value.read : {};
-      OLD_IDS.forEach(function (id) { if (read[id]) archive["fo." + id] = "read"; });
+      OLD_IDS.forEach(function (id) { if (read[id] === true) archive["fo." + id] = "read"; });
       if (Array.isArray(pOld.value.legacySongs)) legacySongs = pOld.value.legacySongs.slice();
       if (isObj(pOld.value.branch)) branch = clone(pOld.value.branch);
     }
@@ -373,6 +384,7 @@
     UNIFIED_KEY: UNIFIED_KEY, BACKUP_KEY: BACKUP_KEY,
     LEGACY_NEW_KEY: LEGACY_NEW_KEY, LEGACY_OLD_KEY: LEGACY_OLD_KEY, PREF_KEY: PREF_KEY,
     CHAPTERS: CHAPTERS, SEC2UID: SEC2UID, UID2SEC: UID2SEC,
+    FUTURE_CHAPTERS: FUTURE_CHAPTERS,
     validate: validate, load: load, migrate: migrate, mark: mark, setLast: setLast,
     legacyView: legacyView, rollback: rollback,
     playerKeyFor: playerKeyFor, currentOwner: currentOwner,
