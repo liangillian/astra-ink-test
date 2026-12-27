@@ -57,8 +57,10 @@ var SCENES=[
  [/夜晚|夜色|深夜|晚上|散場/,"assets/scene/city-002c-celoria-skyline-night.jpg"],
  [/宿舍/,"assets/scene/dorm-001-exterior-day.jpg"]
 ];
-var CH_BG={ch00:"assets/ui/ui-bg-stage-portrait.jpg",ch01:"assets/scene/scene-004-livehouse.jpg",ch02:"assets/scene/scene-005-baiyuche-living.jpg",ch03:"assets/scene/comp-006-dance-practice.jpg",ch04:"assets/scene/hotel-002-jarden-lobby-main.jpg",ch05:"assets/scene/dorm-003-living-room.jpg"};
+var CG_CH00="assets/cg/cg-001-prologue-reserved-seat.jpg"; /* CG-001 序章留座（蓮2026-12-27傳入）16:9完整呈現不裁切 */
+var CH_BG={ch00:CG_CH00,ch01:"assets/scene/scene-004-livehouse.jpg",ch02:"assets/scene/scene-005-baiyuche-living.jpg",ch03:"assets/scene/comp-006-dance-practice.jpg",ch04:"assets/scene/hotel-002-jarden-lobby-main.jpg",ch05:"assets/scene/dorm-003-living-room.jpg"};
 function sceneFor(secId,text,prev){
+  if(secId==="ch00")return CG_CH00; /* 序章全程留座CG演出 */
   for(var i=0;i<SCENES.length;i++)if(SCENES[i][0].test(text))return SCENES[i][1];
   return prev||CH_BG[secId]||"assets/scene/city-002c-celoria-skyline-night.jpg";
 }
@@ -152,6 +154,10 @@ css.textContent=
 ".snp-bgfill{display:none}"+
 ".snp-bg{background:transparent!important;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 38%;filter:contrast(1.05) saturate(1.05)}"+
 ".snp-bg.portrait{top:0;height:100%;max-height:none;object-fit:cover}"+
+".snp-stage.cg{background:radial-gradient(130% 58% at 50% 26%,#53341c 0%,#2a1a10 46%,#0d0906 100%)}"+
+".snp-bg.cg{top:calc(66px + env(safe-area-inset-top,0px));height:auto;max-height:60dvh;object-fit:contain;object-position:center top;box-shadow:0 18px 50px rgba(0,0,0,.55)}"+
+".snp-cg-reflect{position:absolute;left:0;right:0;top:calc(66px + env(safe-area-inset-top,0px) + 56.25vw);width:100%;height:auto;max-height:60dvh;object-fit:contain;object-position:center top;transform:scaleY(-1);opacity:.17;filter:saturate(1.1);-webkit-mask-image:linear-gradient(to bottom,transparent 42%,rgba(0,0,0,.8) 82%);mask-image:linear-gradient(to bottom,transparent 42%,rgba(0,0,0,.8) 82%);pointer-events:none}"+
+".snp-stage.cg .snp-shade{background:linear-gradient(rgba(20,12,8,.12),transparent 30%,transparent 55%,rgba(13,9,6,.72))}"+
 ".snp-shade{position:absolute;inset:0;background:linear-gradient(rgba(20,12,8,.18),transparent 32%,transparent 58%,rgba(18,11,7,.55))}"+
 ".snp-cast{position:absolute;left:0;right:0;bottom:25dvh;height:auto;gap:0;display:flex;align-items:flex-end;justify-content:center;pointer-events:none;z-index:2}"+
 "#sn-player-root img.snp-standee{height:auto!important;max-height:46dvh;background:transparent!important;width:min(70vw,330px);max-width:none;flex:0 0 auto;align-self:flex-end;min-width:0;object-fit:contain;object-position:bottom;filter:brightness(.55) saturate(.75) drop-shadow(0 10px 24px rgba(0,0,0,.6));transform:scale(.95);transform-origin:bottom center;transition:filter .45s,transform .45s;margin:0}"+
@@ -225,7 +231,8 @@ function render(){
   stopAutoKeep();
   if(idx>=segs.length)return finish();
   var s=segs[idx]; savePos(cur.id,idx);
-  var castNames=(s.cast&&s.cast.length?s.cast:(s.speaker&&CAST[s.speaker]?[s.speaker]:[]));
+  var isCg=(s.bg===CG_CH00);
+  var castNames=isCg?[]:(s.cast&&s.cast.length?s.cast:(s.speaker&&CAST[s.speaker]?[s.speaker]:[])); /* CG已有四人與留座視角，不疊立繪 */
   var standee=castNames.length?'<div class="snp-cast" data-n="'+castNames.length+'">'+
     castNames.map(function(n){
       return '<img class="snp-standee'+(n===s.speaker?" speaking":"")+
@@ -240,9 +247,10 @@ function render(){
   var choices=s.type==="choice"?'<div class="snp-choices">'+s.opts.map(function(o,i){
     return '<button class="snp-choice" data-i="'+i+'">'+esc(o.text)+"</button>";
   }).join("")+"</div>":"";
-  root.innerHTML='<div class="snp-stage">'+
+  root.innerHTML='<div class="snp-stage'+(isCg?" cg":"")+'">'+
     '<img class="snp-bgfill" src="'+(s.bg||CH_BG[cur.id]||"assets/scene/city-002c-celoria-skyline-night.jpg")+'" alt="">'+
-    '<img class="snp-bg" onload="if(this.naturalHeight>this.naturalWidth)this.classList.add(\'portrait\')" src="'+(s.bg||CH_BG[cur.id]||"assets/scene/city-002c-celoria-skyline-night.jpg")+'" alt="">'+
+    '<img class="snp-bg'+(isCg?" cg":"")+'" onload="if(this.naturalHeight>this.naturalWidth)this.classList.add(\'portrait\')" src="'+(s.bg||CH_BG[cur.id]||"assets/scene/city-002c-celoria-skyline-night.jpg")+'" alt="">'+
+    (isCg?'<img class="snp-cg-reflect" src="'+CG_CH00+'" alt="">':"")+
     '<div class="snp-shade"></div>'+standee+
     '<div class="snp-top"><button class="snp-btn" id="snp-back">← 章節</button>'+
     '<span class="ttl">'+esc(titleOf(cur))+"</span>"+
@@ -298,7 +306,7 @@ function finish(){
   var ni=isMain?F.CHAPTERS.indexOf(cur.id)+1:-1;
   var next=ni>0&&ni<F.CHAPTERS.length?F.CHAPTERS[ni]:null;
   var nextOpen=next&&F.chapterUnlocked(next,mainRead());
-  root.innerHTML='<div class="snp-stage"><img class="snp-bg" src="'+
+  root.innerHTML='<div class="snp-stage'+(CH_BG[cur.id]===CG_CH00?" cg":"")+'"><img class="snp-bg'+(CH_BG[cur.id]===CG_CH00?" cg":"")+'" src="'+
     (CH_BG[cur.id]||"assets/ui/ui-bg-stage-portrait.jpg")+'" alt="">'+
     '<div class="snp-end"><h2>'+esc(titleOf(cur))+'・讀完</h2>'+
     "<p>"+(already?"這一章已經讀完了。":"進度與獎勵已結算，下一章已展開。")+"</p>"+
