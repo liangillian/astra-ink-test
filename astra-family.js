@@ -154,7 +154,7 @@ function render() {
     b.innerHTML = '<p class="afm-muted">先以經紀人的身分認識家人；正式交往之後，再找個好時機告訴他們。</p>' +
      FAMILIES.map(function (f) { return '<p><button class="afm-act" data-love="' + f.memberId + '">' + esc(f.member) +
        '的家人：' + (romanceKnown(f.memberId, f.memberId) ? '已經知道你們在交往' : '還不知道，找個好時機再說') + '</button></p>'; }).join('') +
-     (isProducerFlag() ? '<p class="afm-muted">同姓檢查：白予澈×白陽向＝' + (relationOf('白予澈','白陽向') || '無親屬關係') +
+     (isProducerFlag() ? '<p class="afm-muted">同姓檢查：白予澈×許承陽＝' + (relationOf('白予澈','許承陽') || '無親屬關係') +
      '；沈律衡×沈禮司＝' + (relationOf('沈律衡','沈禮司') || '無') +
      '；沈律衡×沈蘭＝' + (relationOf('沈律衡','沈蘭') || '無') +
      '；玩家顧姓×顧蓮司＝' + (relationOf('顧','顧蓮司') || '無') + '。</p>' : '');
