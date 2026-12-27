@@ -1144,6 +1144,16 @@
 
     var css=document.createElement("style");css.id="sn-flow-css";
     css.textContent=
+      /* 2026-12-27 蓮截圖修復：頁首收卡片、標題不醜斷行、
+         支線連結成鈕、續讀條避音樂鈕、文字不壓背景圖 */
+      ".sn-head{background:rgba(20,14,40,.94);border:1px solid rgba(196,167,255,.38);border-radius:16px;padding:20px 22px 16px;margin:0 0 16px;box-shadow:0 12px 32px rgba(0,0,0,.35)}"+
+      ".sn-head h1{font-size:clamp(27px,7.4vw,40px);line-height:1.22;margin:0 0 10px;letter-spacing:.04em;word-break:keep-all}"+
+      ".sn-head p{margin:6px 0;line-height:1.75}"+
+      ".sn-head a[href=\"#side-stories\"]{display:inline-flex;align-items:center;min-height:44px;padding:6px 18px;margin-top:6px;background:#3a2a6b;border:1px solid rgba(232,200,122,.65);border-radius:999px;text-decoration:none;font-weight:800;box-sizing:border-box}"+
+      "#sn-resume{padding-right:76px!important;box-sizing:border-box;line-height:1.7}"+
+      "#sn-resume a{white-space:nowrap;font-weight:900}"+
+      ".sn-done-bar{padding-right:64px;box-sizing:border-box}"+
+      "@media(max-width:600px){main{padding-left:16px!important;padding-right:16px!important}.sn-head{padding:18px 20px 14px}}"+
       ".sn-choices{display:flex;flex-direction:column;gap:8px;margin:12px 0}"+
       ".sn-choice-btn{text-align:left;background:#3a2a6b;color:#f2eefc;"+
       "border:1px solid rgba(196,167,255,.45);border-radius:12px;padding:12px 14px;"+
@@ -1208,8 +1218,21 @@
     function cleanDevCopy(){
       document.title="FIRST ORBIT・主線故事";
       var h1=document.querySelector("main h1");
-      if(h1)h1.textContent="FIRST ORBIT 主線故事";
-      document.querySelectorAll("main > p").forEach(function(p){
+      if(h1)h1.innerHTML="FIRST ORBIT <br>主線故事";
+      /* 頁首（標題/引言/支線連結）收進卡片，文字不直接壓背景圖、
+         不被固定返回鈕與裝飾線遮 */
+      if(h1&&h1.parentNode&&!h1.parentNode.classList.contains("sn-head")){
+        var head=document.createElement("div");head.className="sn-head";
+        h1.parentNode.insertBefore(head,h1);head.appendChild(h1);
+        /* 目錄/續讀條會插在標題與引言之間，改挑 main 直屬 p
+           （排除續讀條）收進卡片，引言與支線連結不落卡外 */
+        var ps=document.querySelectorAll("main > p"),moved=0;
+        for(var i=0;i<ps.length&&moved<3;i++){
+          if(ps[i].id==="sn-resume")continue;
+          head.appendChild(ps[i]);moved++;
+        }
+      }
+      document.querySelectorAll("main > p,.sn-head > p").forEach(function(p){
         var t=p.textContent||"";
         if(t.indexOf("測試服")>=0&&t.indexOf("舊版保留")>=0)
           p.textContent="從招募開始，一步一步陪他們走到出道舞台。";
@@ -1226,7 +1249,7 @@
           else m.remove();
         }
       });
-      document.querySelectorAll("section p,main > p").forEach(function(p){
+      document.querySelectorAll("section p,main > p,.sn-head > p").forEach(function(p){
         var t=(p.textContent||"").trim();
         if(t.length<220&&/DRAFT|待蓮審查|APPROVED DRAFT|正式服未動|未部署/.test(t))
           p.remove();
