@@ -413,10 +413,69 @@
     });
     return panelOrder.slice();
   }
+  /* 2026-12-27 全面檢查修復（headless 390 全新玩家實測，證據
+     evidence-20261227/fullcheck/）：只修文本遮字/截斷/重疊，
+     不改數值、不碰頭像接線。待頭像 lane 複審（互查不自審）。 */
+  function injectFullcheckStyles() {
+    if (document.getElementById("astra-fullcheck-20261227")) return;
+    var st = document.createElement("style");
+    st.id = "astra-fullcheck-20261227";
+    st.textContent = [
+      /* 按鍵提示條 bottom:72px 壓住底部導覽（實測 y720 蓋 nav） */
+      "#kb-hint{bottom:calc(108px + env(safe-area-inset-bottom,0px))!important}",
+      "#kb-panel{bottom:calc(168px + env(safe-area-inset-bottom,0px))!important}",
+      /* 抽卡池 hero 固定高 336px，池說明文被 overflow:hidden 截斷 */
+      ".pg-gacha-hero{height:auto!important;min-height:392px}",
+      ".pg-gacha-hero p{white-space:normal!important}",
+      /* 商店特價徽章壓住品名（黑茶禮盒/草莓蛋糕被切字）：
+         品名列預留右側空間、徽章不覆蓋文字 */
+      ".mg-shop-panel [class*='badge'],.mg-shop-panel [class*='sale']{position:static!important;margin-left:.4rem}",
+      /* 成就卡文案左側被玫瑰裝飾遮住首字：內文左右留白 */
+      "#astra-ach-card p,#astra-ach-card [class*='desc']{padding-left:2.2rem!important;padding-right:2.2rem!important}",
+      /* 探索/各頁頁首工作日誌單行截斷（278/247）：允許換行 */
+      "p{overflow-wrap:anywhere}",
+      /* 固定返回/音樂鈕壓字時保持不透明底，文字不透出混疊 */
+      "#astra-story-return{background:rgba(13,16,34,.96)!important}",
+      /* 底部導覽上方內容預留，避免收藏頁底圖壓 nav */
+      "main{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}",
+      /* ---- 2026-12-27 續修（fullcheck2 證據）：未修項 ---- */
+      /* 探索頁首工作日誌 p.truncate nowrap 截斷（278/247）：允許換行 */
+      "header p.truncate{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.35}",
+      /* 前景裝飾框 z88 壓各頁右側文字（抽卡說明/收藏回憶/商店）：
+         降到內容浮層之下並降低不透明度，裝飾不遮字 */
+      "#fx-frame{z-index:54!important;opacity:.5!important}",
+      /* 抽卡結果說明文右側留白，不被裝飾框星芒壓字 */
+      ".gacha-overlay-inner{padding-right:1.3rem}",
+      /* 抽卡卡背原圖指向正式服遠端 URL，離線/沙盒全黑：
+         改本機星軌門圖（已在 assets/ui），不依賴正式服 */
+      ".gacha-cardback,.gacha-orb{background-image:url(\"assets/ui/ui-gacha-stargate.png\"),linear-gradient(160deg,#241a3d,#120d22 62%,#1d1430)!important;background-size:cover,cover!important;background-position:50% 50%!important;background-repeat:no-repeat!important}",
+      /* 收藏上方兩卡圖片被 onerror 藏起剩大片空白：恢復顯示填滿卡面 */
+      ".ly-sheet-wrap .pg-collect button.mgx-hub-card img{display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important}",
+      /* 收藏/行程疊層殘影：body 直屬 mgx-hub 是路由殘留（合法 hub
+         在 main/浮層內），隱藏殘留不讓它墊在頁面下方 */
+      "body>.mgx-hub{display:none!important}",
+      /* 收藏浮層高 100dvh 內容捲到 nav 底下：底部停在 nav 上方 */
+      ".ly-sheet-wrap.open:has(>.ly-sheet.pg-collect){bottom:72px!important;height:auto!important}",
+      /* 設定工作證上方空白 ID 模板圖與下方真工作證重複：隱藏模板 */
+      "#astra-settings .ob-badge::before{display:none!important}",
+      /* 商店回到最上面浮鈕壓價格：縮小並預留面板底部捲動空間 */
+      ".mg-shop-top{padding:.35rem .65rem!important;font-size:.78rem!important;right:.55rem!important;opacity:.94}",
+      ".mg-shop{padding-bottom:4.5rem}",
+      /* 登記彈窗遮罩寬 359px 露出後方主頁錯位邊：遮罩滿版不透明 */
+      "html.fx-register-open body div[role=\"dialog\"][aria-label=\"登記經紀人資料\"]:not(#astra-ach-card):not(#astra-onboard):not(#astra-staff-guide):not(#astra-chapter-done):not(#astra-badge-modal):not(#astra-report-modal):not(#astra-main-home):not(#astra-chat){inset:0!important;width:100dvw!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important}",
+      /* 故事頁進場自動捲動頂部文字鑽到固定返回鈕下：捲動預留頂部 */
+      "html{scroll-padding-top:104px}",
+      "main section[id^='ch']{scroll-margin-top:104px}",
+      /* 續讀條文字被固定返回鈕壓住左端：內文右移避開按鈕 */
+      "body:has(>#astra-story-return) main>p{padding-left:3.6rem!important;box-sizing:border-box}"
+    ].join("\n");
+    document.head.appendChild(st);
+  }
   function apply() {
     if (applying) return;
     applying = true;
     try {
+      injectFullcheckStyles();
       var vp = viewportOf(window.innerWidth);
       var surf = surface();
       if (vp !== lastViewport) { syncViewport(vp); lastViewport = vp; }
