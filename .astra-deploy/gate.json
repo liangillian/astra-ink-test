@@ -13,5 +13,8 @@
   "allowed_candidate_id": null,
   "allowed_sequence": null,
   "allowed_zip_sha256": null,
-  "allowed_manifest_digest": null
+  "allowed_manifest_digest": null,
+  "allowed_recovery_id": null,
+  "allowed_recovery_zip_sha256": null,
+  "allowed_recovery_manifest_digest": null
 }
