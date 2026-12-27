@@ -9,7 +9,22 @@
 var F=window.AstraStoryNewFlow; if(!F)return;
 var POS_KEY="astra-story-player-v1";
 var MEMBERS=["陸燼","白予澈","夏曜安","沈律衡"];
-var MARKS={"陸燼":"assets/ui/ui-mark-lujin.png","白予澈":"assets/ui/ui-mark-baiyuche.png","夏曜安":"assets/ui/ui-mark-xiayaoan.png","沈律衡":"assets/ui/ui-mark-shenluheng.png","裴靜嵐":"assets/group/standee-peijinglan.webp","唐小葵":"assets/group/standee-stylist.jpg","米米":"assets/group/standee-makeup.jpg","阿光":"assets/group/standee-photographer.jpg"};
+/* 去背立繪：四人預設+表情(happy/angry/shy/tired)，NPC單張 */
+var CAST={"陸燼":"lujin","白予澈":"baiyuche","夏曜安":"xiayaoan","沈律衡":"shenluheng","裴靜嵐":"peijinglan","唐小葵":"tangxiaokui","米米":"mimi","阿光":"aguang","江春佐":"jiangchunzuo","韓翔真":"hanxiangzhen","顧蓮司":"guliansi","程燦":"chengcan","唐晴翔":"tangqingxiang","姜綾人":"jianglingren","羅予澈":"luoyuche","葉知夏":"yezhixia","許承陽":"xuchengyang"};
+var NAMES=Object.keys(CAST);
+function standeeSrc(name,expr){
+  var c=CAST[name]; if(!c)return "";
+  if(MEMBERS.indexOf(name)>=0)return "assets/standee/"+c+"-"+(expr||"default")+".webp";
+  return "assets/standee/"+c+".webp";
+}
+/* 表情依劇情文字判斷 */
+function exprFor(text){
+  if(/生氣|怒|火大|吵|爭執|不爽|瞪|吼|冷聲|沉聲|皺眉|不耐煩/.test(text))return "angry";
+  if(/臉紅|耳尖.*紅|害羞|不好意思|別過臉|小聲|支吾|心跳/.test(text))return "shy";
+  if(/累|疲憊|疲倦|睏|打哈欠|揉.*眼睛|黑眼圈|沒睡/.test(text))return "tired";
+  if(/笑|開心|高興|哈哈|嘿嘿|興奮|雀躍|眼睛.*亮|嘴角.*揚|勾起.*嘴角|壞笑/.test(text))return "happy";
+  return "";
+}
 /* 場景對應：依劇本文關鍵字切換既有素材（地點+時段），無新增圖 */
 var SCENES=[
  [/演唱會|場館|舞台|安可|應援|燈海|升降台/,"assets/ui/ui-bg-stage-portrait.jpg"],
@@ -66,7 +81,7 @@ function savePos(secId,idx){var p=pos();p[secId]=idx;p.last=secId;
   try{localStorage.setItem(POS_KEY,JSON.stringify(p));}catch(e){}}
 function titleOf(sec){var h=sec.querySelector("h2");return h?h.textContent.trim():sec.id;}
 function segments(sec){
-  var st=reader(),out=[],bg=CH_BG[sec.id]||null,lastSpeaker="";
+  var st=reader(),out=[],bg=CH_BG[sec.id]||null,lastSpeaker="",cast=[],exprs={};
   [].slice.call(sec.children).forEach(function(el){
     if(el.tagName==="H2"||el.classList.contains("sn-done-bar")||
        el.classList.contains("sn-branch-hint"))return;
@@ -94,14 +109,28 @@ function segments(sec){
       kind=speaker==="獨白"?"inner":"dialogue";
       text=text.slice(b.textContent.length).replace(/^[：:]\s*/,"");
       if(kind==="inner")speaker="";
-    }else if(/^[「『]/.test(text)){
+    }else if(/^[「『（]/.test(text)&&/[「『]/.test(text)){
       kind="dialogue";speaker=lastSpeaker;
     }else{
-      for(var i=0;i<MEMBERS.length;i++)
-        if(text.indexOf(MEMBERS[i])>=0)lastSpeaker=MEMBERS[i];
+      /* 旁白主詞：第一個被提及的成員，作為下一句對話說話者推定 */
+      var first=null,firstAt=1e9;
+      MEMBERS.forEach(function(n){var at=text.indexOf(n);
+        if(at>=0&&at<firstAt){firstAt=at;first=n;}});
+      if(first)lastSpeaker=first;
     }
     if(speaker&&MEMBERS.indexOf(speaker)>=0)lastSpeaker=speaker;
-    out.push({type:kind,speaker:speaker,text:text,bg:bg});
+    /* 在場人物：說話者+本段提及（上限4人，同畫面不疊圖） */
+    NAMES.forEach(function(n){if(text.indexOf(n)>=0&&cast.indexOf(n)<0)cast.push(n);});
+    if(speaker&&CAST[speaker]&&cast.indexOf(speaker)<0)cast.push(speaker);
+    if(cast.length>4)cast=cast.filter(function(n){return n===speaker;})
+      .concat(cast.filter(function(n){return n!==speaker;}).slice(-3));
+    var ex=exprFor(text);
+    if(ex){
+      if(speaker&&MEMBERS.indexOf(speaker)>=0)exprs[speaker]=ex;
+      else MEMBERS.forEach(function(n){if(text.indexOf(n)>=0)exprs[n]=ex;});
+    }else if(kind==="dialogue"&&speaker&&/[！!]/.test(text))exprs[speaker]="happy";
+    out.push({type:kind,speaker:speaker,text:text,bg:bg,
+      cast:cast.slice(),exprs:Object.assign({},exprs)});
   });
   return out;
 }
@@ -122,7 +151,13 @@ css.textContent=
 ".snp-stage{position:absolute;inset:0;overflow:hidden}"+
 ".snp-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .6s}"+
 ".snp-shade{position:absolute;inset:0;background:linear-gradient(rgba(20,12,8,.18),transparent 32%,transparent 58%,rgba(18,11,7,.55))}"+
-".snp-standee{position:absolute;right:4vw;bottom:31dvh;height:38dvh;max-width:52vw;object-fit:contain;filter:drop-shadow(0 10px 24px rgba(0,0,0,.6));border-radius:14px}"+
+".snp-cast{position:absolute;left:0;right:0;bottom:21dvh;height:70dvh;display:flex;align-items:flex-end;justify-content:center;pointer-events:none;z-index:2}"+
+".snp-standee{height:100%;width:auto;max-width:none;flex:0 1 auto;min-width:0;object-fit:contain;object-position:bottom;filter:brightness(.55) saturate(.75) drop-shadow(0 10px 24px rgba(0,0,0,.6));transform:scale(.95);transform-origin:bottom center;transition:filter .45s,transform .45s;margin:0 -3vw}"+
+".snp-cast[data-n='1'] .snp-standee{margin:0}"+
+".snp-cast[data-n='2'] .snp-standee{height:96%}"+
+".snp-cast[data-n='3'] .snp-standee{height:92%;margin:0 -6vw}"+
+".snp-cast[data-n='4'] .snp-standee{height:88%;margin:0 -7vw}"+
+".snp-standee.speaking{filter:brightness(1.14) saturate(1.08) drop-shadow(0 14px 30px rgba(0,0,0,.65));transform:scale(1.05) translateY(-1.2dvh);z-index:2;position:relative}"+
 ".snp-top{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:12px;right:12px;display:flex;gap:8px;align-items:center;z-index:3}"+
 ".snp-top .ttl{flex:1;color:#ffe9a8;font-weight:700;text-shadow:0 2px 8px #000;font-size:15px}"+
 ".snp-btn{padding:8px 13px;border-radius:999px;border:1px solid rgba(240,205,150,.55);background:rgba(26,18,12,.36);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff6e8;text-shadow:0 1px 4px rgba(0,0,0,.7);font-size:13px;font-weight:700}"+
@@ -188,8 +223,12 @@ function render(){
   stopAutoKeep();
   if(idx>=segs.length)return finish();
   var s=segs[idx]; savePos(cur.id,idx);
-  var standee=s.speaker&&MARKS[s.speaker]?
-    '<img class="snp-standee" src="'+MARKS[s.speaker]+'" alt="">':"";
+  var castNames=(s.cast&&s.cast.length?s.cast:(s.speaker&&CAST[s.speaker]?[s.speaker]:[]));
+  var standee=castNames.length?'<div class="snp-cast" data-n="'+castNames.length+'">'+
+    castNames.map(function(n){
+      return '<img class="snp-standee'+(n===s.speaker?" speaking":"")+
+        '" src="'+standeeSrc(n,s.exprs&&s.exprs[n])+'" alt="'+esc(n)+'">';
+    }).join("")+"</div>":"";
   var name=s.type==="dialogue"&&s.speaker?
     '<div><span class="snp-name">'+esc(s.speaker)+"</span></div>":
     (s.type==="inner"?'<div><span class="snp-name">內心</span></div>':"");
