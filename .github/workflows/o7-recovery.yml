@@ -1,0 +1,185 @@
+name: o7-recovery
+on:
+  workflow_dispatch:
+    inputs:
+      candidate_id:
+        description: Unique recovery id, matching o7-recovery-<candidate_id>.zip
+        required: true
+        type: string
+      candidate_sequence:
+        description: Recovery baseline sequence; must equal recovery_baseline.sequence
+        required: true
+        type: number
+      zip_sha256:
+        description: SHA-256 of the candidate zip
+        required: true
+        type: string
+      manifest_digest:
+        description: SHA-256 digest recorded in candidate.json
+        required: true
+        type: string
+permissions:
+  contents: write
+concurrency:
+  group: astra-ink-test-deploy
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify gate and recover exactly one approved baseline
+        env:
+          CANDIDATE_ID: ${{ inputs.candidate_id }}
+          CANDIDATE_SEQUENCE: ${{ inputs.candidate_sequence }}
+          ZIP_SHA256: ${{ inputs.zip_sha256 }}
+          MANIFEST_DIGEST: ${{ inputs.manifest_digest }}
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, os, re, shutil, subprocess, sys, zipfile
+          from pathlib import Path
+
+          def fail(message):
+              staging = Path(".astra-deploy-staging")
+              if staging.exists():
+                  shutil.rmtree(staging)
+              print(f"::error::{message}")
+              sys.exit(1)
+
+          def sha256(path):
+              h = hashlib.sha256()
+              with open(path, "rb") as f:
+                  for chunk in iter(lambda: f.read(1024 * 1024), b""):
+                      h.update(chunk)
+              return h.hexdigest()
+
+          candidate_id = os.environ["CANDIDATE_ID"].strip()
+          if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{2,80}", candidate_id):
+              fail("Invalid candidate_id")
+          try:
+              sequence = int(float(os.environ["CANDIDATE_SEQUENCE"]))
+          except Exception:
+              fail("Invalid candidate_sequence")
+          zip_sha = os.environ["ZIP_SHA256"].strip().lower()
+          manifest_digest = os.environ["MANIFEST_DIGEST"].strip().lower()
+          if not re.fullmatch(r"[0-9a-f]{64}", zip_sha):
+              fail("Invalid zip_sha256")
+          if not re.fullmatch(r"[0-9a-f]{64}", manifest_digest):
+              fail("Invalid manifest_digest")
+
+          gate_path = Path(".astra-deploy/gate.json")
+          if not gate_path.is_file():
+              fail("Deployment gate file is missing")
+          gate = json.loads(gate_path.read_text(encoding="utf-8"))
+          expected = {
+              "allowed_recovery_id": candidate_id,
+              "allowed_recovery_zip_sha256": zip_sha,
+              "allowed_recovery_manifest_digest": manifest_digest,
+          }
+          for key, value in expected.items():
+              if gate.get(key) != value:
+                  fail(f"Recovery gate mismatch for {key}; unapproved recovery rejected")
+          baseline = gate.get("recovery_baseline") or {}
+          if sequence != int(baseline.get("sequence", -1)):
+              fail("Recovery sequence does not match the approved recovery baseline")
+
+          zip_path = Path(f"o7-recovery-{candidate_id}.zip")
+          if not zip_path.is_file():
+              fail(f"Candidate zip not found: {zip_path}")
+          if sha256(zip_path) != zip_sha:
+              fail("Candidate zip SHA-256 mismatch")
+
+          staging = Path(".astra-deploy-staging")
+          if staging.exists():
+              shutil.rmtree(staging)
+          staging.mkdir()
+          forbidden_prefixes = (".github/", ".astra-deploy/", ".astra-deploy-staging/")
+          forbidden_names = {"story-new-v2.json", "seed-rows.json"}
+          with zipfile.ZipFile(zip_path) as zf:
+              names = zf.namelist()
+              if len(names) != len(set(names)):
+                  fail("Duplicate paths in candidate zip")
+              for name in names:
+                  if name.endswith("/"):
+                      continue
+                  p = Path(name)
+                  if p.is_absolute() or ".." in p.parts or name.startswith(forbidden_prefixes):
+                      fail(f"Forbidden path in candidate: {name}")
+                  if p.name in forbidden_names or "seed" in p.name.lower():
+                      fail(f"Forbidden seed/full-text file in candidate: {name}")
+              zf.extractall(staging)
+
+          candidate_file = staging / "candidate.json"
+          if not candidate_file.is_file():
+              fail("candidate.json missing from candidate zip")
+          candidate = json.loads(candidate_file.read_text(encoding="utf-8"))
+          if candidate.get("candidate_id") != candidate_id:
+              fail("candidate.json candidate_id mismatch")
+          if int(candidate.get("sequence", 0)) != sequence:
+              fail("candidate.json sequence mismatch")
+          if candidate.get("manifest_digest") != manifest_digest:
+              fail("candidate.json manifest_digest mismatch")
+          if candidate.get("version") != baseline.get("version"):
+              fail("candidate.json version does not match the approved recovery baseline")
+          files = candidate.get("files")
+          if not isinstance(files, list) or not files:
+              fail("candidate.json files manifest is empty")
+
+          manifest_paths = []
+          digest_lines = []
+          for entry in files:
+              rel = entry.get("path", "")
+              expected_sha = entry.get("sha256", "")
+              p = Path(rel)
+              if not rel or p.is_absolute() or ".." in p.parts or rel.startswith(forbidden_prefixes):
+                  fail(f"Forbidden manifest path: {rel}")
+              if rel in manifest_paths:
+                  fail(f"Duplicate manifest path: {rel}")
+              staged = staging / rel
+              if not staged.is_file():
+                  fail(f"Manifest file missing in zip: {rel}")
+              actual_sha = sha256(staged)
+              if actual_sha != expected_sha:
+                  fail(f"SHA-256 mismatch for {rel}")
+              if rel == "story-new.html" and staged.stat().st_size > 200_000:
+                  fail("story-new.html is too large; full story text must not be published")
+              manifest_paths.append(rel)
+              digest_lines.append(f"{actual_sha}  {rel}")
+          actual_digest = hashlib.sha256("\n".join(sorted(digest_lines)).encode()).hexdigest()
+          if actual_digest != manifest_digest:
+              fail("Manifest digest mismatch")
+
+          staged_files = sorted(
+              str(p.relative_to(staging)) for p in staging.rglob("*") if p.is_file()
+          )
+          if staged_files != sorted(manifest_paths + ["candidate.json"]):
+              fail("Candidate zip contains files outside the manifest")
+
+          for rel in manifest_paths:
+              dest = Path(rel)
+              dest.parent.mkdir(parents=True, exist_ok=True)
+              shutil.copy2(staging / rel, dest)
+
+          gate["current_version"] = baseline.get("version")
+          # Keep current_sequence as the high-water mark so recovery cannot
+          # reopen the gate to stale candidates between baseline and current.
+          gate["current_status"] = "recovered-baseline-unaccepted"
+          gate["allowed_recovery_id"] = None
+          gate["allowed_recovery_zip_sha256"] = None
+          gate["allowed_recovery_manifest_digest"] = None
+          gate_path.write_text(json.dumps(gate, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          zip_path.unlink()
+          shutil.rmtree(staging)
+
+          subprocess.run(["git", "config", "user.name", "github-actions"], check=True)
+          subprocess.run(["git", "config", "user.email", "actions@github.com"], check=True)
+          subprocess.run(["git", "add", "--", *manifest_paths, str(gate_path)], check=True)
+          tracked = subprocess.run(["git", "ls-files", "--error-unmatch", str(zip_path)], capture_output=True)
+          if tracked.returncode == 0:
+              subprocess.run(["git", "add", "-u", "--", str(zip_path)], check=True)
+          diff = subprocess.run(["git", "diff", "--cached", "--quiet"])
+          if diff.returncode == 0:
+              fail("Candidate produced no deployable changes")
+          subprocess.run(["git", "commit", "-m", f"Recover gated baseline {candidate_id}"], check=True)
+          subprocess.run(["git", "push"], check=True)
+          PY
