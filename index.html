@@ -4,11 +4,31 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
     <meta name="color-scheme" content="dark" />
+    <style id="astra-loading-fullscreen-early-20261227e">
+    /* 載入/開場全屏無留白(2026-12-27e):樣式放head最前面,第一幀就滿版;
+       舊版覆寫在文件最末尾、載入層又到文件尾才建立,實機先看到未滿版畫面 */
+    html,body{margin:0!important;padding:0!important;background:#07040f!important}
+    #astra-loading-orbit{position:fixed!important;inset:0!important;width:100vw!important;width:100dvw!important;height:100vh!important;height:100dvh!important;max-width:none!important;margin:0!important;padding:0!important;z-index:2147483647!important;overflow:hidden!important;background:#07040f!important;opacity:1;visibility:visible}
+    #astra-loading-orbit.done{display:none!important;opacity:0;visibility:hidden;pointer-events:none}
+    #astra-loading-orbit .alo-bg{position:absolute!important;inset:0!important;left:0!important;right:0!important;top:0!important;bottom:0!important;width:100%!important;height:100%!important;max-width:none!important;transform:none!important;object-fit:cover!important;object-position:50% 42%!important;display:block!important;background:#07040f}
+    #astra-loading-orbit .alo-orbit{position:absolute;left:50%;top:29.6%;width:min(74vw,420px);aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none}
+    #astra-loading-orbit .alo-orbit svg{width:100%;height:100%;overflow:visible}
+    #astra-loading-orbit .alo-flow{stroke-dasharray:3 9;animation:alo-dash 1.1s linear infinite}
+    @keyframes alo-dash{to{stroke-dashoffset:-48}}
+    #astra-loading-orbit .alo-momo{position:absolute;left:0;top:0;width:40%;aspect-ratio:305/270;background:url("assets/ui/ui-momo-run.png?v=20261227e") center/contain no-repeat;filter:saturate(1.5) contrast(1.12) drop-shadow(0 6px 16px rgba(120,80,255,.75));will-change:transform}
+    #astra-loading-orbit .alo-text{position:absolute;left:0;right:0;bottom:max(64px,calc(env(safe-area-inset-bottom) + 40px));text-align:center;color:#e9e2ff;letter-spacing:.45em;text-indent:.45em;font-size:.9rem;font-weight:700;text-shadow:0 2px 12px rgba(0,0,0,.8);animation:alo-pulse 1.2s ease-in-out infinite}
+    #astra-loading-orbit .alo-text i{font-style:normal;animation:alo-dot 1.2s ease-in-out infinite}
+    #astra-loading-orbit .alo-text i:nth-child(2){animation-delay:.15s}#astra-loading-orbit .alo-text i:nth-child(3){animation-delay:.3s}
+    @keyframes alo-pulse{0%,100%{opacity:.65;transform:translateY(0)}50%{opacity:1;transform:translateY(-2px)}}
+    @keyframes alo-dot{0%,100%{opacity:.2}50%{opacity:1}}
+    #astra-login-splash{position:fixed!important;inset:0!important;width:100vw!important;width:100dvw!important;height:100vh!important;height:100dvh!important;max-width:none!important;margin:0!important;padding:0!important;overflow:hidden!important;background:#07040f!important}
+    #astra-login-splash .als-stage,#astra-login-splash .als-title{position:absolute!important;inset:0!important;left:0!important;right:0!important;top:0!important;bottom:0!important;width:100%!important;height:100%!important;max-width:none!important;transform:none!important;object-fit:cover!important;object-position:50% 42%!important;display:block!important;box-shadow:none!important}
+    </style>
     <!-- 全域養成鍵 owner 隔離：須在主程式與養成模組讀鍵前完成切換 -->
     <script src="astra-owner-isolation.js?v=20261221b"></script>
     <script src="astra-affinity-blite.js?v=20261221b"></script>
     <link rel="icon" href="data:," />
-    <link rel="preload" as="image" href="assets/inline/title-logo.webp" fetchpriority="high" />
+    <link rel="preload" as="image" href="assets/inline/title-logo.webp?v=20261227e" fetchpriority="high" />
     <title>ASTRA:INK 星墨軌跡</title>
     <link rel="stylesheet" href="astra-inline-images.css?v=20261221d" />
     <script src="astra-img-data.js?v=20261221d"></script>
@@ -482,7 +502,7 @@
       @media (prefers-reduced-motion: reduce) { .gacha-orb, .gacha-ring, .gacha-rays, .gacha-star, .gacha-flip { animation: none; } }
 
     </style>
-    <link rel="preload" as="image" href="assets/inline/title-logo.webp" fetchpriority="high">
+    <link rel="preload" as="image" href="assets/inline/title-logo.webp?v=20261227e" fetchpriority="high">
   <script>
 /* FIRST ORBIT 遷移快照 v2：在遊戲讀存檔前，只讀主存檔、只寫自己的鍵。
    記錄舊版已解鎖歌曲與舊章節進度，新條件再嚴也不收回、不重置；
@@ -549,6 +569,27 @@
 </script>
 <script>window.__ASTRA_ENV__="test";window.__ASTRA_TEST_REPO__="astra-ink-test";try{localStorage.setItem("astra-env","test")}catch(e){}document.addEventListener("DOMContentLoaded",function(){var d=document.createElement("div");d.textContent="ASTRA:INK 測試服 TEST — 不連正式玩家資料";d.style.cssText="position:fixed;top:0;left:0;right:0;z-index:99999;background:#3b0764;color:#fff;text-align:center;font-size:12px;padding:4px;pointer-events:none";document.body.appendChild(d)});</script></head>
   <body>
+    <!-- 載入層靜態寫在body開頭(2026-12-27e):解析一開始就全屏顯示,不等文件尾JS建立;
+         後段JS改為接管此元素(墨墨動畫/隱藏/開場接續),inline樣式保證貼齊四邊無留白 -->
+    <div id="astra-loading-orbit" role="status" aria-label="載入中" style="position:fixed;inset:0;width:100dvw;height:100dvh;z-index:2147483647;overflow:hidden;background:#07040f;margin:0;padding:0"><img class="alo-bg" src="assets/inline/title-logo.webp?v=20261227e" alt="" fetchpriority="high" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 42%;display:block"><div class="alo-orbit" aria-hidden="true"><svg viewBox="0 0 200 200"><g class="als-rot-rev"><circle cx="100" cy="100" r="74" fill="none" stroke="#a78bfa" stroke-width="1.2" stroke-dasharray="2 7" opacity=".55"/><circle cx="100" cy="26" r="2.6" fill="#e9e2ff"/></g><ellipse cx="100" cy="100" rx="90" ry="35" transform="rotate(-18 100 100)" fill="none" stroke="#d9ccff" stroke-width="1.7" opacity=".92"/><ellipse class="alo-flow" cx="100" cy="100" rx="90" ry="35" transform="rotate(-18 100 100)" fill="none" stroke="#ffffff" stroke-width="1.6" opacity=".7"/></svg><div class="alo-momo"></div></div><div class="alo-text">載入中<i>.</i><i>.</i><i>.</i></div></div>
+    <noscript><style>#astra-loading-orbit{display:none!important}</style></noscript>
+    <script>
+    /* 墨墨一開始就沿橢圓星軌跑(不等文件尾JS);failsafe:主JS沒接管也9秒自動收起不卡畫面 */
+    (function(){var alo=document.getElementById("astra-loading-orbit");if(!alo)return;
+     window.__astraLoadingEarlyTimer=setTimeout(function(){if(alo.parentNode)alo.parentNode.removeChild(alo);try{window.dispatchEvent(new Event("astra-loading-done"))}catch(e){}},9000);
+     if(window.__astraMomoRun)return;window.__astraMomoRun=true;
+     var momo=alo.querySelector(".alo-momo");if(!momo)return;
+     var t0=performance.now(),rot=-18*Math.PI/180,cr=Math.cos(rot),sr=Math.sin(rot);
+     function frame(now){if(!alo.parentNode)return;var t=(now-t0)/1000,a=t*2.4;
+      var ex=Math.cos(a)*90,ey=Math.sin(a)*35,x=100+ex*cr-ey*sr,y=100+ex*sr+ey*cr;
+      var dx=-Math.sin(a)*90,dy=Math.cos(a)*35,vx=dx*cr-dy*sr;
+      var bob=Math.abs(Math.sin(t*11))*4.5,lean=Math.sin(t*11)*4,skew=Math.sin(t*11)*5;
+      var flip=vx>0?-1:1;
+      momo.style.left=(x/2)+"%";momo.style.top=(y/2)+"%";
+      momo.style.transform="translate(-50%,-88%) translateY("+(-bob)+"px) scaleX("+flip+") rotate("+(-lean*flip)+"deg) skewX("+(-skew*flip)+"deg)";
+      requestAnimationFrame(frame)}
+     requestAnimationFrame(frame)})();
+    </script>
     <div data-game-root></div>
     <script>
 window.__astraDlg=(function(){
@@ -10600,7 +10641,7 @@ window.addEventListener("storage",poll);
   }
   el.innerHTML=
     '<div class="als-stage">'+
-    '<img class="als-title" src="assets/inline/title-logo.webp" alt="" fetchpriority="high">'+
+    '<img class="als-title" src="assets/inline/title-logo.webp?v=20261227e" alt="" fetchpriority="high">'+
     '<div class="als-orbit-anim" aria-hidden="true"><svg viewBox="0 0 200 200">'+
     '<g class="als-rot-rev"><circle cx="100" cy="100" r="74" fill="none" stroke="#a78bfa" stroke-width="1.2" stroke-dasharray="2 7" opacity=".55"/>'+
     '<circle cx="100" cy="26" r="2.6" fill="#e9e2ff"/></g>'+
@@ -21664,10 +21705,7 @@ if(window.MutationObserver){
 @media (min-width:761px){
   #astra-login-splash{
     background:radial-gradient(90% 70% at 50% 30%,#1d1438 0%,#0b0817 58%,#05030d 100%) !important}
-  #astra-login-splash .als-stage{
-    position:absolute;top:0;bottom:0;left:50%;right:auto;
-    width:min(30rem,100dvw);transform:translateX(-50%);
-    box-shadow:0 0 90px rgba(0,0,0,.75)}
+  /* (2026-12-27e) 移除開場舞台30rem窄欄:全屏無留白,見head早期樣式 */
   #astra-login-splash .als-title{
     object-fit:cover;object-position:50% 42%;
     transform:none !important}
@@ -24897,7 +24935,7 @@ html.fx-has-u23 #astra-chat .ac-empty::before{content:"";display:block;width:190
 #astra-loading-orbit .alo-text i:nth-child(2){animation-delay:.15s}#astra-loading-orbit .alo-text i:nth-child(3){animation-delay:.3s}
 @keyframes alo-pulse{0%,100%{opacity:.65;transform:translateY(0)}50%{opacity:1;transform:translateY(-2px)}}
 @keyframes alo-dot{0%,100%{opacity:.2}50%{opacity:1}}
-@media(min-width:761px){#astra-loading-orbit .alo-bg{left:50%;right:auto;width:min(30rem,100dvw);transform:translateX(-50%)}}
+/* (2026-12-27e) 移除載入底圖30rem窄欄:任何寬度全屏cover無留白 */
 /* U07 四人專屬記號 2026-12-26 蓮提供：成員切換按鈕右側小記號 */
 .pg-member-switch>button>img.fx-member-mark{width:1.85rem!important;height:1.85rem!important;object-fit:contain!important;background:transparent!important;flex:none;align-self:center;margin-right:.3rem;filter:drop-shadow(0 2px 6px rgba(0,0,0,.55))}
 @media(max-width:430px){.pg-member-switch>button>img.fx-member-mark{width:1.5rem!important;height:1.5rem!important;margin-right:.18rem}}
@@ -25046,12 +25084,12 @@ function applyAssets(){
  set("U14","--fx-loading-orbit-img","assets/ui/ui-loading-orbit.png","fx-has-u14");
  /* U14 載入層只建立一次：applyAssets 會被 MutationObserver 反覆呼叫，
     若只看元素存不存在，淡出移除後會被重建、自我觸發無限循環蓋住畫面 */
- if(ASSETS.U14&&ASSETS.U14.ready&&!window.__astraLoadingInit&&!document.getElementById("astra-loading-orbit")){
+ if(ASSETS.U14&&ASSETS.U14.ready&&!window.__astraLoadingInit){
   window.__astraLoadingInit=true;
-  var alo=document.createElement("div");alo.id="astra-loading-orbit";alo.setAttribute("role","status");alo.setAttribute("aria-label","載入中");
-  alo.innerHTML='<img class="alo-bg" src="assets/inline/title-logo.webp" alt=""><div class="alo-orbit" aria-hidden="true"><svg viewBox="0 0 200 200"><g class="als-rot-rev"><circle cx="100" cy="100" r="74" fill="none" stroke="#a78bfa" stroke-width="1.2" stroke-dasharray="2 7" opacity=".55"/><circle cx="100" cy="26" r="2.6" fill="#e9e2ff"/></g><ellipse cx="100" cy="100" rx="90" ry="35" transform="rotate(-18 100 100)" fill="none" stroke="#d9ccff" stroke-width="1.7" opacity=".92"/><ellipse class="alo-flow" cx="100" cy="100" rx="90" ry="35" transform="rotate(-18 100 100)" fill="none" stroke="#ffffff" stroke-width="1.6" opacity=".7"/></svg><div class="alo-momo"></div></div><div class="alo-text">載入中<i>.</i><i>.</i><i>.</i></div>';document.body.appendChild(alo);
+  var alo=document.getElementById("astra-loading-orbit")||document.createElement("div");alo.id="astra-loading-orbit";alo.setAttribute("role","status");alo.setAttribute("aria-label","載入中");
+  if(!alo.querySelector('.alo-bg'))alo.innerHTML='<img class="alo-bg" src="assets/inline/title-logo.webp?v=20261227e" alt=""><div class="alo-orbit" aria-hidden="true"><svg viewBox="0 0 200 200"><g class="als-rot-rev"><circle cx="100" cy="100" r="74" fill="none" stroke="#a78bfa" stroke-width="1.2" stroke-dasharray="2 7" opacity=".55"/><circle cx="100" cy="26" r="2.6" fill="#e9e2ff"/></g><ellipse cx="100" cy="100" rx="90" ry="35" transform="rotate(-18 100 100)" fill="none" stroke="#d9ccff" stroke-width="1.7" opacity=".92"/><ellipse class="alo-flow" cx="100" cy="100" rx="90" ry="35" transform="rotate(-18 100 100)" fill="none" stroke="#ffffff" stroke-width="1.6" opacity=".7"/></svg><div class="alo-momo"></div></div><div class="alo-text">載入中<i>.</i><i>.</i><i>.</i></div>';if(!alo.parentNode)document.body.appendChild(alo);
   /* 墨墨沿橢圓星軌奔跑:位置=橢圓參數式(同SVG rx90 ry35 rotate-18),朝向翻面,步頻bob+前傾skew */
-  (function(){var momo=alo.querySelector(".alo-momo"),box=alo.querySelector(".alo-orbit");if(!momo||!box)return;var t0=performance.now(),rot=-18*Math.PI/180,cr=Math.cos(rot),sr=Math.sin(rot);
+  (function(){if(window.__astraMomoRun)return;window.__astraMomoRun=true;var momo=alo.querySelector(".alo-momo"),box=alo.querySelector(".alo-orbit");if(!momo||!box)return;var t0=performance.now(),rot=-18*Math.PI/180,cr=Math.cos(rot),sr=Math.sin(rot);
    function frame(now){if(!alo.parentNode)return;var t=(now-t0)/1000,a=t*2.4; /* 一圈約2.6s */
     var ex=Math.cos(a)*90,ey=Math.sin(a)*35,x=100+ex*cr-ey*sr,y=100+ex*sr+ey*cr;
     var dx=-Math.sin(a)*90,dy=Math.cos(a)*35,vx=dx*cr-dy*sr;
@@ -25060,7 +25098,7 @@ function applyAssets(){
     momo.style.left=(x/2)+"%";momo.style.top=(y/2)+"%";momo.style.transform="translate(-50%,-88%) translateY("+(-bob)+"px) scaleX("+flip+") rotate("+(-lean*flip)+"deg) skewX("+(-skew*flip)+"deg)";
     requestAnimationFrame(frame)}
    requestAnimationFrame(frame)})();
-  var aloDone=false;var aloHide=function(){if(aloDone&&!alo.parentNode)return;alo.classList.add("done");if(alo.parentNode)alo.parentNode.removeChild(alo);if(!aloDone){aloDone=true;window.dispatchEvent(new Event("astra-loading-done"))}};
+  var aloDone=false;var aloHide=function(){if(window.__astraLoadingEarlyTimer){clearTimeout(window.__astraLoadingEarlyTimer);window.__astraLoadingEarlyTimer=null}if(aloDone&&!alo.parentNode)return;alo.classList.add("done");if(alo.parentNode)alo.parentNode.removeChild(alo);if(!aloDone){aloDone=true;window.dispatchEvent(new Event("astra-loading-done"))}};
   window.__astraShowLoading=function(){if(!document.getElementById("astra-loading-orbit")){alo.classList.remove("done");document.body.appendChild(alo)}};
   window.__astraHideLoading=aloHide;
   if(document.readyState==="complete")setTimeout(aloHide,650);
