@@ -149,20 +149,22 @@ css.textContent=
 ".snp-row.locked{opacity:.55}.snp-row .t{flex:1;font-weight:700}"+
 ".snp-row .s{color:#f0d9b5;font-size:13px}"+
 ".snp-stage{position:absolute;inset:0;overflow:hidden}"+
-".snp-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .6s}"+
+".snp-bgfill{position:absolute;inset:-4%;width:108%;height:108%;object-fit:cover;filter:blur(28px) brightness(.55) saturate(1.1)}"+
+".snp-bg{background:transparent!important;position:absolute;left:0;top:6dvh;width:100%;height:auto;max-height:88dvh;object-fit:contain;filter:contrast(1.06) saturate(1.06)}"+
+".snp-bg.portrait{top:0;height:100%;max-height:none;object-fit:cover}"+
 ".snp-shade{position:absolute;inset:0;background:linear-gradient(rgba(20,12,8,.18),transparent 32%,transparent 58%,rgba(18,11,7,.55))}"+
-".snp-cast{position:absolute;left:0;right:0;bottom:21dvh;height:70dvh;display:flex;align-items:flex-end;justify-content:center;pointer-events:none;z-index:2}"+
-".snp-standee{height:100%;width:auto;max-width:none;flex:0 1 auto;min-width:0;object-fit:contain;object-position:bottom;filter:brightness(.55) saturate(.75) drop-shadow(0 10px 24px rgba(0,0,0,.6));transform:scale(.95);transform-origin:bottom center;transition:filter .45s,transform .45s;margin:0 -3vw}"+
-".snp-cast[data-n='1'] .snp-standee{margin:0}"+
-".snp-cast[data-n='2'] .snp-standee{height:96%}"+
-".snp-cast[data-n='3'] .snp-standee{height:92%;margin:0 -6vw}"+
-".snp-cast[data-n='4'] .snp-standee{height:88%;margin:0 -7vw}"+
+".snp-cast{position:absolute;left:0;right:0;bottom:29dvh;height:auto;gap:0;display:flex;align-items:flex-end;justify-content:center;pointer-events:none;z-index:2}"+
+"#sn-player-root img.snp-standee{height:auto!important;max-height:46dvh;background:transparent!important;width:min(70vw,330px);max-width:none;flex:0 0 auto;align-self:flex-end;min-width:0;object-fit:contain;object-position:bottom;filter:brightness(.55) saturate(.75) drop-shadow(0 10px 24px rgba(0,0,0,.6));transform:scale(.95);transform-origin:bottom center;transition:filter .45s,transform .45s;margin:0}"+
+"#sn-player-root .snp-cast[data-n='1'] img.snp-standee{margin:0}"+
+"#sn-player-root .snp-cast[data-n='2'] img.snp-standee{width:46vw;height:57vw!important}"+
+"#sn-player-root .snp-cast[data-n='3'] img.snp-standee{width:34vw;height:42vw!important}"+
+"#sn-player-root .snp-cast[data-n='4'] img.snp-standee{width:26.5vw;height:33vw!important;margin:0 -1vw}"+
 ".snp-standee.speaking{filter:brightness(1.14) saturate(1.08) drop-shadow(0 14px 30px rgba(0,0,0,.65));transform:scale(1.05) translateY(-1.2dvh);z-index:2;position:relative}"+
 ".snp-top{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:12px;right:12px;display:flex;gap:8px;align-items:center;z-index:3}"+
 ".snp-top .ttl{flex:1;color:#ffe9a8;font-weight:700;text-shadow:0 2px 8px #000;font-size:15px}"+
 ".snp-btn{padding:8px 13px;border-radius:999px;border:1px solid rgba(240,205,150,.55);background:rgba(26,18,12,.36);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff6e8;text-shadow:0 1px 4px rgba(0,0,0,.7);font-size:13px;font-weight:700}"+
 ".snp-btn.on{background:linear-gradient(135deg,#f6ddae,#e8c87a);color:#4a2f14;text-shadow:none}"+
-".snp-box{position:absolute;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:3;background:linear-gradient(160deg,rgba(42,29,17,.34),rgba(24,16,10,.46));backdrop-filter:blur(14px) saturate(1.15);-webkit-backdrop-filter:blur(14px) saturate(1.15);border:1px solid rgba(240,205,150,.5);box-shadow:0 12px 40px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,240,214,.25);border-radius:18px;padding:20px 20px 16px;min-height:24dvh;box-sizing:border-box;cursor:pointer}"+
+".snp-box{position:absolute;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:3;background:linear-gradient(160deg,rgba(42,29,17,.72),rgba(24,16,10,.8));backdrop-filter:blur(3px) saturate(1.1);-webkit-backdrop-filter:blur(5px) saturate(1.1);border:1px solid rgba(240,205,150,.5);box-shadow:0 12px 40px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,240,214,.25);border-radius:18px;padding:20px 20px 16px;min-height:24dvh;box-sizing:border-box;cursor:pointer}"+
 ".snp-name{display:inline-block;background:linear-gradient(135deg,#f6ddae,#e3ba72);color:#4a2f14;box-shadow:0 4px 14px rgba(0,0,0,.35);font-weight:800;border-radius:999px;padding:3px 14px;margin:-34px 0 10px;font-size:15px}"+
 ".snp-text{font-size:18px;line-height:1.85;white-space:pre-wrap;color:#fff8ec;text-shadow:0 1px 6px rgba(0,0,0,.85)}"+
 ".snp-text.inner{color:#f6e3c2;font-style:italic}"+
@@ -239,7 +241,8 @@ function render(){
     return '<button class="snp-choice" data-i="'+i+'">'+esc(o.text)+"</button>";
   }).join("")+"</div>":"";
   root.innerHTML='<div class="snp-stage">'+
-    '<img class="snp-bg" src="'+(s.bg||CH_BG[cur.id]||"assets/scene/city-002c-celoria-skyline-night.jpg")+'" alt="">'+
+    '<img class="snp-bgfill" src="'+(s.bg||CH_BG[cur.id]||"assets/scene/city-002c-celoria-skyline-night.jpg")+'" alt="">'+
+    '<img class="snp-bg" onload="if(this.naturalHeight>this.naturalWidth)this.classList.add(\'portrait\')" src="'+(s.bg||CH_BG[cur.id]||"assets/scene/city-002c-celoria-skyline-night.jpg")+'" alt="">'+
     '<div class="snp-shade"></div>'+standee+
     '<div class="snp-top"><button class="snp-btn" id="snp-back">← 章節</button>'+
     '<span class="ttl">'+esc(titleOf(cur))+"</span>"+
