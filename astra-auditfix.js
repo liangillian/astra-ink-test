@@ -185,7 +185,7 @@ function openLockModal(name){
     var read=[];
     try{var p=readJSON("astra-storynew-progress-v1");
       if(p&&Array.isArray(p.read))read=p.read;}catch(e){}
-    location.href="story-new.html#"+(read.indexOf("ch00")>=0?"ch01":"ch00");
+    location.href="story-new.html?v=20261227h#"+(read.indexOf("ch00")>=0?"ch01":"ch00");
   });
   document.addEventListener("keydown",lockKeys,true);
   m.querySelector(".alm-go").focus();
