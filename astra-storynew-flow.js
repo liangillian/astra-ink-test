@@ -2552,7 +2552,7 @@
   }
   function storyNewHref(){
     var read=mainRead(),nx=nextUnread(read);
-    return "story-new.html?v=20261227h"+(nx?"#"+nx:"");
+    return "story-new.html?v=20261227q"+(nx?"#"+nx:"");
   }
   function initIndex(){
     /* 新玩家：登記完成（有名字）且無舊進度 → 唯一預設進 story-new */
@@ -2573,7 +2573,7 @@
         /* 舊開場序章封存：只標已看過不再自動播，資料不刪、設定可重看 */
         ls.setItem("astra-opening-seen-v1","1");
       }catch(e){}
-      location.href="story-new.html?v=20261227h#ch00";
+      location.href="story-new.html?v=20261227q#ch00";
     }
     checkNewPlayer();
     var tries=0;

@@ -102,7 +102,7 @@ function storyEntryState(prog,total){
   }
   var sub=doneN>=total?'全章讀完・可重看'
     :'已讀'+doneN+'/'+total+'章・續'+(CH_TITLES[nextIdx]||'序章');
-  var href='story-new.html?v=20261227h'+(nextIdx>=0?'#ch'+(nextIdx<10?'0':'')+nextIdx:'');
+  var href='story-new.html?v=20261227q'+(nextIdx>=0?'#ch'+(nextIdx<10?'0':'')+nextIdx:'');
   return {doneN:doneN,nextIdx:nextIdx,sub:sub,href:href};
 }
 function addStoryEntry(){
