@@ -1,0 +1,15 @@
+name: o7-unzip
+on: {workflow_dispatch: {}}
+permissions: {contents: write}
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          for z in o7-batch*.zip; do [ -f "$z" ] && unzip -o "$z" && rm "$z"; done
+          git config user.name github-actions
+          git config user.email actions@github.com
+          git add -A
+          git diff --cached --quiet || git commit -m "O7 unzip images 460"
+          git push
