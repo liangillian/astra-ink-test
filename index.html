@@ -24883,12 +24883,21 @@ html.fx-has-u22 #astra-event-banner{background:var(--fx-banner-light-img) center
 @media(max-width:430px){html.fx-has-u22 #astra-announcement,html.fx-has-u22 #astra-event-banner{padding:1.1rem 2.6rem!important}}
 html.fx-has-u23 #astra-chat .ac-empty::before{content:"";display:block;width:190px;height:134px;margin:0 auto 8px;background:var(--fx-momo-img) center/contain no-repeat}
 /* U14 載入介面星軌環動畫 2026-12-27蓮提供：墨墨沿星軌跑，整環搖擺旋轉＋律動（橢圓環不做360翻轉避免墨墨倒置），載入覆蓋層 */
-#astra-loading-orbit{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4rem;background:radial-gradient(120% 120% at 50% 40%,#1a1f42,#0b0e1d 70%);opacity:1;transition:opacity .45s ease}
-#astra-loading-orbit.done{opacity:0;pointer-events:none}
-#astra-loading-orbit .alo-ring{width:min(72vw,340px);aspect-ratio:1/1;background:var(--fx-loading-orbit-img) center/contain no-repeat;animation:alo-run 1.6s ease-in-out infinite;filter:drop-shadow(0 10px 30px rgba(154,140,255,.35))}
-#astra-loading-orbit .alo-text{color:#cfc6ea;letter-spacing:.35em;font-size:.85rem;text-indent:.35em;animation:alo-pulse 1.6s ease-in-out infinite}
-@keyframes alo-run{0%{transform:rotate(-7deg) translateY(4px)}50%{transform:rotate(7deg) translateY(-6px)}100%{transform:rotate(-7deg) translateY(4px)}}
-@keyframes alo-pulse{0%,100%{opacity:.55}50%{opacity:1}}
+/* 載入=一開始星軌開場底圖(title-logo)+SVG星軌,墨墨沿橢圓奔跑(JS rAF),不用U14整圖當主畫面 */
+#astra-loading-orbit{position:fixed;inset:0;width:100dvw;height:100dvh;z-index:2147483647;overflow:hidden;background:#07040f;opacity:1;visibility:visible}
+#astra-loading-orbit.done{display:none!important;opacity:0;visibility:hidden;pointer-events:none}
+#astra-loading-orbit .alo-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 42%;display:block;opacity:1;background:#07040f}
+#astra-loading-orbit .alo-orbit{position:absolute;left:50%;top:29.6%;width:min(74vw,330px);aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none}
+#astra-loading-orbit .alo-orbit svg{width:100%;height:100%;overflow:visible;animation:als-orbit-glow 3.2s ease-in-out infinite alternate}
+#astra-loading-orbit .alo-flow{stroke-dasharray:3 9;animation:alo-dash 1.1s linear infinite}
+@keyframes alo-dash{to{stroke-dashoffset:-48}}
+#astra-loading-orbit .alo-momo{position:absolute;left:0;top:0;width:40%;aspect-ratio:305/270;background:url("assets/ui/ui-momo-run.png") center/contain no-repeat;filter:saturate(1.5) contrast(1.12) drop-shadow(0 6px 16px rgba(120,80,255,.75));will-change:transform}
+#astra-loading-orbit .alo-text{position:absolute;left:0;right:0;bottom:max(64px,calc(env(safe-area-inset-bottom) + 40px));text-align:center;color:#e9e2ff;letter-spacing:.45em;text-indent:.45em;font-size:.9rem;font-weight:700;text-shadow:0 2px 12px rgba(0,0,0,.8);animation:alo-pulse 1.2s ease-in-out infinite}
+#astra-loading-orbit .alo-text i{font-style:normal;animation:alo-dot 1.2s ease-in-out infinite}
+#astra-loading-orbit .alo-text i:nth-child(2){animation-delay:.15s}#astra-loading-orbit .alo-text i:nth-child(3){animation-delay:.3s}
+@keyframes alo-pulse{0%,100%{opacity:.65;transform:translateY(0)}50%{opacity:1;transform:translateY(-2px)}}
+@keyframes alo-dot{0%,100%{opacity:.2}50%{opacity:1}}
+@media(min-width:761px){#astra-loading-orbit .alo-bg{left:50%;right:auto;width:min(30rem,100dvw);transform:translateX(-50%)}}
 /* U07 四人專屬記號 2026-12-26 蓮提供：成員切換按鈕右側小記號 */
 .pg-member-switch>button>img.fx-member-mark{width:1.85rem!important;height:1.85rem!important;object-fit:contain!important;background:transparent!important;flex:none;align-self:center;margin-right:.3rem;filter:drop-shadow(0 2px 6px rgba(0,0,0,.55))}
 @media(max-width:430px){.pg-member-switch>button>img.fx-member-mark{width:1.5rem!important;height:1.5rem!important;margin-right:.18rem}}
@@ -24991,7 +25000,7 @@ var ASSETS={
  U24:{file:"assets/ui/ui-avatar-frame-momo.png",size:"512x512 透明（原圖1179x1179白底去背縮至規格，墨墨眼睛小孔洞已修復）",ready:true,use:"墨墨特製圓形頭像框（星軌緞帶＋右下墨墨趴星星，特製版可由__astraSetAvatarFrame('momo')切換，不覆蓋節日自動框）"},
  U22:{file:"assets/ui/ui-banner-{dark,light}.png",size:"1170x303/1172x290 透明 x2（合圖1179x664切分白底去背，星軌環內奶油琺瑯保留）",ready:true,use:"公告/活動橫幅雙版（深藍玫瑰公告條/淺紫水晶活動條，文字程式疊加）"},
  U23:{file:"assets/ui/ui-momo-ink.png",size:"1024x723 透明（原圖1179x1179棋盤格底去背縮至1024）",ready:true,use:"墨墨墨滴吉祥物（星軌上睡覺，聊天搜尋空狀態；非星爪部賓士貓）"},
- U14:{file:"assets/ui/ui-loading-orbit.png",size:"1024x1024 透明（原圖1179x1179白底去背縮至規格，墨墨高光孔洞已修復）",ready:true,use:"載入介面星軌環動畫（墨墨沿星軌跑，星軌環搖擺旋轉＋上下律動，載入覆蓋層）"},
+ U14:{file:"assets/ui/ui-loading-orbit.png",size:"1024x1024 透明（原圖1179x1179白底去背縮至規格，墨墨高光孔洞已修復）",ready:true,use:"載入介面（星軌開場底圖＋墨墨沿橢圓星軌奔跑，U14原圖裁墨墨精靈ui-momo-run.png）"},
  U16:{file:"assets/ui/ui-header-management.png",size:"1176x285 透明",ready:true,use:"經營/行程表頭橫幅（文字程式疊加）"},
  U17:{file:"assets/ui/ui-achievement-gold.png",size:"512x512 透明",ready:true,use:"成就徽章・金/銀/銅級（成就解鎖卡金級、成就欄三級分級）"},
  U18:{file:"assets/ui/ui-dream-{moongate,streamer}.png",size:"1024x1024 + 766x377 透明",ready:true,use:"夢境入口月亮門＋星芒流光氣泡尾飾"},
@@ -25040,8 +25049,18 @@ function applyAssets(){
  if(ASSETS.U14&&ASSETS.U14.ready&&!window.__astraLoadingInit&&!document.getElementById("astra-loading-orbit")){
   window.__astraLoadingInit=true;
   var alo=document.createElement("div");alo.id="astra-loading-orbit";alo.setAttribute("role","status");alo.setAttribute("aria-label","載入中");
-  alo.innerHTML='<div class="alo-ring"></div><div class="alo-text">載入中</div>';document.body.appendChild(alo);
-  var aloDone=false;var aloHide=function(){if(aloDone&&!alo.parentNode)return;alo.classList.add("done");setTimeout(function(){if(alo.parentNode)alo.parentNode.removeChild(alo)},600);if(!aloDone){aloDone=true;window.dispatchEvent(new Event("astra-loading-done"))}};
+  alo.innerHTML='<img class="alo-bg" src="assets/inline/title-logo.webp" alt=""><div class="alo-orbit" aria-hidden="true"><svg viewBox="0 0 200 200"><g class="als-rot-rev"><circle cx="100" cy="100" r="74" fill="none" stroke="#a78bfa" stroke-width="1.2" stroke-dasharray="2 7" opacity=".55"/><circle cx="100" cy="26" r="2.6" fill="#e9e2ff"/></g><ellipse cx="100" cy="100" rx="90" ry="35" transform="rotate(-18 100 100)" fill="none" stroke="#d9ccff" stroke-width="1.7" opacity=".92"/><ellipse class="alo-flow" cx="100" cy="100" rx="90" ry="35" transform="rotate(-18 100 100)" fill="none" stroke="#ffffff" stroke-width="1.6" opacity=".7"/></svg><div class="alo-momo"></div></div><div class="alo-text">載入中<i>.</i><i>.</i><i>.</i></div>';document.body.appendChild(alo);
+  /* 墨墨沿橢圓星軌奔跑:位置=橢圓參數式(同SVG rx90 ry35 rotate-18),朝向翻面,步頻bob+前傾skew */
+  (function(){var momo=alo.querySelector(".alo-momo"),box=alo.querySelector(".alo-orbit");if(!momo||!box)return;var t0=performance.now(),rot=-18*Math.PI/180,cr=Math.cos(rot),sr=Math.sin(rot);
+   function frame(now){if(!alo.parentNode)return;var t=(now-t0)/1000,a=t*2.4; /* 一圈約2.6s */
+    var ex=Math.cos(a)*90,ey=Math.sin(a)*35,x=100+ex*cr-ey*sr,y=100+ex*sr+ey*cr;
+    var dx=-Math.sin(a)*90,dy=Math.cos(a)*35,vx=dx*cr-dy*sr;
+    var bob=Math.abs(Math.sin(t*11))*4.5,lean=Math.sin(t*11)*4,skew=Math.sin(t*11)*5;
+    var flip=vx>0?-1:1; /* 原圖面向左,向右跑翻面 */
+    momo.style.left=(x/2)+"%";momo.style.top=(y/2)+"%";momo.style.transform="translate(-50%,-88%) translateY("+(-bob)+"px) scaleX("+flip+") rotate("+(-lean*flip)+"deg) skewX("+(-skew*flip)+"deg)";
+    requestAnimationFrame(frame)}
+   requestAnimationFrame(frame)})();
+  var aloDone=false;var aloHide=function(){if(aloDone&&!alo.parentNode)return;alo.classList.add("done");if(alo.parentNode)alo.parentNode.removeChild(alo);if(!aloDone){aloDone=true;window.dispatchEvent(new Event("astra-loading-done"))}};
   window.__astraShowLoading=function(){if(!document.getElementById("astra-loading-orbit")){alo.classList.remove("done");document.body.appendChild(alo)}};
   window.__astraHideLoading=aloHide;
   if(document.readyState==="complete")setTimeout(aloHide,650);
