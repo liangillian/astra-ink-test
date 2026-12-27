@@ -1,0 +1,273 @@
+
+/* ASTRA:INK 劇情播放器 2026-12-27 重構
+   章節選擇（只顯示名稱/鎖定/進度）→ 獨立全屏播放器：
+   場景背景滿版 + 下方文字框 + 點擊推進（不堆疊）+ 選項銜接
+   + 歷史/自動/跳過已讀/進度保存 + 完成結算（觸發原完成列，
+   沿用原獎勵/解鎖/存檔邏輯，不改劇本與資料）。 */
+(function(){
+"use strict";
+var F=window.AstraStoryNewFlow; if(!F)return;
+var POS_KEY="astra-story-player-v1";
+var MEMBERS=["陸燼","白予澈","夏曜安","沈律衡"];
+var MARKS={"陸燼":"assets/ui/ui-mark-lujin.png","白予澈":"assets/ui/ui-mark-baiyuche.png","夏曜安":"assets/ui/ui-mark-xiayaoan.png","沈律衡":"assets/ui/ui-mark-shenluheng.png","裴靜嵐":"assets/group/standee-peijinglan.webp","唐小葵":"assets/group/standee-stylist.jpg","米米":"assets/group/standee-makeup.jpg","阿光":"assets/group/standee-photographer.jpg"};
+/* 場景對應：依劇本文關鍵字切換既有素材（地點+時段），無新增圖 */
+var SCENES=[
+ [/演唱會|場館|舞台|安可|應援|燈海|升降台/,"assets/ui/ui-bg-stage-portrait.jpg"],
+ [/Livehouse|樂團.*演出|後門.*巷/,"assets/scene/scene-004-livehouse.jpg"],
+ [/酒吧|吧台|二樓.*欄杆/,"assets/scene/scene-003-bar-two-floor.jpg"],
+ [/便利商店/,"assets/group/group-daily-convenience-fixed.jpg"],
+ [/舞蹈|練習室|鏡子前|排舞|編舞/,"assets/scene/comp-006-dance-practice.jpg"],
+ [/錄音室|混音室|編曲工作室/,"assets/scene/comp-005-recording-studio.jpg"],
+ [/化妝|後台/,"assets/scene/comp-008b-backstage-makeup-lounge.jpg"],
+ [/攝影棚|形象照/,"assets/scene/comp-009-studio.jpg"],
+ [/訪談|發布會|記者/,"assets/scene/comp-012-press-interview.jpg"],
+ [/董事長|裴靜嵐.*辦公室/,"assets/scene/comp-004-chair-office.jpg"],
+ [/公司|會議室|經紀部|辦公室/,"assets/scene/comp-002-management-office.jpg"],
+ [/公司大廳|大廳.*公司/,"assets/scene/comp-001-lobby.jpg"],
+ [/宿舍.*客廳|客廳.*宿舍|公共區/,"assets/scene/dorm-003-living-room.jpg"],
+ [/廚房|餐廳.*宿舍|做飯|洗碗/,"assets/scene/dorm-004-kitchen-dining.jpg"],
+ [/露台|天台/,"assets/scene/dorm-020-terrace-night.jpg"],
+ [/庭院|院子/,"assets/scene/dorm-008-courtyard.jpg"],
+ [/樓梯|玄關|走廊.*宿舍/,"assets/scene/dorm-009-staircase-hallway.jpg"],
+ [/經紀人辦公室|我的辦公室/,"assets/scene/dorm-010-manager-office.jpg"],
+ [/音樂工作室|創作室|寫歌.*房間/,"assets/scene/dorm-012-music-creation-room.jpg"],
+ [/遊戲室|打遊戲|遊戲機/,"assets/scene/dorm-013-media-game-room.jpg"],
+ [/陸燼.*房間|阿燼.*房間/,"assets/scene/dorm-014-lujin-suite.jpg"],
+ [/夏曜安.*房間/,"assets/scene/dorm-015-xiayaoan-suite.jpg"],
+ [/白予澈.*房間|白予澈.*客廳|會客室|茶具|鋼琴.*客廳/,"assets/scene/scene-005-baiyuche-living.jpg"],
+ [/沈律衡.*辦公室|沈律衡.*會議/,"assets/scene/scene-006-shenluheng-office.jpg"],
+ [/酒店|餐廳.*靠窗|訂位|宴會/,"assets/scene/hotel-002-jarden-lobby-main.jpg"],
+ [/咖啡/,"assets/scene/city-007-celoria-cafe-street-day.jpg"],
+ [/河畔|河邊|黃昏.*城市|夕陽.*練習室/,"assets/scene/city-002b-celoria-skyline-dusk.jpg"],
+ [/夜晚|夜色|深夜|晚上|散場/,"assets/scene/city-002c-celoria-skyline-night.jpg"],
+ [/宿舍/,"assets/scene/dorm-001-exterior-day.jpg"]
+];
+var CH_BG={ch00:"assets/ui/ui-bg-stage-portrait.jpg",ch01:"assets/scene/scene-004-livehouse.jpg",ch02:"assets/scene/scene-005-baiyuche-living.jpg",ch03:"assets/scene/comp-006-dance-practice.jpg",ch04:"assets/scene/hotel-002-jarden-lobby-main.jpg",ch05:"assets/scene/dorm-003-living-room.jpg"};
+function sceneFor(secId,text,prev){
+  for(var i=0;i<SCENES.length;i++)if(SCENES[i][0].test(text))return SCENES[i][1];
+  return prev||CH_BG[secId]||"assets/scene/city-002c-celoria-skyline-night.jpg";
+}
+function reader(){
+  var best=null,bestAt=-1;
+  for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);
+    if(k&&k.indexOf(F.READER_KEY)===0){try{var v=JSON.parse(localStorage.getItem(k));
+      if(v&&(v.updatedAt||0)>=bestAt){best=v;bestAt=v.updatedAt||0;}}catch(e){}}}
+  return best||{choices:{},sideRead:{}};
+}
+function mainRead(){
+  try{var p=JSON.parse(localStorage.getItem("astra-storynew-progress-v1")||"{}");
+    if(p&&Array.isArray(p.read))return p.read;}catch(e){}
+  if(window.AstraStoryProgress){try{var v=window.AstraStoryProgress.legacyView(localStorage);
+    if(v&&Array.isArray(v.read))return v.read;}catch(e){}}
+  return [];
+}
+function pos(){try{return JSON.parse(localStorage.getItem(POS_KEY)||"{}");}catch(e){return{};}}
+function savePos(secId,idx){var p=pos();p[secId]=idx;p.last=secId;
+  try{localStorage.setItem(POS_KEY,JSON.stringify(p));}catch(e){}}
+function titleOf(sec){var h=sec.querySelector("h2");return h?h.textContent.trim():sec.id;}
+function segments(sec){
+  var st=reader(),out=[],bg=CH_BG[sec.id]||null,lastSpeaker="";
+  [].slice.call(sec.children).forEach(function(el){
+    if(el.tagName==="H2"||el.classList.contains("sn-done-bar")||
+       el.classList.contains("sn-branch-hint"))return;
+    if(el.classList.contains("sn-choices")){
+      var gid=el.dataset.choiceGroup;
+      var opts=[].slice.call(el.querySelectorAll(".sn-choice-btn")).map(function(b){
+        return {key:b.dataset.choiceKey,text:b.textContent.trim(),btn:b};});
+      if(opts.length)out.push({type:"choice",gid:gid,opts:opts,bg:bg});
+      return;
+    }
+    if(el.tagName!=="P")return;
+    var br=el.dataset&&el.dataset.snBranch;
+    if(br){var m=/^(.+):([A-D](?:,[A-D])*)$/.exec(br);
+      if(m){var sel=st.choices&&st.choices[m[1]];
+        if(!sel||m[2].split(",").indexOf(sel.key)<0)return;}}
+    var text=(el.textContent||"").trim(); if(!text)return;
+    if(el.classList.contains("sn-seg-hidden")&&!br)return;
+    bg=sceneFor(sec.id,text,bg);
+    var kind="narration",speaker="";
+    var b=el.querySelector("b");
+    if(el.classList.contains("mono")){kind="inner";
+      text=text.replace(/^獨白[：:]\s*/,"");}
+    else if(b&&b.textContent.trim().length<=8){
+      speaker=b.textContent.trim().replace(/[：:]$/,"");
+      kind=speaker==="獨白"?"inner":"dialogue";
+      text=text.slice(b.textContent.length).replace(/^[：:]\s*/,"");
+      if(kind==="inner")speaker="";
+    }else if(/^[「『]/.test(text)){
+      kind="dialogue";speaker=lastSpeaker;
+    }else{
+      for(var i=0;i<MEMBERS.length;i++)
+        if(text.indexOf(MEMBERS[i])>=0)lastSpeaker=MEMBERS[i];
+    }
+    if(speaker&&MEMBERS.indexOf(speaker)>=0)lastSpeaker=speaker;
+    out.push({type:kind,speaker:speaker,text:text,bg:bg});
+  });
+  return out;
+}
+/* ---------- UI ---------- */
+var css=document.createElement("style");css.id="sn-player-css";
+css.textContent=
+"#sn-player-root{position:fixed;inset:0;z-index:9000;background:#07040f;color:#f4f1ff;font-family:system-ui,sans-serif}"+
+".snp-select{height:100dvh;overflow-y:auto;background:linear-gradient(rgba(7,4,15,.55),rgba(7,4,15,.92)),url(assets/ui/ui-bg-stage-portrait.jpg) center/cover;padding:calc(18px + env(safe-area-inset-top,0px)) 18px 40px;box-sizing:border-box}"+
+".snp-select h1{color:#e8c87a;font-size:26px;margin:8px 0 4px;letter-spacing:.06em}"+
+".snp-sub{color:#cfc4f5;margin:0 0 16px;font-size:14px}"+
+".snp-tabs{display:flex;gap:10px;margin:0 0 14px}"+
+".snp-tab{flex:1;padding:12px;border-radius:999px;border:1px solid rgba(232,200,122,.55);background:rgba(36,27,69,.85);color:#f4f1ff;font-size:16px;font-weight:700}"+
+".snp-tab.on{background:#e8c87a;color:#241b45}"+
+".snp-continue{display:block;width:100%;padding:14px;margin:0 0 14px;border-radius:14px;border:1px solid #e8c87a;background:rgba(58,42,107,.92);color:#ffe9a8;font-size:16px;font-weight:700}"+
+".snp-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:15px 16px;margin:0 0 10px;border-radius:14px;border:1px solid rgba(196,167,255,.35);background:rgba(20,14,40,.88);color:#f4f1ff;font-size:16px;box-sizing:border-box}"+
+".snp-row.locked{opacity:.55}.snp-row .t{flex:1;font-weight:700}"+
+".snp-row .s{color:#cfc4f5;font-size:13px}"+
+".snp-stage{position:absolute;inset:0;overflow:hidden}"+
+".snp-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .6s}"+
+".snp-shade{position:absolute;inset:0;background:linear-gradient(rgba(7,4,15,.25),transparent 35%,transparent 55%,rgba(7,4,15,.72))}"+
+".snp-standee{position:absolute;right:4vw;bottom:31dvh;height:38dvh;max-width:52vw;object-fit:contain;filter:drop-shadow(0 10px 24px rgba(0,0,0,.6));border-radius:14px}"+
+".snp-top{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:12px;right:12px;display:flex;gap:8px;align-items:center;z-index:3}"+
+".snp-top .ttl{flex:1;color:#ffe9a8;font-weight:700;text-shadow:0 2px 8px #000;font-size:15px}"+
+".snp-btn{padding:8px 13px;border-radius:999px;border:1px solid rgba(232,200,122,.6);background:rgba(20,14,40,.78);color:#f4f1ff;font-size:13px;font-weight:700}"+
+".snp-btn.on{background:#e8c87a;color:#241b45}"+
+".snp-box{position:absolute;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:3;background:rgba(16,10,34,.9);border:1px solid rgba(232,200,122,.55);border-radius:18px;padding:20px 20px 16px;min-height:24dvh;box-sizing:border-box;cursor:pointer}"+
+".snp-name{display:inline-block;background:#e8c87a;color:#241b45;font-weight:800;border-radius:999px;padding:3px 14px;margin:-34px 0 10px;font-size:15px}"+
+".snp-text{font-size:18px;line-height:1.85;white-space:pre-wrap}"+
+".snp-text.inner{color:#cfc4f5;font-style:italic}"+
+".snp-next{text-align:right;color:#e8c87a;font-size:13px;margin-top:8px;animation:snpPulse 1.2s infinite}"+
+"@keyframes snpPulse{50%{opacity:.35}}"+
+".snp-prog{position:absolute;top:calc(52px + env(safe-area-inset-top,0px));left:12px;right:12px;height:4px;background:rgba(255,255,255,.25);border-radius:99px;z-index:3}"+
+".snp-prog i{display:block;height:100%;background:#e8c87a;border-radius:99px;transition:width .3s}"+
+".snp-choices{position:absolute;left:18px;right:18px;bottom:36dvh;z-index:4;display:flex;flex-direction:column;gap:12px}"+
+".snp-choice{padding:16px;border-radius:14px;border:1px solid #e8c87a;background:rgba(36,27,69,.94);color:#f4f1ff;font-size:16px;font-weight:700;text-align:left}"+
+".snp-history{position:absolute;inset:0;z-index:5;background:rgba(7,4,15,.96);overflow-y:auto;padding:70px 22px 40px;box-sizing:border-box}"+
+".snp-history p{line-height:1.9;color:#e9e2ff}.snp-history .who{color:#e8c87a;font-weight:800}"+
+".snp-end{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:rgba(7,4,15,.82);padding:24px;text-align:center}"+
+".snp-end h2{color:#e8c87a;margin:0}.snp-end button{min-width:220px;padding:14px;border-radius:999px;border:1px solid #e8c87a;background:#3a2a6b;color:#ffe9a8;font-size:16px;font-weight:700}";
+document.head.appendChild(css);
+var root=document.createElement("div");root.id="sn-player-root";
+document.body.appendChild(root);
+var main=document.querySelector("main"); if(main)main.style.display="none";
+var tab="main",cur=null,segs=[],idx=0,autoTimer=null,auto=false;
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){
+  return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function chapterList(){
+  var read=mainRead(),st=reader(),p=pos();
+  var ids=tab==="main"?F.CHAPTERS:F.SIDES;
+  var rows=ids.map(function(id){
+    var sec=document.getElementById(id); if(!sec)return"";
+    var done=tab==="main"?read.indexOf(id)>=0:!!(st.sideRead&&st.sideRead[id]);
+    var open=done||(tab==="main"?F.chapterUnlocked(id,read)
+      :F.sideUnlocked(id,read,st.sideRead||{},{affinity:F.affinityFromSave(localStorage)}));
+    var at=p[id]||0,state=done?"✓ 已讀完":(!open?"🔒 未解鎖":(at>0?"讀到第 "+(at+1)+" 段":"未讀"));
+    return '<button class="snp-row'+(open?"":" locked")+'" data-id="'+id+'" '+(open?"":"disabled")+'>'+
+      '<span class="t">'+esc(titleOf(sec))+'</span><span class="s">'+state+"</span></button>";
+  }).join("");
+  var last=p.last,cont="";
+  if(last&&document.getElementById(last)){
+    var lsec=document.getElementById(last);
+    cont='<button class="snp-continue" id="snp-cont">▶ 繼續閱讀・'+esc(titleOf(lsec))+"</button>";
+  }
+  root.innerHTML='<div class="snp-select"><h1>FIRST ORBIT</h1>'+
+    '<p class="snp-sub">從招募開始，一步一步陪他們走到出道舞台。</p>'+cont+
+    '<div class="snp-tabs"><button class="snp-tab'+(tab==="main"?" on":"")+'" data-tab="main">主線故事</button>'+
+    '<button class="snp-tab'+(tab==="side"?" on":"")+'" data-tab="side">支線故事</button></div>'+rows+"</div>";
+  root.querySelectorAll(".snp-tab").forEach(function(b){
+    b.onclick=function(){tab=b.dataset.tab;chapterList();};});
+  root.querySelectorAll(".snp-row:not(.locked)").forEach(function(b){
+    b.onclick=function(){openChapter(b.dataset.id);};});
+  var c=document.getElementById("snp-cont");
+  if(c)c.onclick=function(){openChapter(last,true);};
+}
+function openChapter(id,resume){
+  cur=document.getElementById(id); if(!cur)return;
+  segs=segments(cur);
+  var p=pos(); idx=resume?Math.min(p[id]||0,Math.max(segs.length-1,0)):0;
+  if(!resume&&p[id]>0)idx=Math.min(p[id],Math.max(segs.length-1,0));
+  render();
+}
+function stopAuto(){auto=false;clearInterval(autoTimer);autoTimer=null;}
+function render(){
+  stopAutoKeep();
+  if(idx>=segs.length)return finish();
+  var s=segs[idx]; savePos(cur.id,idx);
+  var standee=s.speaker&&MARKS[s.speaker]?
+    '<img class="snp-standee" src="'+MARKS[s.speaker]+'" alt="">':"";
+  var name=s.type==="dialogue"&&s.speaker?
+    '<div><span class="snp-name">'+esc(s.speaker)+"</span></div>":
+    (s.type==="inner"?'<div><span class="snp-name">內心</span></div>':"");
+  var body=s.type==="choice"?
+    '<div class="snp-text">這一刻，你決定——</div>':
+    '<div class="snp-text'+(s.type==="inner"?" inner":"")+'">'+esc(s.text)+"</div>";
+  var choices=s.type==="choice"?'<div class="snp-choices">'+s.opts.map(function(o,i){
+    return '<button class="snp-choice" data-i="'+i+'">'+esc(o.text)+"</button>";
+  }).join("")+"</div>":"";
+  root.innerHTML='<div class="snp-stage">'+
+    '<img class="snp-bg" src="'+(s.bg||CH_BG[cur.id]||"assets/scene/city-002c-celoria-skyline-night.jpg")+'" alt="">'+
+    '<div class="snp-shade"></div>'+standee+
+    '<div class="snp-top"><button class="snp-btn" id="snp-back">← 章節</button>'+
+    '<span class="ttl">'+esc(titleOf(cur))+"</span>"+
+    '<button class="snp-btn" id="snp-hist">回顧</button>'+
+    '<button class="snp-btn'+(auto?" on":"")+'" id="snp-auto">自動</button>'+
+    '<button class="snp-btn" id="snp-skip">跳過已讀</button></div>'+
+    '<div class="snp-prog"><i style="width:'+Math.round((idx+1)/segs.length*100)+'%"></i></div>'+
+    choices+
+    '<div class="snp-box" id="snp-box">'+name+body+
+    (s.type==="choice"?"":'<div class="snp-next">點擊繼續 ▾ '+(idx+1)+" / "+segs.length+"</div>")+
+    "</div></div>";
+  document.getElementById("snp-back").onclick=function(e){e.stopPropagation();stopAuto();chapterList();};
+  document.getElementById("snp-hist").onclick=function(e){e.stopPropagation();history();};
+  document.getElementById("snp-auto").onclick=function(e){e.stopPropagation();toggleAuto();};
+  document.getElementById("snp-skip").onclick=function(e){e.stopPropagation();skipRead();};
+  root.querySelectorAll(".snp-choice").forEach(function(b){
+    b.onclick=function(e){e.stopPropagation();
+      var o=s.opts[+b.dataset.i];
+      if(o.btn)o.btn.click(); /* 原選項邏輯：記錄+好感+分支 */
+      segs=segments(cur); idx++; render();};});
+  document.getElementById("snp-box").onclick=function(){
+    if(s.type==="choice")return; idx++; render();};
+  if(auto)startAuto();
+}
+function stopAutoKeep(){clearInterval(autoTimer);autoTimer=null;}
+function startAuto(){stopAutoKeep();
+  autoTimer=setInterval(function(){
+    if(segs[idx]&&segs[idx].type==="choice"){stopAuto();render();return;}
+    idx++;render();},2600);}
+function toggleAuto(){auto=!auto;render();}
+function skipRead(){
+  var read=mainRead(),st=reader();
+  var done=F.CHAPTERS.indexOf(cur.id)>=0?read.indexOf(cur.id)>=0:!!(st.sideRead&&st.sideRead[cur.id]);
+  if(done){idx=segs.length-1;render();}
+  else{var p=pos();var target=Math.max(idx,(p[cur.id]||0));
+    idx=Math.min(target,segs.length-1);render();}
+}
+function history(){
+  var html=segs.slice(0,idx+1).filter(function(s){return s.type!=="choice";})
+    .map(function(s){return "<p>"+(s.speaker?'<span class="who">'+esc(s.speaker)+"：</span>":"")+
+      esc(s.text)+"</p>";}).join("");
+  var d=document.createElement("div");d.className="snp-history";
+  d.innerHTML='<button class="snp-btn" id="snp-hclose">← 返回劇情</button>'+html;
+  root.firstChild.appendChild(d);
+  d.querySelector("#snp-hclose").onclick=function(){d.remove();};
+}
+function finish(){
+  stopAuto(); savePos(cur.id,0);
+  var btn=cur.querySelector(".sn-done-btn");
+  var already=btn&&btn.disabled;
+  if(btn&&!btn.disabled)btn.click(); /* 原結算：已讀/獎勵/解鎖/記憶 */
+  var isMain=F.CHAPTERS.indexOf(cur.id)>=0;
+  var ni=isMain?F.CHAPTERS.indexOf(cur.id)+1:-1;
+  var next=ni>0&&ni<F.CHAPTERS.length?F.CHAPTERS[ni]:null;
+  var nextOpen=next&&F.chapterUnlocked(next,mainRead());
+  root.innerHTML='<div class="snp-stage"><img class="snp-bg" src="'+
+    (CH_BG[cur.id]||"assets/ui/ui-bg-stage-portrait.jpg")+'" alt="">'+
+    '<div class="snp-end"><h2>'+esc(titleOf(cur))+'・讀完</h2>'+
+    "<p>"+(already?"這一章已經讀完了。":"進度與獎勵已結算，下一章已展開。")+"</p>"+
+    (nextOpen?'<button id="snp-next">下一章 →</button>':"")+
+    '<button id="snp-list">回到章節選擇</button></div></div>';
+  var nb=document.getElementById("snp-next");
+  if(nb)nb.onclick=function(){openChapter(next);};
+  document.getElementById("snp-list").onclick=chapterList;
+}
+window.AstraStoryPlayer={open:openChapter,list:chapterList,
+  segments:function(id){return segments(document.getElementById(id));},
+  sceneFor:sceneFor};
+chapterList();
+})();
