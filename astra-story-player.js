@@ -10,7 +10,7 @@ var F=window.AstraStoryNewFlow; if(!F)return;
 var POS_KEY="astra-story-player-v1";
 var MEMBERS=["陸燼","白予澈","夏曜安","沈律衡"];
 /* 去背立繪：四人預設+表情(happy/angry/shy/tired)，NPC單張 */
-var CAST={"陸燼":"lujin","白予澈":"baiyuche","夏曜安":"xiayaoan","沈律衡":"shenluheng","裴靜嵐":"peijinglan","唐小葵":"tangxiaokui","米米":"mimi","阿光":"aguang","江春佐":"jiangchunzuo","韓翔真":"hanxiangzhen","顧蓮司":"guliansi","程燦":"chengcan","唐晴翔":"tangqingxiang","姜綾人":"jianglingren","羅予澈":"luoyuche","葉知夏":"yezhixia","許承陽":"xuchengyang"};
+var CAST={"陸燼":"lujin","白予澈":"baiyuche","夏曜安":"xiayaoan","沈律衡":"shenluheng","裴靜嵐":"peijinglan","唐小葵":"tangxiaokui","米米":"mimi","阿光":"aguang","江春佐":"jiangchunzuo","韓翔真":"hanxiangzhen","顧蓮司":"guliansi","程燦":"chengcan","唐晴翔":"tangqingxiang","姜綾人":"jianglingren","羅予澈":"luoyuche","葉辰星":"yechenxing","許承陽":"xuchengyang","林知夏":"linzhixia"};
 var NAMES=Object.keys(CAST);
 function standeeSrc(name,expr){
   var c=CAST[name]; if(!c)return "";
@@ -58,9 +58,29 @@ var SCENES=[
  [/宿舍/,"assets/scene/dorm-001-exterior-day.jpg"]
 ];
 var CG_CH00="assets/cg/cg-001-prologue-reserved-seat.jpg"; /* CG-001 序章留座（蓮2026-12-27傳入）16:9完整呈現不裁切 */
-var CH_BG={ch00:CG_CH00,ch01:"assets/scene/scene-004-livehouse.jpg",ch02:"assets/scene/scene-005-baiyuche-living.jpg",ch03:"assets/scene/comp-006-dance-practice.jpg",ch04:"assets/scene/hotel-002-jarden-lobby-main.jpg",ch05:"assets/scene/dorm-003-living-room.jpg"};
-function sceneFor(secId,text,prev){
+var CH_BG={ch00:CG_CH00,ch01:"assets/scene/scene-004-livehouse.jpg",ch02:"assets/cg/cg-009-baiyuche-visit.jpg",ch03:"assets/scene/comp-006-dance-practice.jpg",ch04:"assets/cg/cg-002-first-dinner.jpg",ch05:"assets/cg/cg-003-dorm-meeting.jpg",ch09:"assets/cg/cg-007-studio-daily.jpg",ch10:"assets/cg/cg-004-debut-eve-dinner.jpg",ch11:"assets/cg/cg-005-debut-stage.jpg",ch12:"assets/cg/cg-006-backstage.jpg"};
+/* 蓮2026-12-27晚傳入CG接入對應章節段落：[章,起段,訖段,觸發字,null=段落範圍] */
+var CG_RULES=[
+ ["ch01",112,999,null,"assets/cg/cg-008b-bar-promise-close.jpg"],
+ ["ch01",61,111,null,"assets/cg/cg-008-bar-promise.jpg"],
+ ["ch02",10,999,null,"assets/cg/cg-009-baiyuche-visit.jpg"],
+ ["ch04",8,999,null,"assets/cg/cg-002-first-dinner.jpg"],
+ ["ch05",19,35,null,"assets/cg/cg-010-group-name-meeting.jpg"],
+ ["ch05",10,18,null,"assets/cg/cg-003b-dorm-meeting-alt.jpg"],
+ ["ch05",0,9,null,"assets/cg/cg-003-dorm-meeting.jpg"],
+ ["ch09",13,999,null,"assets/cg/cg-007-studio-daily.jpg"],
+ ["ch10",33,37,null,"assets/cg/cg-011-terrace-night.jpg"],
+ ["ch10",24,32,null,"assets/cg/cg-004-debut-eve-dinner.jpg"],
+ ["ch11",24,29,null,"assets/cg/cg-006-backstage.jpg"],
+ ["ch11",19,23,null,"assets/cg/cg-005b-debut-stage-alt.jpg"],
+ ["ch11",14,18,null,"assets/cg/cg-005-debut-stage.jpg"],
+ ["ch12",31,33,null,"assets/cg/cg-006-backstage.jpg"],
+ [null,0,999,/露台上夜風|露台.*星空|星空.*露台/,"assets/cg/cg-011-terrace-night.jpg"]
+];
+function sceneFor(secId,text,prev,idx){
   if(secId==="ch00")return CG_CH00; /* 序章全程留座CG演出 */
+  for(var j=0;j<CG_RULES.length;j++){var r=CG_RULES[j];
+    if((!r[0]||r[0]===secId)&&(idx==null||(idx>=r[1]&&idx<=r[2]))&&(!r[3]||r[3].test(text)))return r[4];}
   for(var i=0;i<SCENES.length;i++)if(SCENES[i][0].test(text))return SCENES[i][1];
   return prev||CH_BG[secId]||"assets/scene/city-002c-celoria-skyline-night.jpg";
 }
@@ -101,7 +121,7 @@ function segments(sec){
         if(!sel||m[2].split(",").indexOf(sel.key)<0)return;}}
     var text=(el.textContent||"").trim(); if(!text)return;
     if(el.classList.contains("sn-seg-hidden")&&!br)return;
-    bg=sceneFor(sec.id,text,bg);
+    bg=sceneFor(sec.id,text,bg,out.length);
     var kind="narration",speaker="";
     var b=el.querySelector("b");
     if(el.classList.contains("mono")){kind="inner";
@@ -231,7 +251,7 @@ function render(){
   stopAutoKeep();
   if(idx>=segs.length)return finish();
   var s=segs[idx]; savePos(cur.id,idx);
-  var isCg=(s.bg===CG_CH00);
+  var isCg=!!(s.bg&&s.bg.indexOf("assets/cg/")===0);
   var castNames=isCg?[]:(s.cast&&s.cast.length?s.cast:(s.speaker&&CAST[s.speaker]?[s.speaker]:[])); /* CG已有四人與留座視角，不疊立繪 */
   var standee=castNames.length?'<div class="snp-cast" data-n="'+castNames.length+'">'+
     castNames.map(function(n){
@@ -250,7 +270,7 @@ function render(){
   root.innerHTML='<div class="snp-stage'+(isCg?" cg":"")+'">'+
     '<img class="snp-bgfill" src="'+(s.bg||CH_BG[cur.id]||"assets/scene/city-002c-celoria-skyline-night.jpg")+'" alt="">'+
     '<img class="snp-bg'+(isCg?" cg":"")+'" onload="if(this.naturalHeight>this.naturalWidth)this.classList.add(\'portrait\')" src="'+(s.bg||CH_BG[cur.id]||"assets/scene/city-002c-celoria-skyline-night.jpg")+'" alt="">'+
-    (isCg?'<img class="snp-cg-reflect" src="'+CG_CH00+'" alt="">':"")+
+    (isCg?'<img class="snp-cg-reflect" src="'+s.bg+'" alt="">':"")+
     '<div class="snp-shade"></div>'+standee+
     '<div class="snp-top"><button class="snp-btn" id="snp-back">← 章節</button>'+
     '<span class="ttl">'+esc(titleOf(cur))+"</span>"+
@@ -306,7 +326,7 @@ function finish(){
   var ni=isMain?F.CHAPTERS.indexOf(cur.id)+1:-1;
   var next=ni>0&&ni<F.CHAPTERS.length?F.CHAPTERS[ni]:null;
   var nextOpen=next&&F.chapterUnlocked(next,mainRead());
-  root.innerHTML='<div class="snp-stage'+(CH_BG[cur.id]===CG_CH00?" cg":"")+'"><img class="snp-bg'+(CH_BG[cur.id]===CG_CH00?" cg":"")+'" src="'+
+  root.innerHTML='<div class="snp-stage'+((CH_BG[cur.id]||"").indexOf("assets/cg/")===0?" cg":"")+'"><img class="snp-bg'+((CH_BG[cur.id]||"").indexOf("assets/cg/")===0?" cg":"")+'" src="'+
     (CH_BG[cur.id]||"assets/ui/ui-bg-stage-portrait.jpg")+'" alt="">'+
     '<div class="snp-end"><h2>'+esc(titleOf(cur))+'・讀完</h2>'+
     "<p>"+(already?"這一章已經讀完了。":"進度與獎勵已結算，下一章已展開。")+"</p>"+
