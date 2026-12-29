@@ -1,4 +1,4 @@
-/* ASTRA:INK 增量整合層 20261229b（20261229a 線上回歸 P1 修正）
+/* ASTRA:INK 增量整合層 20261229c（20261229b 線上回歸 P1/P2 修正）
    基底 work/index.html 完整遊戲 + snapshot-20261229-1832/盤點-20261229.md 定案。
    只改呈現層（CSS/JS 注入）：不改核心玩法、機制、劇情、數值、資料、功能；
    已刪小遊戲/多餘卡池只隱藏呈現入口，程式與資料保留、可回復。
@@ -6,7 +6,7 @@
 (function () {
   "use strict";
   if (window.__astraIntegrate20261229) return;
-  window.__astraIntegrate20261229 = "20261229b";
+  window.__astraIntegrate20261229 = "20261229c";
 
   var css = [
     ":root{--astra-bgm-h:34px;--astra-frame:rgba(5,7,14,.76)}",
@@ -83,10 +83,15 @@
     "html body header.pt-safe{margin-top:calc(var(--astra-bgm-h) + 32px)!important}",
     "html.astra-bgm-hide body header.pt-safe{margin-top:32px!important}",
     "html body header.pt-safe:has(div[role='dialog'][aria-label='背景音設定']){display:flex!important;visibility:hidden!important}",
-    "html body header.pt-safe div[role='dialog'][aria-label='背景音設定']{position:fixed!important;visibility:visible!important;bottom:12px!important;",
+    "html body header.pt-safe div[role='dialog'][aria-label='背景音設定']:not(#astra-main-home):not(#astra-chat){position:fixed!important;visibility:visible!important;bottom:12px!important;",
     "top:calc(var(--astra-bgm-h) + 36px)!important;right:12px!important;left:auto!important;",
     "width:min(18rem,calc(100vw - 24px))!important;max-width:calc(100vw - 24px)!important;height:auto!important;",
-    "max-height:calc(100dvh - var(--astra-bgm-h) - 52px)!important;z-index:2147482100!important;box-sizing:border-box!important}",
+    "max-height:calc(100dvh - var(--astra-bgm-h) - 48px)!important;z-index:2147482100!important;box-sizing:border-box!important;",
+    "margin:0!important;overflow-y:auto!important;overscroll-behavior:contain!important;padding-bottom:18px!important;",
+    "scrollbar-width:thin!important;scrollbar-color:rgba(230,211,163,.65) rgba(5,7,14,.4)!important}",
+    "html body header.pt-safe div[role='dialog'][aria-label='背景音設定']::-webkit-scrollbar{width:6px}",
+    "html body header.pt-safe div[role='dialog'][aria-label='背景音設定']::-webkit-scrollbar-thumb{",
+    "background:rgba(230,211,163,.65);border-radius:3px}",
     ".astra-bgm-close{position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:50%;",
     "border:1px solid rgba(220,224,238,.45);background:rgba(5,7,14,.85);color:#f4f1ff;font-size:16px;",
     "line-height:1;cursor:pointer;z-index:2}",
@@ -342,7 +347,7 @@
   }
 
 
-  /* ---------- 20261229b：第一章鎖定攔截（恢復既有規則，不改抽卡邏輯） ---------- */
+  /* ---------- 20261229b/c：第一章鎖定攔截（恢復既有規則，不改抽卡邏輯） ---------- */
   function readJSONB(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } }
   function ch1DoneB() {
     var fo = readJSONB("astra-first-orbit-v1");
@@ -365,33 +370,52 @@
     return false;
   }
   var pendingLimitedAt = 0;
+  /* 主頁六入口中應鎖者（與 auditfix LOCK_MH／onboarding LOCKED 同一組）：
+     探索 map／訊息 chat／抽卡 gacha／行程 missions／收藏 collect；
+     音樂作品 music 無鎖徽章，不攔截。活動橫幅同抽卡。 */
+  var LOCK_MH_C = { map: "探索", chat: "訊息", gacha: "抽卡",
+    missions: "行程", collect: "收藏" };
   window.addEventListener("click", function (e) {
     var t = e.target;
     if (!t || !t.closest) return;
+    if (t.closest("#astra-lock-modal")) return;
     var banner = t.closest(".mh-event");
-    var six = banner ? null : t.closest('#astra-main-home .mh-six [data-mh="gacha"]');
-    if (!banner && !six) return;
+    var six = banner ? null : t.closest("#astra-main-home .mh-six [data-mh]");
+    var id = banner ? "gacha" : (six ? six.getAttribute("data-mh") : null);
+    if (!id || !LOCK_MH_C[id]) return;
     var done = false;
     try { done = ch1DoneB(); } catch (err) { done = false; }
     if (done) {
       if (banner) pendingLimitedAt = Date.now();
       return;
     }
-    /* 未完成第一章（或無法判定）：fail-closed，走左導覽同一鎖定提示，不進抽卡本體 */
+    /* 未完成第一章（或無法判定）：fail-closed，window capture 先於基底
+       導航 handler 攔截，背景留主頁，跳與左導覽同一置中鎖定彈窗
+       （同 id／卡片／文案／按鈕，不合成點擊導覽以免背景導航穿透）。 */
     e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
-    var nav = document.querySelector('.ly-nav button[data-cat="gacha"]');
-    if (nav) { nav.click(); return; }
+    var name = LOCK_MH_C[id];
     var old = document.getElementById("astra-lock-modal");
     if (old) old.remove();
     var m = document.createElement("div");
     m.id = "astra-lock-modal"; m.setAttribute("role", "dialog");
-    m.setAttribute("aria-modal", "true"); m.setAttribute("aria-label", "抽卡完成第一章後開放");
+    m.setAttribute("aria-modal", "true");
+    m.setAttribute("aria-label", name + "完成第一章後開放");
     m.innerHTML = '<div class="alm-card"><div aria-hidden="true" style="font-size:1.6rem">🔒</div>' +
       "<h2>完成第一章後開放</h2>" +
-      "<p>「抽卡」還沒打開。先去故事頁把第一章讀完，再回來看看。</p>" +
-      '<div class="alm-row"><button type="button" class="alm-close">知道了</button></div></div>';
+      "<p>「" + name + "」還沒打開。先去故事頁把第一章讀完，再回來看看。</p>" +
+      '<div class="alm-row"><button type="button" class="alm-close">知道了</button>' +
+      '<button type="button" class="alm-go">去讀主線</button></div></div>';
     document.body.appendChild(m);
+    m.addEventListener("click", function (ev) { if (ev.target === m) m.remove(); });
     m.querySelector(".alm-close").addEventListener("click", function () { m.remove(); });
+    m.querySelector(".alm-go").addEventListener("click", function () {
+      m.remove();
+      var read = [];
+      var pr = readJSONB("astra-storynew-progress-v1");
+      if (pr && Array.isArray(pr.read)) read = pr.read;
+      location.href = "story-new.html#" + (read.indexOf("ch00") >= 0 ? "ch01" : "ch00");
+    });
+    m.querySelector(".alm-go").focus();
   }, true);
 
   /* BGM sheet 關閉鈕 + Esc：走既有背景音設定開關，不改播放邏輯 */
