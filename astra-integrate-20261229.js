@@ -1,0 +1,298 @@
+/* ASTRA:INK 增量整合層 20261229（任務A，未部署）
+   基底 work/index.html 完整遊戲 + snapshot-20261229-1832/盤點-20261229.md 定案。
+   只改呈現層（CSS/JS 注入）：不改核心玩法、機制、劇情、數值、資料、功能；
+   已刪小遊戲/多餘卡池只隱藏呈現入口，程式與資料保留、可回復。
+   未定案保留現有（公司部門映射、卡牌升級、ia/au 主畫面方向不動）。 */
+(function () {
+  "use strict";
+  if (window.__astraIntegrate20261229) return;
+  window.__astraIntegrate20261229 = "20261229";
+
+  var css = [
+    ":root{--astra-bgm-h:34px;--astra-frame:rgba(5,7,14,.76)}",
+    /* ---- BGM 置頂一行，不浮內容：全寬條，內容整體下移預留 ---- */
+    "#astra-bgm-topbar{position:fixed;top:0;left:0;right:0;height:calc(var(--astra-bgm-h) + env(safe-area-inset-top,0px));",
+    "padding-top:env(safe-area-inset-top,0px);z-index:2147482000;display:flex;align-items:center;gap:8px;",
+    "padding-left:14px;padding-right:14px;box-sizing:border-box;background:rgba(5,7,14,.94);",
+    "border-bottom:1px solid rgba(220,224,238,.18);color:#e9e2d0;font-size:12px;letter-spacing:.08em;",
+    "white-space:nowrap;overflow:hidden;cursor:pointer}",
+    "#astra-bgm-topbar .ab-note{color:#e6d3a3}",
+    "#astra-bgm-topbar .ab-label{overflow:hidden;text-overflow:ellipsis;flex:1}",
+    "#astra-bgm-topbar .ab-state{color:#a99f88;font-size:11px}",
+    "html.astra-bgm-hide #astra-bgm-topbar{display:none}",
+    /* 預留高度：測試條、主頁 HUD、功能頁 header、收藏 sheet 一起下移，不被壓 */
+    "body{padding-top:var(--astra-bgm-h)}",
+    "html.astra-bgm-hide body{padding-top:0}",
+    "#astra-test-banner,.astra-test-banner{top:var(--astra-bgm-h)!important}",
+    "html.astra-bgm-hide #astra-test-banner,html.astra-bgm-hide .astra-test-banner{top:0!important}",
+    "#astra-main-home.ai-orbit-home .mh-topbar{top:calc(env(safe-area-inset-top,0px) + var(--astra-bgm-h) + 40px)!important}",
+    ".ly-sheet-wrap{top:calc(var(--astra-bgm-h) + 30px)!important;height:calc(100dvh - var(--astra-bgm-h) - 30px)!important}",
+    /* 舊浮動音樂膠囊退場，改由置頂條呈現（點擊仍走既有按鈕） */
+    ".ai-home-music{opacity:0!important;pointer-events:none!important}",
+    /* ---- 框加深不透明 .76、背景延續不全黑 ---- */
+    "html,body{background-color:#0c1120!important}",
+    "main article,main section[class*='rounded-'],main div[class*='rounded-3xl'],main div[class*='rounded-2xl'],",
+    ".ly-item,#astra-chat .chat-bubble,.mom-card{background-color:var(--astra-frame)!important}",
+    "main{background-image:linear-gradient(180deg,transparent,rgba(12,17,32,.84))!important}",
+    /* ---- 回憶膠片書房：漸層壓暗保可讀，膠片列半透明透背景 ---- */
+    "body .ly-sheet{background-image:linear-gradient(180deg,rgba(5,7,14,.42),rgba(5,7,14,.82)),url('assets/ui-frame/bg-film-room.webp')!important;",
+    "background-size:cover!important;background-position:center!important}",
+    /* ---- 收藏星軌五類節點 ---- */
+    "#astra-collect-orbit{display:flex;justify-content:space-between;align-items:flex-end;",
+    "margin:6px 10px 14px;padding:10px 6px 4px;border-bottom:1px solid rgba(220,224,238,.16)}",
+    "#astra-collect-orbit button{background:none;border:0;color:#a99f88;font:inherit;font-size:12px;",
+    "letter-spacing:.14em;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;padding:4px 2px}",
+    "#astra-collect-orbit button i{width:9px;height:9px;transform:rotate(45deg);display:block;",
+    "border:1px solid rgba(230,211,163,.65);background:rgba(5,7,14,.76)}",
+    "#astra-collect-orbit button.on{color:#fff}",
+    "#astra-collect-orbit button.on i{background:#e6d3a3;box-shadow:0 0 10px rgba(230,211,163,.8)}",
+    "#astra-collect-orbit button:nth-child(1),#astra-collect-orbit button:nth-child(5){transform:translateY(-14px)}",
+    "#astra-collect-orbit button:nth-child(2),#astra-collect-orbit button:nth-child(4){transform:translateY(-6px)}",
+    /* ---- 卡冊未獲得反黑＋鎖＋？？？，不能點 ---- */
+    ".astra-card-locked{position:relative!important;pointer-events:none!important}",
+    ".astra-card-locked img{filter:grayscale(1) brightness(.14) blur(2px)!important}",
+    ".astra-card-locked::after{content:'🔒 ？？？';position:absolute;inset:0;display:flex;",
+    "align-items:center;justify-content:center;color:#d9d0ba;font-size:15px;letter-spacing:.2em;",
+    "background:rgba(3,4,9,.35);z-index:3}",
+    /* ---- 故事篇章橫幅透明融入 ---- */
+    ".astra-story-banner-soft{opacity:.55!important;filter:saturate(.75) brightness(.9);",
+    "-webkit-mask-image:linear-gradient(180deg,transparent,#000 18%,#000 82%,transparent);",
+    "mask-image:linear-gradient(180deg,transparent,#000 18%,#000 82%,transparent)}",
+    /* ---- 行程領完反灰 ---- */
+    ".astra-claimed-grey{filter:grayscale(.9);opacity:.55}",
+    ".astra-claimed-grey button{background:rgba(90,94,108,.5)!important;color:#c9ccd6!important;",
+    "border-color:rgba(180,186,205,.35)!important;pointer-events:none}",
+    /* ---- 抽卡星門：黑銀星軌橢圓環＋金光縫（取代紫水晶拱門呈現） ---- */
+    ".astra-stargate-rings{position:absolute;left:50%;top:42%;width:min(72vw,340px);aspect-ratio:1;",
+    "transform:translate(-50%,-50%);pointer-events:none;z-index:2}",
+    ".astra-stargate-rings i{position:absolute;inset:0;border-radius:50%;display:block;",
+    "border:1px solid rgba(220,224,238,.75);transform:rotateX(62deg);animation:astra-ring 14s linear infinite}",
+    ".astra-stargate-rings i:nth-child(2){inset:9%;border-color:rgba(230,211,163,.85);animation-direction:reverse}",
+    ".astra-stargate-rings i:nth-child(3){inset:-7%;border-style:dashed;border-color:rgba(220,224,238,.4)}",
+    ".astra-stargate-rings b{position:absolute;left:50%;top:8%;bottom:8%;width:3px;transform:translateX(-50%);",
+    "background:linear-gradient(180deg,transparent,#ffe9b0,transparent);box-shadow:0 0 26px 6px rgba(255,217,138,.65)}",
+    "@keyframes astra-ring{to{transform:rotateX(62deg) rotate(360deg)}}",
+    /* ---- 人物地板基準：人物圖腳底沉到對話框後，不懸空不踩框 ---- */
+    ".astra-floor-actor{bottom:-6%!important;align-self:flex-end}",
+    "img.astra-floor-actor{object-position:50% 100%!important}",
+    /* 已刪小遊戲／多餘卡池入口隱藏（程式保留） */
+    ".astra-hidden-entry{display:none!important}",
+    "@media (prefers-reduced-motion:reduce){.astra-stargate-rings i{animation:none}}"
+  ].join("\n");
+  var style = document.createElement("style");
+  style.id = "astra-integrate-20261229";
+  style.textContent = css;
+  document.head.appendChild(style);
+
+  /* ---------- BGM 置頂條：只呈現既有播放狀態，點擊委派既有按鈕 ---------- */
+  var bar = document.createElement("div");
+  bar.id = "astra-bgm-topbar";
+  bar.setAttribute("role", "button");
+  bar.setAttribute("aria-label", "背景音樂");
+  bar.innerHTML = '<span class="ab-note">♪</span><span class="ab-label">BGM</span><span class="ab-state"></span>';
+  document.body.appendChild(bar);
+  var labelEl = bar.querySelector(".ab-label"), stateEl = bar.querySelector(".ab-state");
+
+  function bgmLabel() {
+    var cap = document.querySelector(".ai-home-music");
+    if (cap) { var ct = cap.textContent.trim().replace(/^[♪▶❚\s]+/, "");
+      if (ct.length > 2) return ct; }
+    var audios = [].slice.call(document.querySelectorAll("audio"));
+    var playing = audios.filter(function (a) { return !a.paused && a.src; })[0];
+    if (playing) {
+      var f = playing.src.split("/").pop().replace(/\.mp3.*$/, "");
+      if (f === "bgm-starry-night") return "BGM1・星夜輕音樂";
+      if (f === "bgm-starry-night-2") return "BGM2・星夜輕音樂 2";
+      return f;
+    }
+    return "BGM1・主畫面背景音樂";
+  }
+  function refreshBar() {
+    /* 全屏場景不佔一行：載入、登入、劇情播放器、抽卡演出 */
+    var fs = document.querySelector(
+      "#astra-loading-orbit:not(.done),#astra-login-splash,.gacha-overlay," +
+      "[aria-label='返回遊戲主頁']");
+    var loadingVisible = false;
+    var lo = document.getElementById("astra-loading-orbit");
+    if (lo && !lo.classList.contains("done") && lo.getBoundingClientRect().height > 0) loadingVisible = true;
+    document.documentElement.classList.toggle("astra-bgm-hide", !!fs || loadingVisible);
+    labelEl.textContent = bgmLabel();
+    var anyPlaying = [].slice.call(document.querySelectorAll("audio")).some(function (a) { return !a.paused; });
+    stateEl.textContent = anyPlaying ? "播放中" : "";
+  }
+  bar.addEventListener("click", function () {
+    var btn = document.querySelector(".ai-home-music") ||
+      document.querySelector('button[aria-label^="背景音設定"]');
+    if (btn) btn.click();
+    setTimeout(refreshBar, 350);
+  });
+
+  /* ---------- 定案呈現修正（冪等，MutationObserver 節流重跑） ---------- */
+  var DELETED_GAMES = ["閃耀造型室", "音樂工坊", "方舟音樂工坊", "卡牌連連看", "做應援物",
+    "收集應援物", "跑酷", "宿舍麻將", "方舟咖啡館", "團綜咖啡挑戰"];
+  var KEEP_GAMES_TEXT = "星軌觀測・找線索・攝影棚・連連看・拼圖・記憶翻牌・節拍，陪他們一起玩";
+
+  function leafText(el) {
+    return el.children.length === 0 ? el.textContent.trim() : "";
+  }
+
+  function apply() {
+    refreshBar();
+
+    /* 訊息只叫「訊息」無副標 */
+    document.querySelectorAll("h1,h2,h3,div,span,p").forEach(function (el) {
+      var t = leafText(el);
+      if (t === "私人訊息" && el.closest("#astra-chat,main,header")) el.textContent = "訊息";
+      if (t === "他們傳來的話，都在這裡") el.classList.add("astra-hidden-entry");
+    });
+
+    /* 小遊戲：已刪 7 款入口不呈現；入口副標改現行 7 款；無聲推理正名找線索 */
+    document.querySelectorAll("button,a,[role='button']").forEach(function (el) {
+      var t = (el.getAttribute("aria-label") || "") + " " + el.textContent.trim();
+      if (/小遊戲/.test(t) && /卡牌連連看|跑酷|應援物/.test(t)) {
+        el.setAttribute("aria-label", "小遊戲，" + KEEP_GAMES_TEXT);
+        el.querySelectorAll("span,small").forEach(function (s) {
+          if (/卡牌連連看|跑酷|應援物/.test(s.textContent)) s.textContent = KEEP_GAMES_TEXT;
+        });
+      }
+      var name = el.textContent.trim().split(/[\n・]/)[0].trim();
+      if (DELETED_GAMES.indexOf(name) >= 0 && el.textContent.trim().length < 40) {
+        el.classList.add("astra-hidden-entry");
+      }
+    });
+    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    var tn;
+    while ((tn = walker.nextNode())) {
+      if (tn.nodeValue.indexOf("無聲推理") >= 0)
+        tn.nodeValue = tn.nodeValue.replace(/無聲推理/g, "找線索");
+    }
+    /* 每日任務列指向已刪跑酷：整列不呈現（任務資料不動） */
+    document.querySelectorAll("article,li").forEach(function (row) {
+      if (/今日小遊戲・跑酷/.test(row.textContent)) row.classList.add("astra-hidden-entry");
+    });
+
+    /* 抽卡兩池：一般（初軌星圖）／限定（零點星軌）；其餘池入口不呈現，程式保留 */
+    document.querySelectorAll("button").forEach(function (b) {
+      var aria = b.getAttribute("aria-label") || "";
+      var m = aria.match(/卡池《([^》]+)》/);
+      if (m) {
+        if (m[1] === "初軌星圖") { b.dataset.astraPool = "general"; renamePool(b, "一般卡池"); }
+        else if (m[1] === "零點星軌") { b.dataset.astraPool = "limited"; renamePool(b, "限定卡池"); }
+        else b.classList.add("astra-hidden-entry");
+      }
+      var bt = b.textContent.trim();
+      if (/^《(星幕橫軌|月下江湖)》・開放中$/.test(bt)) b.classList.add("astra-hidden-entry");
+      if (bt === "《初軌星圖》・開放中") b.textContent = "一般卡池・開放中";
+      if (bt === "《零點星軌》・開放中") b.textContent = "限定卡池・開放中";
+    });
+    document.querySelectorAll("div,span,p,h2,h3").forEach(function (el) {
+      var t = leafText(el);
+      if (!t) return;
+      if (t === "《初軌星圖》") el.textContent = "一般卡池";
+      else if (t === "《零點星軌》") el.textContent = "限定卡池";
+      else if (t.indexOf("橫向卡不在這一池") >= 0) {
+        el.textContent = t.replace(/橫向卡不在這一池，在卡池內部的《星幕橫軌》分頁。?/, "");
+      } else if (t.indexOf("目前卡池：《初軌星圖》") >= 0) {
+        el.textContent = t.replace("目前卡池：《初軌星圖》", "目前卡池：一般卡池");
+      } else if (t.indexOf("目前卡池：《零點星軌》") >= 0) {
+        el.textContent = t.replace("目前卡池：《零點星軌》", "目前卡池：限定卡池");
+      }
+    });
+    /* 池頁無門；點抽後星門黑銀星軌環 */
+    document.querySelectorAll("img[src*='stargate']").forEach(function (img) {
+      var overlay = img.closest(".gacha-overlay");
+      if (!overlay) { img.classList.add("astra-hidden-entry"); return; }
+      img.classList.add("astra-hidden-entry");
+      if (!overlay.querySelector(".astra-stargate-rings")) {
+        var rings = document.createElement("div");
+        rings.className = "astra-stargate-rings";
+        rings.innerHTML = "<i></i><i></i><i></i><b></b>";
+        overlay.appendChild(rings);
+      }
+    });
+
+    /* 卡冊未獲得反黑＋鎖＋？？？不能點 */
+    document.querySelectorAll("button,article,div").forEach(function (el) {
+      if (el.classList.contains("astra-card-locked")) return;
+      if (!el.querySelector("img")) return;
+      var t = el.textContent;
+      if (/(未獲得|尚未獲得)/.test(t) && t.length < 120 &&
+          (el.className.toString().indexOf("card") >= 0 || el.closest("[class*='card'],[class*='collect']"))) {
+        el.classList.add("astra-card-locked");
+        el.setAttribute("aria-disabled", "true");
+      }
+    });
+
+    /* 行程領完反灰沉底 */
+    document.querySelectorAll("button,span,div").forEach(function (b) {
+      if (b.children.length || !/^已領取/.test(b.textContent.trim())) return;
+      var row = b.closest("article,li");
+      if (!row) { row = b.parentElement;
+        while (row && row.getBoundingClientRect().width < 300 && row.parentElement) row = row.parentElement; }
+      if (!row || row.dataset.astraSunk) return;
+      row.classList.add("astra-claimed-grey");
+      row.dataset.astraSunk = "1";
+      if (row.parentElement) row.parentElement.appendChild(row);
+    });
+
+    /* 故事篇章橫幅透明：故事頁頂部橫幅圖 */
+    document.querySelectorAll("img").forEach(function (img) {
+      var src = img.getAttribute("src") || "";
+      if (/banner/.test(src) && img.getBoundingClientRect().width > 200 &&
+          /故事|FIRST ORBIT/.test(document.body.textContent.slice(0, 400))) {
+        img.classList.add("astra-story-banner-soft");
+      }
+    });
+
+    /* 人物地板基準：四人 透明圖腳底沉對話框後，身高比例以高度呈現
+       沈187 陸184 白183 夏176（相對沈 1 / .984 / .979 / .941） */
+    var HEIGHT = { shenluheng: 1, lujin: .984, baiyuche: .979, xiayaoan: .941 };
+    document.querySelectorAll("img[src*='stage-cutout'],img[src*='-training.png']").forEach(function (img) {
+      img.classList.add("astra-floor-actor");
+      var m = (img.getAttribute("src") || "").match(/(shenluheng|lujin|baiyuche|xiayaoan)/);
+      if (m && img.parentElement && img.getBoundingClientRect().height > 180) {
+        img.style.height = (HEIGHT[m[1]] * 100) + "%";
+        img.style.objectFit = "contain";
+      }
+    });
+
+    /* 收藏星軌五類：sheet 開啟時置頂節點，點擊委派既有分類入口 */
+    var sheet = document.querySelector(".ly-sheet");
+    if (sheet && sheet.getBoundingClientRect().height > 0 &&
+        !sheet.querySelector("#astra-collect-orbit")) {
+      var orbit = document.createElement("div");
+      orbit.id = "astra-collect-orbit";
+      ["回憶", "音樂", "卡冊", "相簿", "紀念品"].forEach(function (name, i) {
+        var b = document.createElement("button");
+        b.type = "button";
+        if (i === 0) b.className = "on";
+        b.innerHTML = "<i></i>" + name;
+        b.addEventListener("click", function () {
+          orbit.querySelectorAll("button").forEach(function (x) { x.classList.remove("on"); });
+          b.classList.add("on");
+          var target = [].slice.call(sheet.querySelectorAll("button,.ly-item,[data-tab]"))
+            .filter(function (el) { return el !== b && el.textContent.indexOf(name) >= 0; })[0];
+          if (target) target.click();
+        });
+        orbit.appendChild(b);
+      });
+      sheet.insertBefore(orbit, sheet.firstChild);
+    }
+  }
+  function renamePool(b, name) {
+    b.querySelectorAll("*").forEach(function (el) {
+      var t = leafText(el);
+      if (t === "《初軌星圖》" || t === "《零點星軌》") el.textContent = name;
+    });
+    if (leafText(b) === "《初軌星圖》" || leafText(b) === "《零點星軌》") b.textContent = name;
+  }
+
+  var timer = null;
+  function schedule() {
+    if (timer) return;
+    timer = setTimeout(function () { timer = null; try { apply(); } catch (e) {} }, 250);
+  }
+  new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
+  setInterval(refreshBar, 2000);
+  apply();
+})();
