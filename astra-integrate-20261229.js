@@ -1,4 +1,4 @@
-/* ASTRA:INK 增量整合層 20261229c（20261229b 線上回歸 P1/P2 修正）
+/* ASTRA:INK 增量整合層 20261229d（鎖定頁本體驗證 P1 修正：訊息標題/卡冊反黑/收藏節點）
    基底 work/index.html 完整遊戲 + snapshot-20261229-1832/盤點-20261229.md 定案。
    只改呈現層（CSS/JS 注入）：不改核心玩法、機制、劇情、數值、資料、功能；
    已刪小遊戲/多餘卡池只隱藏呈現入口，程式與資料保留、可回復。
@@ -6,7 +6,7 @@
 (function () {
   "use strict";
   if (window.__astraIntegrate20261229) return;
-  window.__astraIntegrate20261229 = "20261229c";
+  window.__astraIntegrate20261229 = "20261229d";
 
   var css = [
     ":root{--astra-bgm-h:34px;--astra-frame:rgba(5,7,14,.76)}",
@@ -27,6 +27,8 @@
     "html.astra-bgm-hide #astra-test-banner,html.astra-bgm-hide .astra-test-banner{top:0!important}",
     "#astra-main-home.ai-orbit-home .mh-topbar{top:calc(env(safe-area-inset-top,0px) + var(--astra-bgm-h) + 40px)!important}",
     ".ly-sheet-wrap{top:calc(var(--astra-bgm-h) + 30px)!important;height:calc(100dvh - var(--astra-bgm-h) - 30px)!important}",
+    /* 訊息頁標題不被 BGM 條＋測試條切 */
+    "#astra-chat{padding-top:calc(var(--astra-bgm-h) + 30px)!important;box-sizing:border-box}",
     /* 舊浮動音樂膠囊退場，改由置頂條呈現（點擊仍走既有按鈕） */
     ".ai-home-music{opacity:0!important;pointer-events:none!important}",
     /* ---- 框加深不透明 .76、背景延續不全黑 ---- */
@@ -52,7 +54,9 @@
     ".astra-card-locked img{filter:grayscale(1) brightness(.14) blur(2px)!important}",
     ".astra-card-locked::after{content:'🔒 ？？？';position:absolute;inset:0;display:flex;",
     "align-items:center;justify-content:center;color:#d9d0ba;font-size:15px;letter-spacing:.2em;",
-    "background:rgba(3,4,9,.35);z-index:3}",
+    "background:rgba(3,4,9,.55);z-index:9}",
+    /* 未獲得不露名/台詞/稀有度字：文字全透明，圖反黑保留輪廓 */
+    ".astra-card-locked *:not(img){color:transparent!important;text-shadow:none!important}",
     /* ---- 故事篇章橫幅透明融入 ---- */
     ".astra-story-banner-soft{opacity:.55!important;filter:saturate(.75) brightness(.9);",
     "-webkit-mask-image:linear-gradient(180deg,transparent,#000 18%,#000 82%,transparent);",
@@ -197,6 +201,7 @@
     document.querySelectorAll("h1,h2,h3,div,span,p").forEach(function (el) {
       var t = leafText(el);
       if (t === "私人訊息" && el.closest("#astra-chat,main,header")) el.textContent = "訊息";
+      if (t === "聊天" && el.closest("#astra-chat")) el.textContent = "訊息";
       if (t === "他們傳來的話，都在這裡") el.classList.add("astra-hidden-entry");
     });
 
@@ -275,7 +280,7 @@
       if (el.classList.contains("astra-card-locked")) return;
       if (!el.querySelector("img")) return;
       var t = el.textContent;
-      if (/(未獲得|尚未獲得)/.test(t) && t.length < 120 &&
+      if (/(未獲得|尚未獲得|尚未擁有|未擁有)/.test(t) && t.length < 120 &&
           (el.className.toString().indexOf("card") >= 0 || el.closest("[class*='card'],[class*='collect']"))) {
         el.classList.add("astra-card-locked");
         el.setAttribute("aria-disabled", "true");
@@ -329,8 +334,25 @@
         b.addEventListener("click", function () {
           orbit.querySelectorAll("button").forEach(function (x) { x.classList.remove("on"); });
           b.classList.add("on");
+          /* 五類節點委派既有入口：相簿捲到 sheet 場景圖庫、紀念品進回憶（成就徽章） */
+          if (name === "相簿") {
+            var gal = [].slice.call(sheet.querySelectorAll("div,section,article"))
+              .filter(function (el) {
+                return el.textContent.indexOf("四人日常遊戲室") >= 0 &&
+                  el.getBoundingClientRect().width > 200;
+              }).sort(function (a, c) {
+                return a.textContent.length - c.textContent.length;
+              })[0];
+            if (gal) gal.scrollIntoView({ block: "start" });
+            return;
+          }
+          var want = { "回憶": "回憶", "音樂": "專輯", "卡冊": "卡冊",
+                       "紀念品": "回憶" }[name] || name;
           var target = [].slice.call(sheet.querySelectorAll("button,.ly-item,[data-tab]"))
-            .filter(function (el) { return el !== b && el.textContent.indexOf(name) >= 0; })[0];
+            .filter(function (el) {
+              return el !== b && !el.closest("#astra-collect-orbit") &&
+                el.textContent.trim().indexOf(want) === 0;
+            })[0];
           if (target) target.click();
         });
         orbit.appendChild(b);
