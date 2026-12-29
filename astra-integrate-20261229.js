@@ -1,4 +1,4 @@
-/* ASTRA:INK 增量整合層 20261229（任務A，未部署）
+/* ASTRA:INK 增量整合層 20261229b（20261229a 線上回歸 P1 修正）
    基底 work/index.html 完整遊戲 + snapshot-20261229-1832/盤點-20261229.md 定案。
    只改呈現層（CSS/JS 注入）：不改核心玩法、機制、劇情、數值、資料、功能；
    已刪小遊戲/多餘卡池只隱藏呈現入口，程式與資料保留、可回復。
@@ -6,7 +6,7 @@
 (function () {
   "use strict";
   if (window.__astraIntegrate20261229) return;
-  window.__astraIntegrate20261229 = "20261229";
+  window.__astraIntegrate20261229 = "20261229b";
 
   var css = [
     ":root{--astra-bgm-h:34px;--astra-frame:rgba(5,7,14,.76)}",
@@ -35,8 +35,7 @@
     ".ly-item,#astra-chat .chat-bubble,.mom-card{background-color:var(--astra-frame)!important}",
     "main{background-image:linear-gradient(180deg,transparent,rgba(12,17,32,.84))!important}",
     /* ---- 回憶膠片書房：漸層壓暗保可讀，膠片列半透明透背景 ---- */
-    "body .ly-sheet{background-image:linear-gradient(180deg,rgba(5,7,14,.42),rgba(5,7,14,.82)),url('assets/ui-frame/bg-film-room.webp')!important;",
-    "background-size:cover!important;background-position:center!important}",
+    "body .ly-sheet{background-image:linear-gradient(180deg,rgba(5,7,14,.42),rgba(5,7,14,.82))!important}",
     /* ---- 收藏星軌五類節點 ---- */
     "#astra-collect-orbit{display:flex;justify-content:space-between;align-items:flex-end;",
     "margin:6px 10px 14px;padding:10px 6px 4px;border-bottom:1px solid rgba(220,224,238,.16)}",
@@ -77,6 +76,31 @@
     "img.astra-floor-actor{object-position:50% 100%!important}",
     /* 已刪小遊戲／多餘卡池入口隱藏（程式保留） */
     ".astra-hidden-entry{display:none!important}",
+    /* ---- 20261229b 回歸修正：測試登入、BGM sheet、鎖定彈窗、抽卡頁首/hero ---- */
+    "html body #astra-test-account-btn{top:5px!important;right:10px!important;z-index:2147482200!important;",
+    "background:rgba(5,7,14,.92)!important;color:#e9e2d0!important;",
+    "border:1px solid rgba(220,224,238,.4)!important;border-radius:999px!important;padding:3px 10px!important}",
+    "html body header.pt-safe{margin-top:calc(var(--astra-bgm-h) + 32px)!important}",
+    "html.astra-bgm-hide body header.pt-safe{margin-top:32px!important}",
+    "html body header.pt-safe:has(div[role='dialog'][aria-label='背景音設定']){display:flex!important;visibility:hidden!important}",
+    "html body header.pt-safe div[role='dialog'][aria-label='背景音設定']{position:fixed!important;visibility:visible!important;bottom:12px!important;",
+    "top:calc(var(--astra-bgm-h) + 36px)!important;right:12px!important;left:auto!important;",
+    "width:min(18rem,calc(100vw - 24px))!important;max-width:calc(100vw - 24px)!important;height:auto!important;",
+    "max-height:calc(100dvh - var(--astra-bgm-h) - 52px)!important;z-index:2147482100!important;box-sizing:border-box!important}",
+    ".astra-bgm-close{position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:50%;",
+    "border:1px solid rgba(220,224,238,.45);background:rgba(5,7,14,.85);color:#f4f1ff;font-size:16px;",
+    "line-height:1;cursor:pointer;z-index:2}",
+    "html body #astra-lock-modal#astra-lock-modal#astra-lock-modal#astra-lock-modal#astra-lock-modal#astra-lock-modal#astra-lock-modal#astra-lock-modal#astra-lock-modal{top:calc(var(--astra-bgm-h) + 30px)!important;left:0!important;right:0!important;",
+    "bottom:0!important;width:auto!important;max-width:none!important;height:auto!important;",
+    "align-items:center!important;justify-content:center!important;padding:16px!important;box-sizing:border-box!important}",
+    "html body #astra-lock-modal .qa3-leave{display:none!important}",
+    "html body #astra-ach-toast{top:calc(var(--astra-bgm-h) + 42px)!important}",
+    "html body .pg-gacha-hero img.gacha-hero-img{position:absolute!important;right:4%!important;left:auto!important;",
+    "top:7%!important;width:42%!important;height:82%!important;object-fit:cover!important;",
+    "border-radius:1rem!important;z-index:1}",
+    ".pg-gacha-hero>span{width:min(52%,26rem)!important;z-index:2}",
+    "@media (max-width:640px){html body .pg-gacha-hero img.gacha-hero-img{width:44%!important;height:78%!important}",
+    ".pg-gacha-hero>span{width:54%!important}}",
     "@media (prefers-reduced-motion:reduce){.astra-stargate-rings i{animation:none}}"
   ].join("\n");
   var style = document.createElement("style");
@@ -138,6 +162,31 @@
 
   function apply() {
     refreshBar();
+    /* 橫幅已解鎖進抽卡：預設落在限定池（點既有池頁籤） */
+    if (pendingLimitedAt && Date.now() - pendingLimitedAt < 8000) {
+      var chip = document.querySelector('[data-astra-pool="limited"]') ||
+        [].slice.call(document.querySelectorAll(".gacha-poolchip")).filter(function (c) {
+          return /限定卡池/.test(c.textContent);
+        })[0];
+      var gp = document.querySelector(".pg-gacha");
+      if (chip && gp && gp.getBoundingClientRect().height > 0) {
+        pendingLimitedAt = 0;
+        if (chip.getAttribute("aria-selected") !== "true") chip.click();
+      }
+    } else if (pendingLimitedAt) pendingLimitedAt = 0;
+    /* BGM sheet 關閉鈕（既有 sheet 無關閉鈕） */
+    var bd = bgmDialog();
+    if (bd && !bd.querySelector(".astra-bgm-close")) {
+      var cb = document.createElement("button");
+      cb.type = "button"; cb.className = "astra-bgm-close";
+      cb.setAttribute("aria-label", "關閉背景音設定");
+      cb.textContent = "×";
+      cb.addEventListener("click", function () {
+        var btn = bgmToggleBtn();
+        if (btn) btn.click();
+      });
+      bd.appendChild(cb);
+    }
 
     /* 訊息只叫「訊息」無副標 */
     document.querySelectorAll("h1,h2,h3,div,span,p").forEach(function (el) {
@@ -196,6 +245,11 @@
         el.textContent = t.replace("目前卡池：《初軌星圖》", "目前卡池：一般卡池");
       } else if (t.indexOf("目前卡池：《零點星軌》") >= 0) {
         el.textContent = t.replace("目前卡池：《零點星軌》", "目前卡池：限定卡池");
+      }
+      if (t.indexOf("這一池只出這一池的卡") >= 0) {
+        el.textContent = "跨年限定卡面都在這裡，可以抽，也可以用碎片兌換。";
+      } else if (/^目前卡池：(一般|限定)卡池・/.test(t)) {
+        el.textContent = t.replace(/・單抽和十連只抽這一池的卡，不與其他卡池混抽$/, "");
       }
     });
     /* 池頁無門；點抽後星門黑銀星軌環 */
@@ -286,6 +340,77 @@
     });
     if (leafText(b) === "《初軌星圖》" || leafText(b) === "《零點星軌》") b.textContent = name;
   }
+
+
+  /* ---------- 20261229b：第一章鎖定攔截（恢復既有規則，不改抽卡邏輯） ---------- */
+  function readJSONB(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } }
+  function ch1DoneB() {
+    var fo = readJSONB("astra-first-orbit-v1");
+    if (fo && fo.read && fo.read.ch1) return true;
+    var sv = readJSONB("astra-ink-share-save-v1");
+    if (sv && sv.story && ((Number(sv.story.chapter) || 1) > 1 ||
+        (Number(sv.story.unlocked) || 1) > 1 || sv.story.completed)) return true;
+    var keys = ["astra-storynew-progress-v1", "astra-story-progress-v1"];
+    for (var i = 0; i < keys.length; i++) {
+      var pr = readJSONB(keys[i]);
+      var read = pr && (pr.read || pr.chapters || pr.done);
+      if (Array.isArray(read) && read.indexOf("ch01") >= 0) return true;
+      if (pr && pr.ch01 && (pr.ch01.read || pr.ch01.done)) return true;
+    }
+    if (window.AstraStoryProgress) {
+      try { var v = window.AstraStoryProgress.legacyView(localStorage);
+        if (v && Array.isArray(v.read) && v.read.indexOf("ch01") >= 0) return true;
+      } catch (e) {}
+    }
+    return false;
+  }
+  var pendingLimitedAt = 0;
+  window.addEventListener("click", function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var banner = t.closest(".mh-event");
+    var six = banner ? null : t.closest('#astra-main-home .mh-six [data-mh="gacha"]');
+    if (!banner && !six) return;
+    var done = false;
+    try { done = ch1DoneB(); } catch (err) { done = false; }
+    if (done) {
+      if (banner) pendingLimitedAt = Date.now();
+      return;
+    }
+    /* 未完成第一章（或無法判定）：fail-closed，走左導覽同一鎖定提示，不進抽卡本體 */
+    e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+    var nav = document.querySelector('.ly-nav button[data-cat="gacha"]');
+    if (nav) { nav.click(); return; }
+    var old = document.getElementById("astra-lock-modal");
+    if (old) old.remove();
+    var m = document.createElement("div");
+    m.id = "astra-lock-modal"; m.setAttribute("role", "dialog");
+    m.setAttribute("aria-modal", "true"); m.setAttribute("aria-label", "抽卡完成第一章後開放");
+    m.innerHTML = '<div class="alm-card"><div aria-hidden="true" style="font-size:1.6rem">🔒</div>' +
+      "<h2>完成第一章後開放</h2>" +
+      "<p>「抽卡」還沒打開。先去故事頁把第一章讀完，再回來看看。</p>" +
+      '<div class="alm-row"><button type="button" class="alm-close">知道了</button></div></div>';
+    document.body.appendChild(m);
+    m.querySelector(".alm-close").addEventListener("click", function () { m.remove(); });
+  }, true);
+
+  /* BGM sheet 關閉鈕 + Esc：走既有背景音設定開關，不改播放邏輯 */
+  function bgmToggleBtn() {
+    return document.querySelector('button[aria-label^="背景音設定"]');
+  }
+  function bgmDialog() {
+    return document.querySelector('div[role="dialog"][aria-label="背景音設定"]');
+  }
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    var d = bgmDialog();
+    if (!d) return;
+    var r = d.getBoundingClientRect();
+    if (r.width === 0 || r.height === 0) return;
+    e.preventDefault(); e.stopPropagation();
+    var btn = bgmToggleBtn();
+    if (btn) btn.click();
+  }, true);
 
   var timer = null;
   function schedule() {
