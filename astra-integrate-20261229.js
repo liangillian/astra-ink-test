@@ -1,4 +1,4 @@
-/* ASTRA:INK 增量整合層 20261229d（鎖定頁本體驗證 P1 修正：訊息標題/卡冊反黑/收藏節點）
+/* ASTRA:INK 增量整合層 20261229e（d 線上回歸 P2 修正：音樂分頁列主頁殘影）
    基底 work/index.html 完整遊戲 + snapshot-20261229-1832/盤點-20261229.md 定案。
    只改呈現層（CSS/JS 注入）：不改核心玩法、機制、劇情、數值、資料、功能；
    已刪小遊戲/多餘卡池只隱藏呈現入口，程式與資料保留、可回復。
@@ -6,7 +6,7 @@
 (function () {
   "use strict";
   if (window.__astraIntegrate20261229) return;
-  window.__astraIntegrate20261229 = "20261229d";
+  window.__astraIntegrate20261229 = "20261229e";
 
   var css = [
     ":root{--astra-bgm-h:34px;--astra-frame:rgba(5,7,14,.76)}",
@@ -104,6 +104,11 @@
     "align-items:center!important;justify-content:center!important;padding:16px!important;box-sizing:border-box!important}",
     "html body #astra-lock-modal .qa3-leave{display:none!important}",
     "html body #astra-ach-toast{top:calc(var(--astra-bgm-h) + 42px)!important}",
+    /* 20261229e：專輯/音樂/公司分頁列是 app 根層持久列，音樂頁返回主頁
+       overlay 時底層頁狀態仍停音樂、分頁列壓主頁頂部殘影（BGM sheet
+       開啟時更明顯）。主頁開啟時整列退場，離開主頁（回音樂頁）自動恢復；
+       只隱藏呈現，不動分頁功能與頁面狀態。 */
+    "body:has(#astra-main-home.open) #ly-album-tabs{display:none!important}",
     "html body .pg-gacha-hero img.gacha-hero-img{position:absolute!important;right:4%!important;left:auto!important;",
     "top:7%!important;width:42%!important;height:82%!important;object-fit:cover!important;",
     "border-radius:1rem!important;z-index:1}",
