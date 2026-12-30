@@ -1,4 +1,5 @@
-/* ASTRA:INK 增量整合層 20261229l（390px 本機逐頁回歸 P2：訊息/收藏 overlay 蓋住手機底導覽、
+/* ASTRA:INK 增量整合層 20261229m（820px 平板本機逐頁回歸 P2：收藏等 .ly-sheet 寬 430 靠左、
+   右半全空；平板區間 sheet 置中加寬。l：390px 訊息/收藏 overlay 蓋住手機底導覽、
    收藏標題直排；overlay 高度上收露出底導覽、標題不折字。k：鎖定彈窗/封面 modal 全屏遮罩後，
    點被遮罩的頂部 BGM 列/橫幅位置被基底全屏遮罩 handler 當 backdrop 關閉 modal；
    頂部條帶 click 守門，遮罩一般空白 backdrop dismiss 與 Esc/按鈕關閉保留）
@@ -9,7 +10,7 @@
 (function () {
   "use strict";
   if (window.__astraIntegrate20261229) return;
-  window.__astraIntegrate20261229 = "20261229l";
+  window.__astraIntegrate20261229 = "20261229m";
 
   var css = [
     ":root{--astra-bgm-h:34px;--astra-frame:rgba(5,7,14,.76)}",
@@ -216,6 +217,13 @@
     "@media (max-width:1023px){html body #astra-chat.open{max-height:calc(100dvh - 118px)!important}",
     "html body .ly-sheet-wrap{max-height:calc(100dvh - var(--astra-bgm-h) - 30px - 88px)!important}",
     ".pg-collect-hero h2{white-space:nowrap!important;letter-spacing:.04em!important}}",
+    /* 20261229m：820×1180 平板逐頁回歸 P2。收藏 .ly-sheet 基底寬
+       430px 靠左（820 實測 l=0 w=430），右半 390px 全空黑，與其他
+       全寬頁不一致；設定/郵箱同用 .ly-sheet 同病。平板區間
+       （640–1023）sheet 置中加寬至 min(680px,94vw)，內容格線
+       隨寬伸展；手機 <640 與桌面 ≥1024 不動。只改呈現寬度/位置，
+       不動收藏/設定/郵箱功能、資料與定案內容。 */
+    "@media (min-width:640px) and (max-width:1023px){html body .ly-sheet-wrap>.ly-sheet,html body [role=\"dialog\"]:not(#astra-ach-card):not(#astra-onboard):not(#astra-staff-guide):not(#astra-chapter-done):not(#astra-badge-modal):not(#astra-report-modal):not(#astra-main-home):not(#astra-chat).ly-sheet{width:min(680px,94vw)!important;max-width:min(680px,94vw)!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important}}",
     "@media (prefers-reduced-motion:reduce){.astra-stargate-rings i{animation:none}}"
   ].join("\n");
   var style = document.createElement("style");
