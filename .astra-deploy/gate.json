@@ -10,10 +10,10 @@
     "status": "deployed-functionally-checked-design-superseded",
     "note": "Operational recovery baseline only; not a final accepted release."
   },
-  "allowed_candidate_id": null,
-  "allowed_sequence": null,
-  "allowed_zip_sha256": null,
-  "allowed_manifest_digest": null,
+  "allowed_candidate_id": "20261229m",
+  "allowed_sequence": 2026122913,
+  "allowed_zip_sha256": "af77e1421c81f4959e47ea5448b1886d464af2f0d55ffa5f82ccb05982f35074",
+  "allowed_manifest_digest": "cfffbe7c3de2741265a8d41cf2f9eacc418d07e68107a7032da6482f11c0c7b5",
   "allowed_recovery_id": null,
   "allowed_recovery_zip_sha256": null,
   "allowed_recovery_manifest_digest": null
