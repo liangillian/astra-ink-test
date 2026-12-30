@@ -1,4 +1,4 @@
-/* ASTRA:INK 增量整合層 20261229g（BGM sheet P2：× 釘住不隨捲動上移與登入膠囊重疊、末列留白不折字）
+/* ASTRA:INK 增量整合層 20261229h（g 線上回歸 P2：BGM sheet 末列留白加大、音樂封面大圖彈窗全視窗置中）
    基底 work/index.html 完整遊戲 + snapshot-20261229-1832/盤點-20261229.md 定案。
    只改呈現層（CSS/JS 注入）：不改核心玩法、機制、劇情、數值、資料、功能；
    已刪小遊戲/多餘卡池只隱藏呈現入口，程式與資料保留、可回復。
@@ -6,7 +6,7 @@
 (function () {
   "use strict";
   if (window.__astraIntegrate20261229) return;
-  window.__astraIntegrate20261229 = "20261229g";
+  window.__astraIntegrate20261229 = "20261229h";
 
   var css = [
     ":root{--astra-bgm-h:34px;--astra-frame:rgba(5,7,14,.76)}",
@@ -93,11 +93,15 @@
     "html body header.pt-safe{margin-top:calc(var(--astra-bgm-h) + 32px)!important}",
     "html.astra-bgm-hide body header.pt-safe{margin-top:32px!important}",
     "html body header.pt-safe:has(div[role='dialog'][aria-label='背景音設定']){display:flex!important;visibility:hidden!important}",
-    "html body header.pt-safe div[role='dialog'][aria-label='背景音設定']:not(#astra-main-home):not(#astra-chat){position:fixed!important;visibility:visible!important;bottom:12px!important;",
+    /* 20261229h：g 線上桌面末列視覺貼邊（未捲時末列 bottom 距視窗底僅
+       4px 且被 sheet 底裁切；捲到底距 sheet 底 37px 但 sheet 底距視窗
+       僅 12px）。sheet 底上收（bottom 20、max-height 再扣 16）＋
+       padding-bottom 36→56，捲到底末列下方留白明確、sheet 不貼視窗底。 */
+    "html body header.pt-safe div[role='dialog'][aria-label='背景音設定']:not(#astra-main-home):not(#astra-chat){position:fixed!important;visibility:visible!important;bottom:20px!important;",
     "top:calc(var(--astra-bgm-h) + 36px)!important;right:12px!important;left:auto!important;",
     "width:min(20rem,calc(100vw - 24px))!important;max-width:calc(100vw - 24px)!important;height:auto!important;",
-    "max-height:calc(100dvh - var(--astra-bgm-h) - 48px)!important;z-index:2147482100!important;box-sizing:border-box!important;",
-    "margin:0!important;overflow-y:auto!important;overscroll-behavior:contain!important;padding-bottom:36px!important;",
+    "max-height:calc(100dvh - var(--astra-bgm-h) - 64px)!important;z-index:2147482100!important;box-sizing:border-box!important;",
+    "margin:0!important;overflow-y:auto!important;overscroll-behavior:contain!important;padding-bottom:56px!important;",
     "scrollbar-width:thin!important;scrollbar-color:rgba(230,211,163,.65) rgba(5,7,14,.4)!important}",
     "html body header.pt-safe div[role='dialog'][aria-label='背景音設定']::-webkit-scrollbar{width:6px}",
     "html body header.pt-safe div[role='dialog'][aria-label='背景音設定']::-webkit-scrollbar-thumb{",
@@ -111,6 +115,22 @@
     "border:1px solid rgba(220,224,238,.45);background:rgba(5,7,14,.92);color:#f4f1ff;font-size:17px;",
     "line-height:1;cursor:pointer;z-index:3;pointer-events:auto!important}",
     "html body header.pt-safe div[role='dialog'][aria-label='背景音設定'] button span{white-space:nowrap}",
+    /* 20261229h：音樂封面大圖彈窗（基底 fixed inset-0 z-50）被全域
+       dialog 規則 max-width:430px/92vw＋margin:44px 0 24px 壓成左側
+       窄欄，左導覽（z 高於 50）壓住圖說左側。只修呈現：全視窗置中、
+       圖說完整、z 高於導覽/分頁列但低於 BGM 置頂條；不動播放邏輯、
+       歌單與封面素材。所有歌曲封面彈窗同 aria 後綴一併適用。
+       選擇器尾 :not(#…) 累計 ID 權重，須高於基底全域 dialog 規則
+       （[role=dialog]＋8 個 :not(#id)）才壓得過 max-width/margin。 */
+    "html body div[role='dialog'][aria-label$='封面完整大圖']:not(#astra-main-home):not(#astra-chat):not(#astra-ach-card):not(#astra-onboard):not(#astra-staff-guide):not(#astra-chapter-done):not(#astra-badge-modal):not(#astra-report-modal):not(#astra-lock-modal){position:fixed!important;",
+    "top:0!important;left:0!important;right:0!important;bottom:0!important;",
+    "width:auto!important;height:auto!important;max-width:none!important;max-height:none!important;",
+    "margin:0!important;box-sizing:border-box!important;z-index:2147481900!important;",
+    "padding:calc(var(--astra-bgm-h) + 16px) 16px 20px!important;",
+    "display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important}",
+    "html body div[role='dialog'][aria-label$='封面完整大圖']:not(#astra-main-home):not(#astra-chat):not(#astra-ach-card):not(#astra-onboard):not(#astra-staff-guide):not(#astra-chapter-done):not(#astra-badge-modal):not(#astra-report-modal):not(#astra-lock-modal) img{max-width:min(92vw,880px)!important;",
+    "max-height:calc(100dvh - var(--astra-bgm-h) - 150px)!important;width:auto!important;height:auto!important;object-fit:contain!important}",
+    "html body div[role='dialog'][aria-label$='封面完整大圖']:not(#astra-main-home):not(#astra-chat):not(#astra-ach-card):not(#astra-onboard):not(#astra-staff-guide):not(#astra-chapter-done):not(#astra-badge-modal):not(#astra-report-modal):not(#astra-lock-modal) p{max-width:92vw!important;text-align:center!important}",
     "html body #astra-lock-modal#astra-lock-modal#astra-lock-modal#astra-lock-modal#astra-lock-modal#astra-lock-modal#astra-lock-modal#astra-lock-modal#astra-lock-modal{top:calc(var(--astra-bgm-h) + 30px)!important;left:0!important;right:0!important;",
     "bottom:0!important;width:auto!important;max-width:none!important;height:auto!important;",
     "align-items:center!important;justify-content:center!important;padding:16px!important;box-sizing:border-box!important}",
