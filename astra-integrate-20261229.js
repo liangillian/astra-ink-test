@@ -1,4 +1,5 @@
-/* ASTRA:INK 增量整合層 20261229i（h 線上回歸 P1：BGM sheet 未捲動末列貼視窗底被裁、× 壓首列右緣）
+/* ASTRA:INK 增量整合層 20261229j（i 線上回歸 P1：鎖定彈窗開啟時頂部 BGM 列未遮罩可點、
+   sheet 開在彈窗下層；P2：封面 modal 遮罩未全屏、左導覽選中金底壓英文小字、音樂頁高亮收藏）
    基底 work/index.html 完整遊戲 + snapshot-20261229-1832/盤點-20261229.md 定案。
    只改呈現層（CSS/JS 注入）：不改核心玩法、機制、劇情、數值、資料、功能；
    已刪小遊戲/多餘卡池只隱藏呈現入口，程式與資料保留、可回復。
@@ -6,7 +7,7 @@
 (function () {
   "use strict";
   if (window.__astraIntegrate20261229) return;
-  window.__astraIntegrate20261229 = "20261229i";
+  window.__astraIntegrate20261229 = "20261229j";
 
   var css = [
     ":root{--astra-bgm-h:34px;--astra-frame:rgba(5,7,14,.76)}",
@@ -127,22 +128,32 @@
     /* 20261229h：音樂封面大圖彈窗（基底 fixed inset-0 z-50）被全域
        dialog 規則 max-width:430px/92vw＋margin:44px 0 24px 壓成左側
        窄欄，左導覽（z 高於 50）壓住圖說左側。只修呈現：全視窗置中、
-       圖說完整、z 高於導覽/分頁列但低於 BGM 置頂條；不動播放邏輯、
-       歌單與封面素材。所有歌曲封面彈窗同 aria 後綴一併適用。
-       選擇器尾 :not(#…) 累計 ID 權重，須高於基底全域 dialog 規則
-       （[role=dialog]＋8 個 :not(#id)）才壓得過 max-width/margin。 */
+       圖說完整；不動播放邏輯、歌單與封面素材。所有歌曲封面彈窗同
+       aria 後綴一併適用。選擇器尾 :not(#…) 累計 ID 權重，須高於基底
+       全域 dialog 規則（[role=dialog]＋8 個 :not(#id)）才壓得過
+       max-width/margin。
+       20261229j：i 線上回歸 P2，modal 本體全視窗但 z 低於 BGM 置頂條
+       （2147482000）與測試登入膠囊（2147482200），頂部列與測試橫幅
+       未被遮罩、BGM 列仍可點開 sheet 疊在 modal 下。改採全屏遮罩
+       一致性：modal z 2147482300 高於 BGM 列/橫幅/登入膠囊，遮罩
+       真正全屏，modal 開啟期間頂部列不可點（JS 另加點擊守門）。 */
     "html body div[role='dialog'][aria-label$='封面完整大圖']:not(#astra-main-home):not(#astra-chat):not(#astra-ach-card):not(#astra-onboard):not(#astra-staff-guide):not(#astra-chapter-done):not(#astra-badge-modal):not(#astra-report-modal):not(#astra-lock-modal){position:fixed!important;",
     "top:0!important;left:0!important;right:0!important;bottom:0!important;",
     "width:auto!important;height:auto!important;max-width:none!important;max-height:none!important;",
-    "margin:0!important;box-sizing:border-box!important;z-index:2147481900!important;",
+    "margin:0!important;box-sizing:border-box!important;z-index:2147482300!important;",
     "padding:calc(var(--astra-bgm-h) + 16px) 16px 20px!important;",
     "display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important}",
     "html body div[role='dialog'][aria-label$='封面完整大圖']:not(#astra-main-home):not(#astra-chat):not(#astra-ach-card):not(#astra-onboard):not(#astra-staff-guide):not(#astra-chapter-done):not(#astra-badge-modal):not(#astra-report-modal):not(#astra-lock-modal) img{max-width:min(92vw,880px)!important;",
     "max-height:calc(100dvh - var(--astra-bgm-h) - 150px)!important;width:auto!important;height:auto!important;object-fit:contain!important}",
     "html body div[role='dialog'][aria-label$='封面完整大圖']:not(#astra-main-home):not(#astra-chat):not(#astra-ach-card):not(#astra-onboard):not(#astra-staff-guide):not(#astra-chapter-done):not(#astra-badge-modal):not(#astra-report-modal):not(#astra-lock-modal) p{max-width:92vw!important;text-align:center!important}",
-    "html body #astra-lock-modal#astra-lock-modal#astra-lock-modal#astra-lock-modal#astra-lock-modal#astra-lock-modal#astra-lock-modal#astra-lock-modal#astra-lock-modal{top:calc(var(--astra-bgm-h) + 30px)!important;left:0!important;right:0!important;",
-    "bottom:0!important;width:auto!important;max-width:none!important;height:auto!important;",
-    "align-items:center!important;justify-content:center!important;padding:16px!important;box-sizing:border-box!important}",
+    /* 20261229j P1：鎖定彈窗原 top=bgm+30（實測 y108，含全域 dialog
+       margin）且 z 100001 低於 BGM 列，頂部 BGM 列/測試橫幅未遮罩
+       仍可真點，點開的 BGM sheet（header stacking context 內）開在
+       彈窗下層被模糊、僅標題列露出。同封面 modal 採全屏遮罩：
+       top:0、margin:0、z 2147482300，遮罩覆蓋全視窗含頂部列。 */
+    "html body #astra-lock-modal#astra-lock-modal#astra-lock-modal#astra-lock-modal#astra-lock-modal#astra-lock-modal#astra-lock-modal#astra-lock-modal#astra-lock-modal{position:fixed!important;top:0!important;left:0!important;right:0!important;",
+    "bottom:0!important;width:auto!important;max-width:none!important;max-height:none!important;height:auto!important;margin:0!important;",
+    "z-index:2147482300!important;align-items:center!important;justify-content:center!important;padding:16px!important;box-sizing:border-box!important}",
     "html body #astra-lock-modal .qa3-leave{display:none!important}",
     "html body #astra-ach-toast{top:calc(var(--astra-bgm-h) + 42px)!important}",
     /* 20261229e：專輯/音樂/公司分頁列是 app 根層持久列，音樂頁返回主頁
@@ -156,6 +167,43 @@
     ".pg-gacha-hero>span{width:min(52%,26rem)!important;z-index:2}",
     "@media (max-width:640px){html body .pg-gacha-hero img.gacha-hero-img{width:44%!important;height:78%!important}",
     ".pg-gacha-hero>span{width:54%!important}}",
+    /* 20261229j：任一 modal 開啟期間（JS 偵測加 html.astra-modal-open），
+       頂部 BGM 列不可點並壓暗、測試橫幅與登入膠囊一併壓暗，層級
+       一致；鎖定彈窗/封面 modal 本身已全屏遮罩在其上，此為其他
+       modal 的同等呈現，不動各 modal 功能。 */
+    "html.astra-modal-open #astra-bgm-topbar{pointer-events:none!important;filter:brightness(.5) saturate(.7)}",
+    "html.astra-modal-open #astra-test-banner,html.astra-modal-open .astra-test-banner,",
+    "html.astra-modal-open #astra-test-account-btn{filter:brightness(.5) saturate(.7)}",
+    /* 封面 modal 在 app 根層（position:relative;z-index:1 的 stacking
+       context）內，自身 z 再高也壓不過 body 直屬的 BGM 列/橫幅/登入
+       膠囊（實測命中在 modal、繪製卻在頂部列之下）。封面開啟時把
+       含 modal 的 app 根層抬到遮罩層，遮罩才真正全屏；關閉自動還原。 */
+    "html body>div:has(div[role='dialog'][aria-label$='封面完整大圖']){z-index:2147482300!important}",
+    /* 20261229j P2：左/底導覽選中金色底襯（aria-pressed=true 的金
+       漸層）上中文與英文小字原為淺色（主頁白字、HOME/COLLECT
+       #c9c4de）幾乎不可見；選中態文字改深棕，英文小字不透明。 */
+    "html body nav[aria-label='主要分頁'] .ly-nav button[aria-pressed='true'] .ly-zh{color:#241a08!important}",
+    "html body nav[aria-label='主要分頁'] .ly-nav button[aria-pressed='true'] .ly-en{color:rgba(36,26,8,.78)!important;opacity:1!important}",
+    /* 桌面左導覽按鈕高 3.5rem(56px)+overflow:hidden，圖示30+中文14
+       +英文8+間距約65px，英文小字下半被膠囊下緣裁掉（未選中時
+       落在深底仍可見、選中金底深字下半落在深底不可見）。桌面
+       統一加高至 4.25rem 並垂直置中，全部按鈕同高不跳動；
+       手機底導覽英文小字不呈現、不動。 */
+    "@media (min-width:1024px){html body nav[aria-label='主要分頁'] .ly-nav button{height:4.25rem!important;max-height:4.25rem!important;justify-content:center!important}}",
+    /* 手機/平板底導覽高度容不下英文小字（實測 en 下緣超出按鈕
+       4px、貼視窗底半裁），英文小字為 aria-hidden 裝飾，底導覽
+       不呈現、只留圖示＋中文，與既有 orbit 設計一致。 */
+    "@media (max-width:1023px){html body nav[aria-label='主要分頁'] .ly-nav button .ly-en{display:none!important}}",
+    /* 20261229j P2：音樂頁無對應導覽項（基底 TAB_CAT 把音樂併入
+       收藏/專輯，左導覽因此金底高亮「收藏」，與頁面標題「音樂」
+       不符易混淆）。音樂分頁啟用時（JS 加 html.astra-music-page）
+       收藏不作選中呈現：去金底、文字回未選中色；位置由頁內
+       「音樂」分頁籤標示。不改導覽功能與基底分類邏輯。 */
+    "html.astra-music-page body nav[aria-label='主要分頁'] .ly-nav button[data-cat='collect']{background:none!important;background-image:none!important;box-shadow:none!important;color:#8f8672!important}",
+    "html.astra-music-page body nav[aria-label='主要分頁'] .ly-nav button[data-cat='collect'] .ly-zh{color:#cbc2b2!important}",
+    "html.astra-music-page body nav[aria-label='主要分頁'] .ly-nav button[data-cat='collect'] .ly-en{color:#6f6a86!important;opacity:.6!important}",
+    "html.astra-music-page body nav[aria-label='主要分頁'] .ly-nav button[data-cat='collect']::after{display:none!important}",
+    "html.astra-music-page body nav[aria-label='主要分頁'] .ly-nav button[data-cat='collect']::before{background:rgba(220,224,238,.55)!important;box-shadow:none!important}",
     "@media (prefers-reduced-motion:reduce){.astra-stargate-rings i{animation:none}}"
   ].join("\n");
   var style = document.createElement("style");
@@ -186,6 +234,27 @@
     }
     return "BGM1・主畫面背景音樂";
   }
+  /* 20261229j：modal 開啟偵測（鎖定彈窗/封面大圖/aria-modal/已知
+     modal/抽卡演出；不含 BGM sheet 本身、主頁與訊息 overlay）。
+     modal 期間頂部 BGM 列不可點並壓暗，避免 sheet 開在 modal 下層。 */
+  function modalOpen() {
+    var els = document.querySelectorAll(
+      "#astra-lock-modal,div[role='dialog'][aria-label$='封面完整大圖']," +
+      "#astra-ach-card,#astra-onboard,#astra-staff-guide,#astra-chapter-done," +
+      "#astra-badge-modal,#astra-report-modal,.gacha-overlay," +
+      "div[role='dialog'][aria-modal='true']");
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (el.id === "astra-main-home" || el.id === "astra-chat") continue;
+      if (el.getAttribute("aria-label") === "背景音設定") continue;
+      var r = el.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) {
+        var cs = getComputedStyle(el);
+        if (cs.display !== "none" && cs.visibility !== "hidden") return true;
+      }
+    }
+    return false;
+  }
   function refreshBar() {
     /* 全屏場景不佔一行：載入、登入、劇情播放器、抽卡演出 */
     var fs = document.querySelector(
@@ -195,11 +264,13 @@
     var lo = document.getElementById("astra-loading-orbit");
     if (lo && !lo.classList.contains("done") && lo.getBoundingClientRect().height > 0) loadingVisible = true;
     document.documentElement.classList.toggle("astra-bgm-hide", !!fs || loadingVisible);
+    document.documentElement.classList.toggle("astra-modal-open", modalOpen());
     labelEl.textContent = bgmLabel();
     var anyPlaying = [].slice.call(document.querySelectorAll("audio")).some(function (a) { return !a.paused; });
     stateEl.textContent = anyPlaying ? "播放中" : "";
   }
   bar.addEventListener("click", function () {
+    if (modalOpen()) return; /* modal 期間頂部列不開 sheet（20261229j） */
     var btn = document.querySelector(".ai-home-music") ||
       document.querySelector('button[aria-label^="背景音設定"]');
     if (btn) btn.click();
@@ -217,6 +288,13 @@
 
   function apply() {
     refreshBar();
+    /* 20261229j：音樂分頁啟用標記，供導覽收藏去高亮（見 CSS） */
+    var albumTabs = document.getElementById("ly-album-tabs");
+    var musicTab = albumTabs && albumTabs.querySelector(
+      'button[data-album-tab="音樂"][aria-pressed="true"]');
+    document.documentElement.classList.toggle("astra-music-page",
+      !!(musicTab && albumTabs.getBoundingClientRect().height > 0 &&
+         !document.querySelector("#astra-main-home.open")));
     /* 橫幅已解鎖進抽卡：預設落在限定池（點既有池頁籤） */
     if (pendingLimitedAt && Date.now() - pendingLimitedAt < 8000) {
       var chip = document.querySelector('[data-astra-pool="limited"]') ||
@@ -499,6 +577,11 @@
   }
   document.addEventListener("keydown", function (e) {
     if (e.key !== "Escape") return;
+    /* 20261229j：鎖定彈窗 Esc 關閉（優先於 BGM sheet，一次關一層） */
+    var lock = document.getElementById("astra-lock-modal");
+    if (lock && lock.getBoundingClientRect().width > 0) {
+      e.preventDefault(); e.stopPropagation(); lock.remove(); return;
+    }
     var d = bgmDialog();
     if (!d) return;
     var r = d.getBoundingClientRect();
