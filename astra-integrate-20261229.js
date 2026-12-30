@@ -1,4 +1,4 @@
-/* ASTRA:INK 增量整合層 20261229f（星門黑銀星軌環接線修正：overlay 無 stargate img，改以 overlay 為準）
+/* ASTRA:INK 增量整合層 20261229g（BGM sheet P2：× 釘住不隨捲動上移與登入膠囊重疊、末列留白不折字）
    基底 work/index.html 完整遊戲 + snapshot-20261229-1832/盤點-20261229.md 定案。
    只改呈現層（CSS/JS 注入）：不改核心玩法、機制、劇情、數值、資料、功能；
    已刪小遊戲/多餘卡池只隱藏呈現入口，程式與資料保留、可回復。
@@ -6,7 +6,7 @@
 (function () {
   "use strict";
   if (window.__astraIntegrate20261229) return;
-  window.__astraIntegrate20261229 = "20261229f";
+  window.__astraIntegrate20261229 = "20261229g";
 
   var css = [
     ":root{--astra-bgm-h:34px;--astra-frame:rgba(5,7,14,.76)}",
@@ -95,16 +95,22 @@
     "html body header.pt-safe:has(div[role='dialog'][aria-label='背景音設定']){display:flex!important;visibility:hidden!important}",
     "html body header.pt-safe div[role='dialog'][aria-label='背景音設定']:not(#astra-main-home):not(#astra-chat){position:fixed!important;visibility:visible!important;bottom:12px!important;",
     "top:calc(var(--astra-bgm-h) + 36px)!important;right:12px!important;left:auto!important;",
-    "width:min(18rem,calc(100vw - 24px))!important;max-width:calc(100vw - 24px)!important;height:auto!important;",
+    "width:min(20rem,calc(100vw - 24px))!important;max-width:calc(100vw - 24px)!important;height:auto!important;",
     "max-height:calc(100dvh - var(--astra-bgm-h) - 48px)!important;z-index:2147482100!important;box-sizing:border-box!important;",
-    "margin:0!important;overflow-y:auto!important;overscroll-behavior:contain!important;padding-bottom:18px!important;",
+    "margin:0!important;overflow-y:auto!important;overscroll-behavior:contain!important;padding-bottom:36px!important;",
     "scrollbar-width:thin!important;scrollbar-color:rgba(230,211,163,.65) rgba(5,7,14,.4)!important}",
     "html body header.pt-safe div[role='dialog'][aria-label='背景音設定']::-webkit-scrollbar{width:6px}",
     "html body header.pt-safe div[role='dialog'][aria-label='背景音設定']::-webkit-scrollbar-thumb{",
     "background:rgba(230,211,163,.65);border-radius:3px}",
-    ".astra-bgm-close{position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:50%;",
-    "border:1px solid rgba(220,224,238,.45);background:rgba(5,7,14,.85);color:#f4f1ff;font-size:16px;",
-    "line-height:1;cursor:pointer;z-index:2}",
+    /* 20261229g：× 原 absolute 在捲動容器內，捲到底上移與右上登入膠囊
+       重疊（390 甚至捲出畫面無法關）；改 fixed 釘 sheet 右上，44px 觸控區。
+       sheet top=bgm+36/right=12，故 × top=bgm+40/right=16 貼齊 sheet 內緣，
+       與登入膠囊（top 約 5px）不重疊。列尾「…・尚未收錄」span 不折字。 */
+    ".astra-bgm-close{position:fixed;top:calc(var(--astra-bgm-h) + 40px);right:16px;",
+    "width:44px;height:44px;min-width:44px;min-height:44px;padding:0;border-radius:50%;",
+    "border:1px solid rgba(220,224,238,.45);background:rgba(5,7,14,.92);color:#f4f1ff;font-size:17px;",
+    "line-height:1;cursor:pointer;z-index:3;pointer-events:auto!important}",
+    "html body header.pt-safe div[role='dialog'][aria-label='背景音設定'] button span{white-space:nowrap}",
     "html body #astra-lock-modal#astra-lock-modal#astra-lock-modal#astra-lock-modal#astra-lock-modal#astra-lock-modal#astra-lock-modal#astra-lock-modal#astra-lock-modal{top:calc(var(--astra-bgm-h) + 30px)!important;left:0!important;right:0!important;",
     "bottom:0!important;width:auto!important;max-width:none!important;height:auto!important;",
     "align-items:center!important;justify-content:center!important;padding:16px!important;box-sizing:border-box!important}",
