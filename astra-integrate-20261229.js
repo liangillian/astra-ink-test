@@ -1,4 +1,5 @@
-/* ASTRA:INK 增量整合層 20261229k（j 線上回歸 P2：鎖定彈窗/封面 modal 全屏遮罩後，
+/* ASTRA:INK 增量整合層 20261229l（390px 本機逐頁回歸 P2：訊息/收藏 overlay 蓋住手機底導覽、
+   收藏標題直排；overlay 高度上收露出底導覽、標題不折字。k：鎖定彈窗/封面 modal 全屏遮罩後，
    點被遮罩的頂部 BGM 列/橫幅位置被基底全屏遮罩 handler 當 backdrop 關閉 modal；
    頂部條帶 click 守門，遮罩一般空白 backdrop dismiss 與 Esc/按鈕關閉保留）
    基底 work/index.html 完整遊戲 + snapshot-20261229-1832/盤點-20261229.md 定案。
@@ -8,7 +9,7 @@
 (function () {
   "use strict";
   if (window.__astraIntegrate20261229) return;
-  window.__astraIntegrate20261229 = "20261229k";
+  window.__astraIntegrate20261229 = "20261229l";
 
   var css = [
     ":root{--astra-bgm-h:34px;--astra-frame:rgba(5,7,14,.76)}",
@@ -205,6 +206,16 @@
     "html.astra-music-page body nav[aria-label='主要分頁'] .ly-nav button[data-cat='collect'] .ly-en{color:#6f6a86!important;opacity:.6!important}",
     "html.astra-music-page body nav[aria-label='主要分頁'] .ly-nav button[data-cat='collect']::after{display:none!important}",
     "html.astra-music-page body nav[aria-label='主要分頁'] .ly-nav button[data-cat='collect']::before{background:rgba(220,224,238,.55)!important;box-shadow:none!important}",
+    /* 20261229l：390px 逐頁回歸 P2。訊息 #astra-chat（fixed top30
+       高789、底819）與收藏 .ly-sheet（底816）在手機整片蓋住底導覽
+       （y761–816），導覽不可見不可點，離開訊息只剩左上無文字圖片鈕。
+       手機/平板 overlay 高度上收，底緣停在導覽上方，導覽全程可見
+       可點切頁；桌面左導覽不動。收藏 hero 標題在 390 被擠成直排
+       （收/藏兩行），標題不折字、字距收斂。只改呈現高度與標題排版，
+       不動聊天/收藏功能、資料與定案內容。 */
+    "@media (max-width:1023px){html body #astra-chat.open{max-height:calc(100dvh - 118px)!important}",
+    "html body .ly-sheet-wrap{max-height:calc(100dvh - var(--astra-bgm-h) - 30px - 88px)!important}",
+    ".pg-collect-hero h2{white-space:nowrap!important;letter-spacing:.04em!important}}",
     "@media (prefers-reduced-motion:reduce){.astra-stargate-rings i{animation:none}}"
   ].join("\n");
   var style = document.createElement("style");
