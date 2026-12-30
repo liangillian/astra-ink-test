@@ -1,4 +1,4 @@
-/* ASTRA:INK 增量整合層 20261229h（g 線上回歸 P2：BGM sheet 末列留白加大、音樂封面大圖彈窗全視窗置中）
+/* ASTRA:INK 增量整合層 20261229i（h 線上回歸 P1：BGM sheet 未捲動末列貼視窗底被裁、× 壓首列右緣）
    基底 work/index.html 完整遊戲 + snapshot-20261229-1832/盤點-20261229.md 定案。
    只改呈現層（CSS/JS 注入）：不改核心玩法、機制、劇情、數值、資料、功能；
    已刪小遊戲/多餘卡池只隱藏呈現入口，程式與資料保留、可回復。
@@ -6,7 +6,7 @@
 (function () {
   "use strict";
   if (window.__astraIntegrate20261229) return;
-  window.__astraIntegrate20261229 = "20261229h";
+  window.__astraIntegrate20261229 = "20261229i";
 
   var css = [
     ":root{--astra-bgm-h:34px;--astra-frame:rgba(5,7,14,.76)}",
@@ -93,27 +93,36 @@
     "html body header.pt-safe{margin-top:calc(var(--astra-bgm-h) + 32px)!important}",
     "html.astra-bgm-hide body header.pt-safe{margin-top:32px!important}",
     "html body header.pt-safe:has(div[role='dialog'][aria-label='背景音設定']){display:flex!important;visibility:hidden!important}",
-    /* 20261229h：g 線上桌面末列視覺貼邊（未捲時末列 bottom 距視窗底僅
-       4px 且被 sheet 底裁切；捲到底距 sheet 底 37px 但 sheet 底距視窗
-       僅 12px）。sheet 底上收（bottom 20、max-height 再扣 16）＋
-       padding-bottom 36→56，捲到底末列下方留白明確、sheet 不貼視窗底。 */
+    /* 20261229h：sheet 底上收（bottom 20、max-height 再扣 16）＋
+       padding-bottom 加大，捲到底末列留白明確、sheet 不貼視窗底。
+       20261229i：h 線上未捲動末列仍貼視窗底被裁（本機精確量測 1920：
+       sheet 70–931 距視窗底 28px、捲到底留白 57px 與 h 宣稱一致，
+       線上 12px/45px 為視覺估計誤差；但未捲時末列 y915–955 僅露
+       16px、列底距視窗底僅 4px 屬實）。sheet 內列上下 padding
+       8→6px（列高 40→36、17 列省 68px）＋padding-bottom 56→48，
+       桌面全列恰好容納、開 sheet 第一眼末列完整露出不貼邊；390
+       仍可捲且捲距縮短（188→約 110px），末列更容易到達。
+       不動 BGM 功能、歌單與播放邏輯。 */
     "html body header.pt-safe div[role='dialog'][aria-label='背景音設定']:not(#astra-main-home):not(#astra-chat){position:fixed!important;visibility:visible!important;bottom:20px!important;",
     "top:calc(var(--astra-bgm-h) + 36px)!important;right:12px!important;left:auto!important;",
     "width:min(20rem,calc(100vw - 24px))!important;max-width:calc(100vw - 24px)!important;height:auto!important;",
     "max-height:calc(100dvh - var(--astra-bgm-h) - 64px)!important;z-index:2147482100!important;box-sizing:border-box!important;",
-    "margin:0!important;overflow-y:auto!important;overscroll-behavior:contain!important;padding-bottom:56px!important;",
+    "margin:0!important;overflow-y:auto!important;overscroll-behavior:contain!important;padding-bottom:48px!important;",
     "scrollbar-width:thin!important;scrollbar-color:rgba(230,211,163,.65) rgba(5,7,14,.4)!important}",
     "html body header.pt-safe div[role='dialog'][aria-label='背景音設定']::-webkit-scrollbar{width:6px}",
     "html body header.pt-safe div[role='dialog'][aria-label='背景音設定']::-webkit-scrollbar-thumb{",
     "background:rgba(230,211,163,.65);border-radius:3px}",
     /* 20261229g：× 原 absolute 在捲動容器內，捲到底上移與右上登入膠囊
        重疊（390 甚至捲出畫面無法關）；改 fixed 釘 sheet 右上，44px 觸控區。
-       sheet top=bgm+36/right=12，故 × top=bgm+40/right=16 貼齊 sheet 內緣，
-       與登入膠囊（top 約 5px）不重疊。列尾「…・尚未收錄」span 不折字。 */
-    ".astra-bgm-close{position:fixed;top:calc(var(--astra-bgm-h) + 40px);right:16px;",
+       sheet top=bgm+36/right=12，× top 同 sheet top、right=16 貼齊
+       sheet 內緣（20261229i 上移 4px：未捲時 × 底 114、首列 top 115，
+       不再壓首列右緣），與登入膠囊（bottom 約 27px）不重疊。
+       列尾「…・尚未收錄」span 不折字。 */
+    ".astra-bgm-close{position:fixed;top:calc(var(--astra-bgm-h) + 36px);right:16px;",
     "width:44px;height:44px;min-width:44px;min-height:44px;padding:0;border-radius:50%;",
     "border:1px solid rgba(220,224,238,.45);background:rgba(5,7,14,.92);color:#f4f1ff;font-size:17px;",
     "line-height:1;cursor:pointer;z-index:3;pointer-events:auto!important}",
+    "html body header.pt-safe div[role='dialog'][aria-label='背景音設定'] button:not(.astra-bgm-close){padding-top:6px!important;padding-bottom:6px!important;min-height:36px!important}",
     "html body header.pt-safe div[role='dialog'][aria-label='背景音設定'] button span{white-space:nowrap}",
     /* 20261229h：音樂封面大圖彈窗（基底 fixed inset-0 z-50）被全域
        dialog 規則 max-width:430px/92vw＋margin:44px 0 24px 壓成左側
