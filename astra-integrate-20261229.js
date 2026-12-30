@@ -1,5 +1,6 @@
-/* ASTRA:INK 增量整合層 20261229j（i 線上回歸 P1：鎖定彈窗開啟時頂部 BGM 列未遮罩可點、
-   sheet 開在彈窗下層；P2：封面 modal 遮罩未全屏、左導覽選中金底壓英文小字、音樂頁高亮收藏）
+/* ASTRA:INK 增量整合層 20261229k（j 線上回歸 P2：鎖定彈窗/封面 modal 全屏遮罩後，
+   點被遮罩的頂部 BGM 列/橫幅位置被基底全屏遮罩 handler 當 backdrop 關閉 modal；
+   頂部條帶 click 守門，遮罩一般空白 backdrop dismiss 與 Esc/按鈕關閉保留）
    基底 work/index.html 完整遊戲 + snapshot-20261229-1832/盤點-20261229.md 定案。
    只改呈現層（CSS/JS 注入）：不改核心玩法、機制、劇情、數值、資料、功能；
    已刪小遊戲/多餘卡池只隱藏呈現入口，程式與資料保留、可回復。
@@ -7,7 +8,7 @@
 (function () {
   "use strict";
   if (window.__astraIntegrate20261229) return;
-  window.__astraIntegrate20261229 = "20261229j";
+  window.__astraIntegrate20261229 = "20261229k";
 
   var css = [
     ":root{--astra-bgm-h:34px;--astra-frame:rgba(5,7,14,.76)}",
@@ -276,6 +277,32 @@
     if (btn) btn.click();
     setTimeout(refreshBar, 350);
   });
+
+  /* 20261229k P2：j 全屏遮罩後，鎖定彈窗/封面 modal 遮罩覆蓋頂部
+     BGM 列與測試橫幅；玩家點該位置（本意可能是頂部列）命中遮罩
+     本體，基底全屏遮罩 capture handler（closeTopModal）與彈窗自身
+     backdrop handler 把它當點遮罩空白關閉。頂部條帶（BGM 列＋橫幅
+     實際底緣以上）內的遮罩 click 在 window capture 先擋下：modal
+     維持、不開 sheet；條帶以下遮罩空白 backdrop dismiss、Esc 與
+     按鈕關閉皆保留既有行為。只認遮罩本體，卡片/封面圖/按鈕不擋。 */
+  window.addEventListener("click", function (e) {
+    var t = e.target;
+    if (!t || !t.matches) return;
+    var isLock = t.id === "astra-lock-modal";
+    var isCover = !isLock &&
+      t.matches("div[role='dialog'][aria-label$='封面完整大圖']");
+    if (!isLock && !isCover) return;
+    var stripBottom = 0;
+    [bar, document.getElementById("astra-test-banner") ||
+      document.querySelector(".astra-test-banner")].forEach(function (el) {
+      if (!el) return;
+      var r = el.getBoundingClientRect();
+      if (r.height > 0) stripBottom = Math.max(stripBottom, r.bottom);
+    });
+    if (stripBottom > 0 && e.clientY < stripBottom) {
+      e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+    }
+  }, true);
 
   /* ---------- 定案呈現修正（冪等，MutationObserver 節流重跑） ---------- */
   var DELETED_GAMES = ["閃耀造型室", "音樂工坊", "方舟音樂工坊", "卡牌連連看", "做應援物",
@@ -581,6 +608,14 @@
     var lock = document.getElementById("astra-lock-modal");
     if (lock && lock.getBoundingClientRect().width > 0) {
       e.preventDefault(); e.stopPropagation(); lock.remove(); return;
+    }
+    /* 20261229k：封面大圖 Esc 關閉（走既有關閉鈕，一次關一層；
+       原本 Esc 不關封面，與鎖定彈窗不一致） */
+    var cover = document.querySelector(
+      "div[role='dialog'][aria-label$='封面完整大圖']");
+    if (cover && cover.getBoundingClientRect().width > 0) {
+      var cbtn = cover.querySelector("button");
+      if (cbtn) { e.preventDefault(); e.stopPropagation(); cbtn.click(); return; }
     }
     var d = bgmDialog();
     if (!d) return;
