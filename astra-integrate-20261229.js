@@ -1,4 +1,4 @@
-/* ASTRA:INK 增量整合層 20261229e（d 線上回歸 P2 修正：音樂分頁列主頁殘影）
+/* ASTRA:INK 增量整合層 20261229f（星門黑銀星軌環接線修正：overlay 無 stargate img，改以 overlay 為準）
    基底 work/index.html 完整遊戲 + snapshot-20261229-1832/盤點-20261229.md 定案。
    只改呈現層（CSS/JS 注入）：不改核心玩法、機制、劇情、數值、資料、功能；
    已刪小遊戲/多餘卡池只隱藏呈現入口，程式與資料保留、可回復。
@@ -6,7 +6,7 @@
 (function () {
   "use strict";
   if (window.__astraIntegrate20261229) return;
-  window.__astraIntegrate20261229 = "20261229e";
+  window.__astraIntegrate20261229 = "20261229f";
 
   var css = [
     ":root{--astra-bgm-h:34px;--astra-frame:rgba(5,7,14,.76)}",
@@ -75,6 +75,12 @@
     ".astra-stargate-rings b{position:absolute;left:50%;top:8%;bottom:8%;width:3px;transform:translateX(-50%);",
     "background:linear-gradient(180deg,transparent,#ffe9b0,transparent);box-shadow:0 0 26px 6px rgba(255,217,138,.65)}",
     "@keyframes astra-ring{to{transform:rotateX(62deg) rotate(360deg)}}",
+    /* 20261229f：點抽 overlay 本體黑銀化（基底紫底圖＋紫水晶拱門 pseudo 退場，
+       改呈現黑銀星軌環；只改呈現，不動抽卡邏輯/機率/結果） */
+    "html body .gacha-overlay.gacha-overlay{background-image:linear-gradient(180deg,rgba(5,7,14,.96),rgba(10,13,24,.98))!important}",
+    ".gacha-overlay .gacha-anim-stage::before,.gacha-overlay .gacha-anim-stage::after{display:none!important;content:none!important}",
+    ".gacha-overlay .gacha-ring{border-color:rgba(220,224,238,.35)!important}",
+
     /* ---- 人物地板基準：人物圖腳底沉到對話框後，不懸空不踩框 ---- */
     ".astra-floor-actor{bottom:-6%!important;align-self:flex-end}",
     "img.astra-floor-actor{object-position:50% 100%!important}",
@@ -267,11 +273,15 @@
         el.textContent = t.replace(/・單抽和十連只抽這一池的卡，不與其他卡池混抽$/, "");
       }
     });
-    /* 池頁無門；點抽後星門黑銀星軌環 */
+    /* 池頁無門；點抽後星門黑銀星軌環（20261229f：overlay 內無 stargate img，
+       拱門為背景/pseudo，舊 img 選擇器從未命中；改以 overlay 本體為準） */
     document.querySelectorAll("img[src*='stargate']").forEach(function (img) {
-      var overlay = img.closest(".gacha-overlay");
-      if (!overlay) { img.classList.add("astra-hidden-entry"); return; }
-      img.classList.add("astra-hidden-entry");
+      if (!img.closest(".gacha-overlay")) img.classList.add("astra-hidden-entry");
+    });
+    document.querySelectorAll(".gacha-overlay").forEach(function (overlay) {
+      overlay.querySelectorAll("img[src*='stargate']").forEach(function (img) {
+        img.classList.add("astra-hidden-entry");
+      });
       if (!overlay.querySelector(".astra-stargate-rings")) {
         var rings = document.createElement("div");
         rings.className = "astra-stargate-rings";
