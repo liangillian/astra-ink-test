@@ -1,4 +1,4 @@
-/* ASTRA:INK 增量整合層 20261229m（820px 平板本機逐頁回歸 P2：收藏等 .ly-sheet 寬 430 靠左、
+/* ASTRA:INK 增量整合層 20261229n（每日登入通知條持續遮主視覺/上排入口卡且無自動消失：收窄置中、本體不擋點擊、9 秒淡出，× 手動關閉與入帳不動。m：820px 平板本機逐頁回歸 P2：收藏等 .ly-sheet 寬 430 靠左、
    右半全空；平板區間 sheet 置中加寬。l：390px 訊息/收藏 overlay 蓋住手機底導覽、
    收藏標題直排；overlay 高度上收露出底導覽、標題不折字。k：鎖定彈窗/封面 modal 全屏遮罩後，
    點被遮罩的頂部 BGM 列/橫幅位置被基底全屏遮罩 handler 當 backdrop 關閉 modal；
@@ -10,7 +10,7 @@
 (function () {
   "use strict";
   if (window.__astraIntegrate20261229) return;
-  window.__astraIntegrate20261229 = "20261229m";
+  window.__astraIntegrate20261229 = "20261229n";
 
   var css = [
     ":root{--astra-bgm-h:34px;--astra-frame:rgba(5,7,14,.76)}",
@@ -224,6 +224,22 @@
        隨寬伸展；手機 <640 與桌面 ≥1024 不動。只改呈現寬度/位置，
        不動收藏/設定/郵箱功能、資料與定案內容。 */
     "@media (min-width:640px) and (max-width:1023px){html body .ly-sheet-wrap>.ly-sheet,html body [role=\"dialog\"]:not(#astra-ach-card):not(#astra-onboard):not(#astra-staff-guide):not(#astra-chapter-done):not(#astra-badge-modal):not(#astra-report-modal):not(#astra-main-home):not(#astra-chat).ly-sheet{width:min(680px,94vw)!important;max-width:min(680px,94vw)!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important}}",
+    /* 20261229n：每日登入通知條（React 靜態橫幅，無自動消失計時，
+       auditfix margin-top:9.75rem 推到主視覺上）持續遮主視覺右上與
+       上排入口卡上半部，本體擋下層點擊。呈現層收窄置中、本體
+       pointer-events:none（× 保留可點）、JS 9 秒後加
+       .astra-daily-faded 淡出；獎勵入帳/數值/領取機制不動，
+       資訊先完整可見 9 秒且可手動關閉。只認含關閉通知鈕的橫幅，
+       對話紀錄同色泡泡不受影響。 */
+    "html body div[class*='bg-[#2a2110]']:has(button[aria-label='關閉通知']){pointer-events:none!important;width:100%!important;max-width:min(600px,calc(100vw - 24px))!important;align-self:center!important;box-sizing:border-box!important;transition:opacity .6s ease,transform .6s ease,visibility .6s}",
+    "html body div[class*='bg-[#2a2110]']:has(button[aria-label='關閉通知']) button[aria-label='關閉通知']{pointer-events:auto!important}",
+    "html body div[class*='bg-[#2a2110]']:has(button[aria-label='關閉通知']).astra-daily-faded{opacity:0!important;visibility:hidden!important;transform:translateY(-8px)}",
+    /* 20261229n：1440×1000 桌面逐頁回歸 P2。收藏/設定/郵箱
+       .ly-sheet-wrap 全屏不透明蓋住左導覽（1440 實測 nav 中心
+       命中 wrap、點導覽不切頁），與主頁/訊息 left:5.5rem 讓位
+       不一致；桌面 wrap 左緣讓出導覽寬，sheet 置中隨之微移，
+       手機/平板底導覽版不動。只改呈現位置，不動功能資料。 */
+    "@media (min-width:1024px){html body .ly-sheet-wrap.open{left:5.5rem!important;width:auto!important}}",
     "@media (prefers-reduced-motion:reduce){.astra-stargate-rings i{animation:none}}"
   ].join("\n");
   var style = document.createElement("style");
@@ -334,6 +350,49 @@
 
   function apply() {
     refreshBar();
+    /* 20261229n：每日登入通知條呈現 9 秒後淡出（見 CSS 註解）。
+       modal/指南開啟或分頁不可見時不啟動計時，關閉後下一次
+       apply 才計時，確保資訊先完整可見；只加呈現 class，
+       不移除節點、不動入帳與 × 關閉。 */
+    var daily = document.querySelector(
+      "div[class*='bg-[#2a2110]']:has(button[aria-label='關閉通知'])");
+    if (daily) {
+      /* 同節點被下一則通知重用（文字改變）時解除淡出、重新計時，
+         不讓新通知被上一則的 faded class 藏掉 */
+      var dailySig = daily.textContent;
+      if (daily.dataset.astraDailySig !== dailySig) {
+        daily.dataset.astraDailySig = dailySig;
+        daily.dataset.astraDailySeen = "";
+        daily.classList.remove("astra-daily-faded");
+      }
+      if (!daily.dataset.astraDailySeen &&
+          document.visibilityState === "visible" && !modalOpen() &&
+          daily.getBoundingClientRect().height > 0) {
+        daily.dataset.astraDailySeen = "1";
+        (function fadeDaily() {
+          setTimeout(function () {
+            /* 到期時若 modal 開啟/分頁不可見，延後再查，不在
+               玩家沒看完時淡出 */
+            if (document.visibilityState !== "visible" || modalOpen()) {
+              fadeDaily(); return;
+            }
+            if (daily.textContent === dailySig)
+              daily.classList.add("astra-daily-faded");
+          }, 9000);
+        })();
+      }
+    }
+    /* 20261229n：1440 桌面訊息 P2。#astra-chat.open 被基底寫入
+       inline height:0px !important（1440 實測面板高僅 padding
+       64px、內容裁掉、關閉鈕命中下層頁面，訊息不可用；820/390
+       無此 inline）。開啟狀態下移除該 inline height，面板回
+       top:30/bottom:0 全高（實測 970px、關閉鈕命中回面板內）；
+       關閉動畫/聊天功能與資料不動。 */
+    var chatEl = document.getElementById("astra-chat");
+    if (chatEl && chatEl.classList.contains("open") &&
+        chatEl.style.getPropertyValue("height") === "0px") {
+      chatEl.style.removeProperty("height");
+    }
     /* 20261229j：音樂分頁啟用標記，供導覽收藏去高亮（見 CSS） */
     var albumTabs = document.getElementById("ly-album-tabs");
     var musicTab = albumTabs && albumTabs.querySelector(
@@ -651,6 +710,7 @@
     timer = setTimeout(function () { timer = null; try { apply(); } catch (e) {} }, 250);
   }
   new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
+  document.addEventListener("visibilitychange", schedule);
   setInterval(refreshBar, 2000);
   apply();
 })();
