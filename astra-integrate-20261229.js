@@ -1,4 +1,4 @@
-/* ASTRA:INK 增量整合層 20261229n（每日登入通知條持續遮主視覺/上排入口卡且無自動消失：收窄置中、本體不擋點擊、9 秒淡出，× 手動關閉與入帳不動。m：820px 平板本機逐頁回歸 P2：收藏等 .ly-sheet 寬 430 靠左、
+/* ASTRA:INK 增量整合層 20261229o（設定面板 Esc 關閉（刪除確認開啟時先取消確認、一層一關）＋桌面設定面板左緣讓出左導覽，與鎖定彈窗/封面/BGM sheet/收藏一致；設定功能/存檔/數值不動。n：每日登入通知條持續遮主視覺/上排入口卡且無自動消失：收窄置中、本體不擋點擊、9 秒淡出，× 手動關閉與入帳不動。m：820px 平板本機逐頁回歸 P2：收藏等 .ly-sheet 寬 430 靠左、
    右半全空；平板區間 sheet 置中加寬。l：390px 訊息/收藏 overlay 蓋住手機底導覽、
    收藏標題直排；overlay 高度上收露出底導覽、標題不折字。k：鎖定彈窗/封面 modal 全屏遮罩後，
    點被遮罩的頂部 BGM 列/橫幅位置被基底全屏遮罩 handler 當 backdrop 關閉 modal；
@@ -10,7 +10,7 @@
 (function () {
   "use strict";
   if (window.__astraIntegrate20261229) return;
-  window.__astraIntegrate20261229 = "20261229n";
+  window.__astraIntegrate20261229 = "20261229o";
 
   var css = [
     ":root{--astra-bgm-h:34px;--astra-frame:rgba(5,7,14,.76)}",
@@ -240,6 +240,14 @@
        不一致；桌面 wrap 左緣讓出導覽寬，sheet 置中隨之微移，
        手機/平板底導覽版不動。只改呈現位置，不動功能資料。 */
     "@media (min-width:1024px){html body .ly-sheet-wrap.open{left:5.5rem!important;width:auto!important}}",
+    /* 20261229o：n 線上回歸附帶觀察＋本機 probe（1440/390）證實
+       設定面板 #astra-settings.open 為左側 430px sheet、桌面蓋住
+       左導覽（nav 中心命中面板、不可點），且 Esc 不關（基底設定
+       無 Esc handler、ui-lifecycle 仲裁清單不含設定；郵箱/訊息/
+       收藏 sheet 皆有 Esc）。桌面左緣讓出導覽寬（同收藏 wrap n
+       修法），手機/平板不動；Esc 見下方 keydown 鏈。只改呈現
+       位置與關閉行為，不動設定功能、存檔、數值。 */
+    "@media (min-width:1024px){html body #astra-settings.open{left:5.5rem!important}}",
     "@media (prefers-reduced-motion:reduce){.astra-stargate-rings i{animation:none}}"
   ].join("\n");
   var style = document.createElement("style");
@@ -694,6 +702,22 @@
     if (cover && cover.getBoundingClientRect().width > 0) {
       var cbtn = cover.querySelector("button");
       if (cbtn) { e.preventDefault(); e.stopPropagation(); cbtn.click(); return; }
+    }
+    /* 20261229o：設定面板 Esc 關閉（走既有 × 關閉鈕，一次關一層；
+       刪除確認開啟時先取消確認、不直接關整個面板，與其他 modal
+       Esc 一致。原本 Esc 不關設定） */
+    var settings = document.getElementById("astra-settings");
+    if (settings && settings.classList.contains("open") &&
+        settings.getBoundingClientRect().width > 0) {
+      var confirmBox = settings.querySelector(".as-confirm");
+      e.preventDefault(); e.stopPropagation();
+      if (confirmBox && !confirmBox.hidden) {
+        var cancel = settings.querySelector('[data-as="delete-cancel"]');
+        if (cancel) { cancel.click(); return; }
+      }
+      var sbtn = settings.querySelector(".as-close");
+      if (sbtn) sbtn.click(); else settings.classList.remove("open");
+      return;
     }
     var d = bgmDialog();
     if (!d) return;
