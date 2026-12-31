@@ -607,15 +607,24 @@
       }
     });
 
-    /* 卡冊未獲得反黑＋鎖＋？？？不能點 */
+    /* 卡冊未獲得反黑＋鎖＋？？？不能點（20261229t：aria/alt/title 一併
+       清除，未獲得卡名/稀有度/描述不經無障礙標籤與圖片替代文字外露；
+       只改呈現屬性，不動文字節點/資料/已擁有卡） */
     document.querySelectorAll("button,article,div").forEach(function (el) {
-      if (el.classList.contains("astra-card-locked")) return;
       if (!el.querySelector("img")) return;
       var t = el.textContent;
-      if (/(未獲得|尚未獲得|尚未擁有|未擁有)/.test(t) && t.length < 120 &&
-          (el.className.toString().indexOf("card") >= 0 || el.closest("[class*='card'],[class*='collect']"))) {
+      if (el.classList.contains("astra-card-locked") ||
+          (/(未獲得|尚未獲得|尚未擁有|未擁有)/.test(t) && t.length < 120 &&
+          (el.className.toString().indexOf("card") >= 0 || el.closest("[class*='card'],[class*='collect']")))) {
         el.classList.add("astra-card-locked");
         el.setAttribute("aria-disabled", "true");
+        if (el.hasAttribute("aria-label")) el.setAttribute("aria-label", "未獲得的卡片");
+        if (el.hasAttribute("title")) el.removeAttribute("title");
+        el.querySelectorAll("[aria-label],[title],img[alt]").forEach(function (n) {
+          if (n.hasAttribute("aria-label")) n.setAttribute("aria-label", "未獲得的卡片");
+          if (n.hasAttribute("title")) n.removeAttribute("title");
+          if (n.tagName === "IMG") n.setAttribute("alt", "");
+        });
       }
     });
 
