@@ -607,25 +607,41 @@
       }
     });
 
-    /* 卡冊未獲得反黑＋鎖＋？？？不能點（20261229t：aria/alt/title 一併
-       清除，未獲得卡名/稀有度/描述不經無障礙標籤與圖片替代文字外露；
-       只改呈現屬性，不動文字節點/資料/已擁有卡） */
+    /* 卡冊未獲得反黑＋鎖＋？？？不能點（20261229t：aria/alt/title 清除；
+       20261229u：文字節點一併清除，未獲得卡名/稀有度/成員/描述不經
+       DOM 文字與無障礙樹外露。兩段式：先以原判定收集全部鎖卡再清除，
+       避免祖先先清文字使後代漏標；寫入皆加守衛（值已清不重寫），
+       observer 監看 characterData 與 aria-label/title/alt，React 重渲染
+       恢復文字或標籤後再清且不自觸發迴圈。只改呈現，不動資料/已擁有卡/
+       玩法；已擁有卡不含未獲得字樣且無 locked class，不進入處理） */
+    var lockedCards = [];
     document.querySelectorAll("button,article,div").forEach(function (el) {
       if (!el.querySelector("img")) return;
       var t = el.textContent;
       if (el.classList.contains("astra-card-locked") ||
           (/(未獲得|尚未獲得|尚未擁有|未擁有)/.test(t) && t.length < 120 &&
           (el.className.toString().indexOf("card") >= 0 || el.closest("[class*='card'],[class*='collect']")))) {
-        el.classList.add("astra-card-locked");
-        el.setAttribute("aria-disabled", "true");
-        if (el.hasAttribute("aria-label")) el.setAttribute("aria-label", "未獲得的卡片");
-        if (el.hasAttribute("title")) el.removeAttribute("title");
-        el.querySelectorAll("[aria-label],[title],img[alt]").forEach(function (n) {
-          if (n.hasAttribute("aria-label")) n.setAttribute("aria-label", "未獲得的卡片");
-          if (n.hasAttribute("title")) n.removeAttribute("title");
-          if (n.tagName === "IMG") n.setAttribute("alt", "");
-        });
+        lockedCards.push(el);
       }
+    });
+    lockedCards.forEach(function (el) {
+      el.classList.add("astra-card-locked");
+      if (el.getAttribute("aria-disabled") !== "true") el.setAttribute("aria-disabled", "true");
+      if (el.hasAttribute("aria-label") && el.getAttribute("aria-label") !== "未獲得的卡片")
+        el.setAttribute("aria-label", "未獲得的卡片");
+      if (el.hasAttribute("title")) el.removeAttribute("title");
+      if (el.hasAttribute("aria-describedby")) el.removeAttribute("aria-describedby");
+      el.querySelectorAll("[aria-label],[title],[aria-describedby],img[alt]").forEach(function (n) {
+        if (n.hasAttribute("aria-label") && n.getAttribute("aria-label") !== "未獲得的卡片")
+          n.setAttribute("aria-label", "未獲得的卡片");
+        if (n.hasAttribute("title")) n.removeAttribute("title");
+        if (n.hasAttribute("aria-describedby")) n.removeAttribute("aria-describedby");
+        if (n.tagName === "IMG" && n.getAttribute("alt")) n.setAttribute("alt", "");
+      });
+      var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      var textNodes = [], node;
+      while ((node = walker.nextNode())) textNodes.push(node);
+      textNodes.forEach(function (n) { if (n.nodeValue.trim()) n.nodeValue = ""; });
     });
 
     /* 行程領完反灰沉底 */
@@ -839,7 +855,13 @@
     if (timer) return;
     timer = setTimeout(function () { timer = null; try { apply(); } catch (e) {} }, 250);
   }
-  new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
+  /* 20261229u：加 characterData 與鎖卡標籤屬性監看，React 只改文字節點
+     或 aria-label/title/alt（無 childList 變動）時也能再清未獲得內容；
+     apply 寫入皆有守衛，清除後不自觸發迴圈 */
+  new MutationObserver(schedule).observe(document.body, {
+    childList: true, subtree: true, characterData: true,
+    attributes: true, attributeFilter: ["aria-label", "title", "alt", "aria-describedby"]
+  });
   document.addEventListener("visibilitychange", schedule);
   setInterval(refreshBar, 2000);
   apply();
