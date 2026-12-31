@@ -1,4 +1,4 @@
-/* ASTRA:INK 增量整合層 20261229p（BGM sheet 與設定同開時 Esc 先關上層 BGM、再取消刪除確認、再關設定，與 z 層級一致；桌面郵箱左緣讓出左導覽，與設定/收藏一致；功能/存檔/數值不動。o：設定面板 Esc 關閉（刪除確認開啟時先取消確認、一層一關）＋桌面設定面板左緣讓出左導覽，與鎖定彈窗/封面/BGM sheet/收藏一致；設定功能/存檔/數值不動。n：每日登入通知條持續遮主視覺/上排入口卡且無自動消失：收窄置中、本體不擋點擊、9 秒淡出，× 手動關閉與入帳不動。m：820px 平板本機逐頁回歸 P2：收藏等 .ly-sheet 寬 430 靠左、
+/* ASTRA:INK 增量整合層 20261229q（BGM sheet 視覺層級：sheet 在 app 根層 stacking context（relative+z70/90）內、自身 z 再高也被 body 層設定 z140 蓋住，390 僅露右緣；sheet 開啟時根層 z 改 auto 解除 context，sheet z2147482100 自然在設定之上、鎖定彈窗/封面 z2147482300 之下，與 p Esc 順序一致；功能/存檔/數值不動。p：BGM sheet 與設定同開時 Esc 先關上層 BGM、再取消刪除確認、再關設定；桌面郵箱左緣讓出左導覽。o：設定面板 Esc 關閉（刪除確認開啟時先取消確認、一層一關）＋桌面設定面板左緣讓出左導覽，與鎖定彈窗/封面/BGM sheet/收藏一致；設定功能/存檔/數值不動。n：每日登入通知條持續遮主視覺/上排入口卡且無自動消失：收窄置中、本體不擋點擊、9 秒淡出，× 手動關閉與入帳不動。m：820px 平板本機逐頁回歸 P2：收藏等 .ly-sheet 寬 430 靠左、
    右半全空；平板區間 sheet 置中加寬。l：390px 訊息/收藏 overlay 蓋住手機底導覽、
    收藏標題直排；overlay 高度上收露出底導覽、標題不折字。k：鎖定彈窗/封面 modal 全屏遮罩後，
    點被遮罩的頂部 BGM 列/橫幅位置被基底全屏遮罩 handler 當 backdrop 關閉 modal；
@@ -10,7 +10,7 @@
 (function () {
   "use strict";
   if (window.__astraIntegrate20261229) return;
-  window.__astraIntegrate20261229 = "20261229p";
+  window.__astraIntegrate20261229 = "20261229q";
 
   var css = [
     ":root{--astra-bgm-h:34px;--astra-frame:rgba(5,7,14,.76)}",
@@ -253,6 +253,29 @@
        與設定 o 修法同病。桌面左緣讓出導覽寬（面板置中隨之微移），
        手機/平板底導覽版不動；只改呈現位置，不動郵件功能/資料。 */
     "@media (min-width:1024px){html body #astra-mailbox.open{left:5.5rem!important;width:auto!important}}",
+    /* 20261229q：p 殘留 P2。BGM sheet 在 app 根層（body 直屬 div，
+       position:relative＋z70（390）/90（桌面）形成 stacking
+       context）內，自身 z2147482100 再高也壓不過 body 層的設定
+       面板 z140：390 兩者同開時 sheet 交疊區全被設定蓋住、僅露
+       右緣（本機 probe 81/81 命中設定），與 p Esc 順序（BGM 在
+       設定之上）不一致。修法同封面 modal 抬根層的反向：sheet
+       開啟期間根層 z 改 auto 解除 stacking context（根層無
+       transform/filter/opacity 等其他 context 觸發），sheet 以
+       自身 z2147482100 在設定（140）之上、鎖定彈窗/封面大圖
+       （2147482300）之下競爭；根層其餘子元素（導覽 z70、基底頁）
+       與設定/主頁（z45）的相對層級不變，sheet 關閉自動還原。
+       只改呈現層級，不動播放/設定/刪除流程與任何功能。 */
+    "html body>div:has(div[role='dialog'][aria-label='背景音設定']),",
+    /* 桌面 ≥1024 主頁開啟時基底 stackfix 以更高特異性把根層釘
+       z90（左導覽在主頁 z45 之上）；同等特異性覆蓋為 auto，
+       導覽自身 z70/80 仍高於主頁 45、設定左緣已讓出導覽寬，
+       左導覽可見可點不退化（verify 1440 量測）。 */
+    "html[data-astra-layout] body.mh-open>div:has(nav[aria-label='主要分頁']):has(div[role='dialog'][aria-label='背景音設定']){z-index:auto!important}",
+    /* 同輪量測：sheet 本體 pointer-events:none（基底 header 在主頁
+       開啟時整列不可點的繼承），視覺抬到設定之上後點擊仍穿透到
+       設定/主頁、390 也無法捲動 sheet。sheet 本體恢復可點（子按鈕
+       繼承），× 既有 auto 不變；播放邏輯與按鈕行為不動。 */
+    "html body header.pt-safe div[role='dialog'][aria-label='背景音設定']{pointer-events:auto!important}",
     "@media (prefers-reduced-motion:reduce){.astra-stargate-rings i{animation:none}}"
   ].join("\n");
   var style = document.createElement("style");
