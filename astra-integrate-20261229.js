@@ -1,4 +1,15 @@
-/* ASTRA:INK 增量整合層 20261229r（故事目錄返回鈕修正見 astra-ui-lifecycle.js presentStoryReturn：目錄時返回鈕浮到播放器根層 z9000 之上並預留品牌空間、閱讀時隱藏避免與回到章節鈕重疊；整合層本身僅版號。q：BGM sheet 視覺層級：sheet 在 app 根層 stacking context（relative+z70/90）內、自身 z 再高也被 body 層設定 z140 蓋住，390 僅露右緣；sheet 開啟時根層 z 改 auto 解除 context，sheet z2147482100 自然在設定之上、鎖定彈窗/封面 z2147482300 之下，與 p Esc 順序一致；功能/存檔/數值不動。p：BGM sheet 與設定同開時 Esc 先關上層 BGM、再取消刪除確認、再關設定；桌面郵箱左緣讓出左導覽。o：設定面板 Esc 關閉（刪除確認開啟時先取消確認、一層一關）＋桌面設定面板左緣讓出左導覽，與鎖定彈窗/封面/BGM sheet/收藏一致；設定功能/存檔/數值不動。n：每日登入通知條持續遮主視覺/上排入口卡且無自動消失：收窄置中、本體不擋點擊、9 秒淡出，× 手動關閉與入帳不動。m：820px 平板本機逐頁回歸 P2：收藏等 .ly-sheet 寬 430 靠左、
+/* ASTRA:INK 增量整合層 20270101a（探索頁/共用頁面容器捲動架構：高度鏈單一來源
+   --astra-chrome-top（BGM＋測試橫幅＋safe-area），app 根容器回滿 100dvh、
+   底導覽貼視窗底（舊鏈 body padding 被全屏層歸零＋根高扣橫幅 28px，
+   全站底部留 28px 死帶、內容少一截）；header/main 明確 width:100%
+   （flex column 子元素 margin-inline:auto 無寬度會 shrink-to-fit，
+   820 平板探索 main 只剩 343px、各頁寬度不一致）；main 捲動容器統一
+   overscroll contain＋子元素 flex-shrink:0 不再被壓扁裁切（探索 gate
+   內容 617px 被壓進 483px 盒、末列沉到導覽下）；探索 hub 文字行標籤
+   回靜態流（舊 absolute bottom 偏移在 31px 行高被 overflow 裁掉，
+   英文標籤全滅、中文半裁）、行高保觸控；gate 卡拿掉不透明框圖雙外框
+   （orbit-ui 同批改來源）、高度 clamp 統一、≥640 兩欄用滿寬度。
+   只改呈現架構：入口位置/順序/功能/資料不動。20261229r：故事目錄返回鈕修正見 astra-ui-lifecycle.js presentStoryReturn：目錄時返回鈕浮到播放器根層 z9000 之上並預留品牌空間、閱讀時隱藏避免與回到章節鈕重疊；整合層本身僅版號。q：BGM sheet 視覺層級：sheet 在 app 根層 stacking context（relative+z70/90）內、自身 z 再高也被 body 層設定 z140 蓋住，390 僅露右緣；sheet 開啟時根層 z 改 auto 解除 context，sheet z2147482100 自然在設定之上、鎖定彈窗/封面 z2147482300 之下，與 p Esc 順序一致；功能/存檔/數值不動。p：BGM sheet 與設定同開時 Esc 先關上層 BGM、再取消刪除確認、再關設定；桌面郵箱左緣讓出左導覽。o：設定面板 Esc 關閉（刪除確認開啟時先取消確認、一層一關）＋桌面設定面板左緣讓出左導覽，與鎖定彈窗/封面/BGM sheet/收藏一致；設定功能/存檔/數值不動。n：每日登入通知條持續遮主視覺/上排入口卡且無自動消失：收窄置中、本體不擋點擊、9 秒淡出，× 手動關閉與入帳不動。m：820px 平板本機逐頁回歸 P2：收藏等 .ly-sheet 寬 430 靠左、
    右半全空；平板區間 sheet 置中加寬。l：390px 訊息/收藏 overlay 蓋住手機底導覽、
    收藏標題直排；overlay 高度上收露出底導覽、標題不折字。k：鎖定彈窗/封面 modal 全屏遮罩後，
    點被遮罩的頂部 BGM 列/橫幅位置被基底全屏遮罩 handler 當 backdrop 關閉 modal；
@@ -10,7 +21,7 @@
 (function () {
   "use strict";
   if (window.__astraIntegrate20261229) return;
-  window.__astraIntegrate20261229 = "20261229r";
+  window.__astraIntegrate20261229 = "20270101a";
 
   var css = [
     ":root{--astra-bgm-h:34px;--astra-frame:rgba(5,7,14,.76)}",
@@ -276,7 +287,59 @@
        設定/主頁、390 也無法捲動 sheet。sheet 本體恢復可點（子按鈕
        繼承），× 既有 auto 不變；播放邏輯與按鈕行為不動。 */
     "html body header.pt-safe div[role='dialog'][aria-label='背景音設定']{pointer-events:auto!important}",
-    "@media (prefers-reduced-motion:reduce){.astra-stargate-rings i{animation:none}}"
+    /* ===== 20270101a 共用容器/捲動架構（七底導覽入口＋子頁同類） =====
+       高度鏈單一來源：頂部固定列 = BGM(34)＋測試橫幅(28)＋safe-area-top。
+       舊鏈三處各自預留（body padding-top 橫幅/BGM、根高 calc(100dvh-28)、
+       header margin-top bgm+32），且 index 尾全屏層 html,body{padding:0}
+       把 body 預留歸零，結果根容器短 28px、底導覽懸空、底部死帶。
+       新鏈：根容器滿高 100dvh（vh 後備；內捲容器 overscroll contain，
+       iOS 工具列不因文件捲動收合而跳版，PWA/內嵌 webview dvh 即視窗高），
+       頂部預留只由 header margin 一處承擔，main flex-1 用滿剩餘空間，
+       底導覽自然貼底（pb-safe 吃 safe-area-bottom）。 */
+    ":root{--astra-banner-h:28px;",
+    "--astra-chrome-top:calc(var(--astra-bgm-h) + var(--astra-banner-h) + env(safe-area-inset-top,0px))}",
+    "html body>div>div.h-dvh.h-dvh{height:100vh!important;height:100dvh!important}",
+    "#astra-test-banner,.astra-test-banner{top:calc(var(--astra-bgm-h) + env(safe-area-inset-top,0px))!important}",
+    "html.astra-bgm-hide #astra-test-banner,html.astra-bgm-hide .astra-test-banner{top:env(safe-area-inset-top,0px)!important}",
+    "html body header.pt-safe{margin-top:calc(var(--astra-chrome-top) + 4px)!important}",
+    "html.astra-bgm-hide body header.pt-safe{margin-top:calc(var(--astra-banner-h) + env(safe-area-inset-top,0px) + 4px)!important}",
+    /* flex column 子元素 margin-inline:auto 且無寬度 → shrink-to-fit：
+       820 平板 header 373-394px、探索 main 343px、各頁寬度隨內容變。
+       明確 width:100%（既有 max-width 上限保留），寬度只由容器決定。 */
+    "body>div>div.h-dvh>header,body>div>div.h-dvh>main{width:100%!important;box-sizing:border-box}",
+    /* 統一捲動：main 內捲動容器不把捲動鏈到文件（iOS 橡皮筋/工具列），
+       子元素不被 flex 壓扁（壓扁＋overflow visible 會溢出盒外沉到導覽下，
+       捲動範圍又算不全）；內容自然高、容器捲動，末列捲得到。 */
+    "main div[class*='overflow-y-auto']{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}",
+    "main div[class*='overflow-y-auto']>*{flex-shrink:0}",
+    /* 探索 hub 文字行：標籤舊 absolute（bottom:2.15rem/.65rem）是圖片卡
+       時代定位，文字行高 31px 時英文全被裁、中文半裁。回靜態流：
+       中文左、英文右（既有 order），行高保 52px 觸控，漸層遮罩退場
+       （::after 定位層會壓在靜態文字上）。收藏 sheet 的 hub 圖卡不在
+       main 內、不受影響。 */
+    "body.mg-interact main .mgx-hub-card{min-height:52px!important;padding:14px 4px!important;overflow:visible!important}",
+    "body.mg-interact main .mgx-hub-card::after{display:none!important;content:none!important}",
+    "body.mg-interact main .mgx-hub-zh{position:static!important;order:1;white-space:nowrap}",
+    "body.mg-interact main .mgx-hub-en{position:static!important;order:2;white-space:nowrap;margin-left:16px}",
+    /* 探索 gate 卡：高度三層衝突（168/176/230＋margin-bottom:30 撐出
+       206px 列高）收斂為 clamp；margin 歸零交給 grid gap；≥640 兩欄
+       用滿寬度（平板不再單欄窄卡＋兩側大空），hub 清單仍整列在下。 */
+    "body.mg-interact .mg-gate-card{height:clamp(168px,24vw,230px)!important;min-height:0!important;margin-bottom:0!important}",
+    "@media (min-width:640px){body.mg-interact .mg-gate{grid-template-columns:repeat(2,minmax(0,1fr))!important}",
+    "body.mg-interact .mg-gate>.mgx-hub{grid-column:1/-1}}",
+    /* header 副標不折行擠高 header（390 折成兩行、header 99px）；
+       標題列 min-w-0 已有，副標 nowrap＋ellipsis，資訊不丟行高。 */
+    "header.pt-safe>div:first-child p{white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis}",
+    /* 探索 header 音樂鈕是圓形圖示鈕（底圖 icon），文字不該露半截 */
+    "body.mg-interact header.pt-safe button[aria-label^='背景音設定']{color:transparent!important;font-size:0!important}",
+    "@media (prefers-reduced-motion:reduce){.astra-stargate-rings i{animation:none}}",
+    /* 20270101 iOS 觸控目標：主頁 HUD 小按鈕實測 24–26×40、膠囊高 40，
+       以 ::after 擴大命中至 ≥44×44，視覺尺寸/版面不動（定案構圖不變）。
+       星軌節點展開實測 43–60px，補 4px 命中邊距。 */
+    ".mh-icon-btn,.mh-shop-entry,.mh-capsule{position:relative}",
+    ".mh-icon-btn::after,.mh-shop-entry::after{content:'';position:absolute;inset:-2px -10px}",
+    ".mh-capsule::after{content:'';position:absolute;inset:-2px 0}",
+    ".ai-orbit.open .ai-node::after{content:'';position:absolute;inset:-4px}"
   ].join("\n");
   var style = document.createElement("style");
   style.id = "astra-integrate-20261229";

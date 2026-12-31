@@ -15,7 +15,7 @@
       list/get 失敗 fail-closed：建通用佔位 section、顯示玩家
       文案，不退回本機全文（shell 本來就沒有全文）。
    誠實邊界：未部署、未移除公開全文前不宣稱防劇透；舊部署/git
-   歷史/快取無法召回（見 deploy/story-gate/README.md）。 */
+   歷史/快取無法召回（見 後端模組）。 */
 (function (global) {
 'use strict';
 
@@ -106,6 +106,11 @@ function sanitizeInto(el, html) {
       var branch = child.getAttribute('data-sn-branch');
       if (branch && /^[A-Za-z0-9.#:_-]+$/.test(branch))
         el2.setAttribute('data-sn-branch', branch);
+      /* 逐句說話者綁定（2027-01-01）：data-speaker 是權威名牌，
+         消毒不得丟棄，否則播放器只能沿用上一位說話者。 */
+      var spk = child.getAttribute('data-speaker');
+      if (spk && /^[^\s<>"']{1,12}$/.test(spk))
+        el2.setAttribute('data-speaker', spk);
       var style = child.getAttribute('style');
       if (style && /^\s*display\s*:\s*none\s*;?\s*$/.test(style))
         el2.setAttribute('style', 'display:none');
@@ -203,8 +208,10 @@ function renderChapter(el, chapter) {
   view.lines.forEach(function (line) {
     var p = document.createElement('p');
     p.className = 'sn-gate-line';
-    p.textContent = line.speaker
-      ? line.speaker + '：' + line.text : line.text;
+    /* nodes 權威 speaker 走 data-speaker 綁定，不拼進正文前綴
+       （前綴會被 namedSpeaker 長度限制漏判、名牌重複顯示） */
+    if (line.speaker) p.dataset.speaker = line.speaker;
+    p.textContent = line.text;
     el.appendChild(p);
   });
   return true;
