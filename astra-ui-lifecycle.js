@@ -294,6 +294,35 @@
   }
   /* 故事頁單一清楚返回：沿用既有「回遊戲主頁」連結的行為，
      不強加主頁導覽列；離開故事頁即移除 */
+  /* 20261229r：故事目錄返回鈕可見性。播放器根層 #sn-player-root
+     fixed z9000 蓋住返回鈕 z500（音樂鈕已有 z9001 前例、返回鈕漏了），
+     目錄頁返回鈕幾乎不可見且點不到。目錄（.snp-select）時返回鈕
+     浮到根層之上（z9002）、移到左上並為品牌預留頂部空間（品牌標題
+     保留、不被壓）；閱讀（.snp-stage）時隱藏返回主頁鈕，避免與頁內
+     「回到章節」‹（snp-back，根層內可見可點）重疊，離開閱讀先回目錄
+     再回主頁（現況返回鈕在閱讀本就被根層蓋住、不可達，無功能損失）。
+     非播放器故事面維持原 top36/z500。只改呈現，不改路由/存檔/劇情。 */
+  function presentStoryReturn(btn) {
+    if (!btn) return;
+    var catalog = document.querySelector(".snp-select");
+    var stage = document.querySelector(".snp-stage");
+    if (catalog) {
+      if (!catalog.dataset.uiReturnSpace) {
+        catalog.dataset.uiReturnSpace = "1";
+        catalog.style.paddingTop =
+          "calc(64px + env(safe-area-inset-top,0px))";
+      }
+      btn.style.display = "";
+      btn.style.zIndex = "9002";
+      btn.style.top = "calc(12px + env(safe-area-inset-top,0px))";
+    } else if (stage) {
+      btn.style.display = "none";
+    } else {
+      btn.style.display = "";
+      btn.style.zIndex = "500";
+      btn.style.top = "calc(36px + env(safe-area-inset-top,0px))";
+    }
+  }
   function syncStoryReturn(surf) {
     var btn = document.getElementById("astra-story-return");
     if (surf !== "story") { if (btn) btn.remove(); return; }
@@ -324,7 +353,7 @@
           el.id !== "astra-story-return") link = el;
     });
     if (!link && !standalone) { if (btn) btn.remove(); return; }
-    if (btn) return;
+    if (btn) { presentStoryReturn(btn); return; }
     btn = document.createElement("button");
     btn.type = "button";
     btn.id = "astra-story-return";
@@ -349,6 +378,7 @@
       if (target) target.click();
     });
     document.body.appendChild(btn);
+    presentStoryReturn(btn);
   }
   /* 卡片關閉/返回明確：全屏彈窗補 aria-modal 與關閉標籤 */
   function labelCards() {

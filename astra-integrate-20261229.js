@@ -1,4 +1,4 @@
-/* ASTRA:INK 增量整合層 20261229q（BGM sheet 視覺層級：sheet 在 app 根層 stacking context（relative+z70/90）內、自身 z 再高也被 body 層設定 z140 蓋住，390 僅露右緣；sheet 開啟時根層 z 改 auto 解除 context，sheet z2147482100 自然在設定之上、鎖定彈窗/封面 z2147482300 之下，與 p Esc 順序一致；功能/存檔/數值不動。p：BGM sheet 與設定同開時 Esc 先關上層 BGM、再取消刪除確認、再關設定；桌面郵箱左緣讓出左導覽。o：設定面板 Esc 關閉（刪除確認開啟時先取消確認、一層一關）＋桌面設定面板左緣讓出左導覽，與鎖定彈窗/封面/BGM sheet/收藏一致；設定功能/存檔/數值不動。n：每日登入通知條持續遮主視覺/上排入口卡且無自動消失：收窄置中、本體不擋點擊、9 秒淡出，× 手動關閉與入帳不動。m：820px 平板本機逐頁回歸 P2：收藏等 .ly-sheet 寬 430 靠左、
+/* ASTRA:INK 增量整合層 20261229r（故事目錄返回鈕修正見 astra-ui-lifecycle.js presentStoryReturn：目錄時返回鈕浮到播放器根層 z9000 之上並預留品牌空間、閱讀時隱藏避免與回到章節鈕重疊；整合層本身僅版號。q：BGM sheet 視覺層級：sheet 在 app 根層 stacking context（relative+z70/90）內、自身 z 再高也被 body 層設定 z140 蓋住，390 僅露右緣；sheet 開啟時根層 z 改 auto 解除 context，sheet z2147482100 自然在設定之上、鎖定彈窗/封面 z2147482300 之下，與 p Esc 順序一致；功能/存檔/數值不動。p：BGM sheet 與設定同開時 Esc 先關上層 BGM、再取消刪除確認、再關設定；桌面郵箱左緣讓出左導覽。o：設定面板 Esc 關閉（刪除確認開啟時先取消確認、一層一關）＋桌面設定面板左緣讓出左導覽，與鎖定彈窗/封面/BGM sheet/收藏一致；設定功能/存檔/數值不動。n：每日登入通知條持續遮主視覺/上排入口卡且無自動消失：收窄置中、本體不擋點擊、9 秒淡出，× 手動關閉與入帳不動。m：820px 平板本機逐頁回歸 P2：收藏等 .ly-sheet 寬 430 靠左、
    右半全空；平板區間 sheet 置中加寬。l：390px 訊息/收藏 overlay 蓋住手機底導覽、
    收藏標題直排；overlay 高度上收露出底導覽、標題不折字。k：鎖定彈窗/封面 modal 全屏遮罩後，
    點被遮罩的頂部 BGM 列/橫幅位置被基底全屏遮罩 handler 當 backdrop 關閉 modal；
@@ -10,7 +10,7 @@
 (function () {
   "use strict";
   if (window.__astraIntegrate20261229) return;
-  window.__astraIntegrate20261229 = "20261229q";
+  window.__astraIntegrate20261229 = "20261229r";
 
   var css = [
     ":root{--astra-bgm-h:34px;--astra-frame:rgba(5,7,14,.76)}",
