@@ -10,10 +10,10 @@
     "status": "deployed-functionally-checked",
     "note": "Operational recovery baseline only; not accepted or promoted."
   },
-  "allowed_candidate_id": null,
-  "allowed_sequence": null,
-  "allowed_zip_sha256": null,
-  "allowed_manifest_digest": null,
+  "allowed_candidate_id": "20261229ai",
+  "allowed_sequence": 2026122935,
+  "allowed_zip_sha256": "9c61cbd46862eb20cf3d55a967c0c44d77cb5691db4dcf0e94a8131b46497d61",
+  "allowed_manifest_digest": "5d00da35dc46a0ec5b8683a1470dc5615ce5f06c5aec911aee4d3bd73a078cb9",
   "allowed_recovery_id": null,
   "allowed_recovery_zip_sha256": null,
   "allowed_recovery_manifest_digest": null
