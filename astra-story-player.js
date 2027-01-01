@@ -8,7 +8,7 @@
 "use strict";
 var F=window.AstraStoryNewFlow; if(!F)return;
 var POS_KEY="astra-story-player-v1";
-var VERSION="20270101b"; /* fixes-standee：序章立繪改蓮 cutouts 全身+身高基線+穩定對話框+鏡頭遠中近；呈現層 only */
+var VERSION="20270101c"; /* fixes-standee：序章立繪改蓮 cutouts 全身+身高基線+穩定對話框+鏡頭遠中近；呈現層 only */
 var MEMBERS=["陸燼","白予澈","夏曜安","沈律衡"];
 /* 去背人物圖：四人預設+表情(happy/angry/shy/tired)，NPC單張 */
 var CAST={"陸燼":"lujin","白予澈":"baiyuche","夏曜安":"xiayaoan","沈律衡":"shenluheng","裴靜嵐":"peijinglan","唐小葵":"tangxiaokui","米米":"mimi","阿光":"aguang","江春佐":"jiangchunzuo","韓翔真":"hanxiangzhen","顧蓮司":"guliansi","程燦":"chengcan","唐晴翔":"tangqingxiang","姜綾人":"jianglingren","羅予澈":"luoyuche","葉辰星":"yechenxing","許承陽":"xuchengyang","林知夏":"linzhixia","林夏生":"linxiasheng","白小栞":"baixiaoshan","沈蘭":"shenlan"};
@@ -109,7 +109,7 @@ var SCENES=[
  [/舞台|場館|應援聲/,"assets/ui/ui-bg-stage-portrait.jpg",1],
  [/Livehouse|樂團.*演出|演出場地/,"assets/scene/scene-004-livehouse.jpg",3],
  [/酒吧|吧台/,"assets/scene/scene-003-bar-two-floor.jpg",3],
- [/便利商店/,"assets/group/group-daily-convenience-fixed.jpg",3],
+ [/便利商店/,"assets/scene/scene-convenience-counter.jpg",3] /* 20261229z：原團體圖烘焙四人，單人對話視覺成多人；改用同圖右側無人櫃台裁切＋模糊襯底衍生圖，原圖保留作團體圖 */,
  [/夜市|攤位|小吃街|逛夜市/,"assets/scene/city-002c-celoria-skyline-night.jpg",3],
  [/歷史街區|石板路|老街|市集|街角|街道|街上/,"assets/scene/city-007-celoria-cafe-street-day.jpg",3],
  [/咖啡館|咖啡店|咖啡廳/,"assets/scene/city-007-celoria-cafe-street-day.jpg",3],

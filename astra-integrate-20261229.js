@@ -966,6 +966,18 @@
     childList: true, subtree: true, characterData: true,
     attributes: true, attributeFilter: ["aria-label", "title", "alt", "aria-describedby"]
   });
+  /* 20261229z：聊天頭像破圖 fallback（呈現層 only）——頭像圖載入失敗時
+     換成姓名首字圓牌，不留破圖、不改聊天邏輯/記憶隔離 */
+  document.addEventListener("error", function (e) {
+    var img = e.target;
+    if (!img || img.tagName !== "IMG" || !img.classList.contains("ac-avatar")) return;
+    var span = document.createElement("span");
+    span.className = "ac-avatar letter" + (img.classList.contains("sm") ? " sm" : "");
+    var wrap = img.closest(".ac-ava-wrap");
+    span.style.background = (wrap && wrap.style.getPropertyValue("--ac-accent")) || "#c4a7ff";
+    span.textContent = (img.getAttribute("alt") || "✦").slice(0, 1);
+    img.replaceWith(span);
+  }, true);
   document.addEventListener("visibilitychange", schedule);
   setInterval(refreshBar, 2000);
   apply();
