@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "environment": "test",
-  "current_version": "20261229ac",
-  "current_sequence": 2026122929,
+  "current_version": "20261229ag",
+  "current_sequence": 2026122933,
   "current_status": "deployed-unaccepted",
   "recovery_baseline": {
     "version": "20261227q",
@@ -10,10 +10,10 @@
     "status": "deployed-functionally-checked",
     "note": "Operational recovery baseline only; not accepted or promoted."
   },
-  "allowed_candidate_id": "20261229ag",
-  "allowed_sequence": 2026122933,
-  "allowed_zip_sha256": "0f168e844613c8872d62cd7474f68410e0aa3c7a8a01bbfdcb492cd02fe78821",
-  "allowed_manifest_digest": "22d34e6f23f7e83b5d7dc8df817b20a0e1e42c03c59dcfbc737f6e11f194cdfe",
+  "allowed_candidate_id": null,
+  "allowed_sequence": null,
+  "allowed_zip_sha256": null,
+  "allowed_manifest_digest": null,
   "allowed_recovery_id": null,
   "allowed_recovery_zip_sha256": null,
   "allowed_recovery_manifest_digest": null
