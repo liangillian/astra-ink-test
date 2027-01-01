@@ -8,7 +8,7 @@
 "use strict";
 var F=window.AstraStoryNewFlow; if(!F)return;
 var POS_KEY="astra-story-player-v1";
-var VERSION="20270101a"; /* fixes-standee：序章立繪改蓮 cutouts 全身+身高基線+穩定對話框+鏡頭遠中近；呈現層 only */
+var VERSION="20270101b"; /* fixes-standee：序章立繪改蓮 cutouts 全身+身高基線+穩定對話框+鏡頭遠中近；呈現層 only */
 var MEMBERS=["陸燼","白予澈","夏曜安","沈律衡"];
 /* 去背人物圖：四人預設+表情(happy/angry/shy/tired)，NPC單張 */
 var CAST={"陸燼":"lujin","白予澈":"baiyuche","夏曜安":"xiayaoan","沈律衡":"shenluheng","裴靜嵐":"peijinglan","唐小葵":"tangxiaokui","米米":"mimi","阿光":"aguang","江春佐":"jiangchunzuo","韓翔真":"hanxiangzhen","顧蓮司":"guliansi","程燦":"chengcan","唐晴翔":"tangqingxiang","姜綾人":"jianglingren","羅予澈":"luoyuche","葉辰星":"yechenxing","許承陽":"xuchengyang","林知夏":"linzhixia","林夏生":"linxiasheng","白小栞":"baixiaoshan","沈蘭":"shenlan"};
@@ -35,18 +35,40 @@ var MEMBER_CUTOUT={"陸燼":"lujin-stage-cutout.png","白予澈":"baiyuche-stage
   "夏曜安":"xiayaoan-stage-cutout.png","沈律衡":"shenluheng-stage-cutout-right.png"};
 var MEMBER_TRAINING={"陸燼":"lujin-training.png","白予澈":"baiyuche-training.png",
   "夏曜安":"xiayaoan-training.png","沈律衡":"shenluheng-training.png"};
-/* 2027-01-01 蓮傳日常服全身（GEN-01~05，透明底原圖）：
+/* 2027-01-01 蓮傳日常服全身（透明底原圖）：
    日常場景用日常服，舞台/練習維持 stage/training 定案不動。
-   沈律衡日常全幅至此補齊，daily-standee-gap 缺口結束。 */
+   沈律衡日常全幅至此補齊，daily-standee-gap 缺口結束。
+   陸燼日常＝長髮紅辮 dd6c848f（蓮指定換成這個）；
+   黑帽T工裝 717fe2c7/0fcc44d8 錯了棄用，不得加回。 */
 var MEMBER_DAILY={"陸燼":"lujin-full-daily.png","白予澈":"baiyuche-full-daily.png",
   "夏曜安":"xiayaoan-full-daily.png","沈律衡":"shenluheng-full-daily.png"};
+/* 2027-01-01 蓮傳日常第二套（透明底原圖）：備用套，不取代第一套
+   定案、不自動同段換裝；場景 bg 帶 daily2 標記才調度第二套。 */
+var MEMBER_DAILY2={"陸燼":"lujin-full-daily2.png","白予澈":"baiyuche-full-daily2.png",
+  "夏曜安":"xiayaoan-full-daily2.png","沈律衡":"shenluheng-full-daily2.png"};
+/* 2027-01-01 蓮傳居家服四人＋正式服（透明底原圖）：
+   居家 bg 帶 homewear 才調度，不取代日常定案、不自動換裝。
+   正式 bg 帶 formalwear 才調度；夏曜安正式尚缺、白予澈正式
+   aa43b6dc 為 360x541 白底 JPG 無透明未接入，兩人 formalwear
+   時退回日常服，不疊白底圖、不自行去背。 */
+var MEMBER_HOME={"陸燼":"lujin-full-home.png","白予澈":"baiyuche-full-home.png",
+  "夏曜安":"xiayaoan-full-home.png","沈律衡":"shenluheng-full-home.png"};
+var MEMBER_FORMAL={"陸燼":"lujin-full-formal.png","沈律衡":"shenluheng-full-formal.png"};
 var HEIGHT_SCALE={"沈律衡":1,"陸燼":184/187,"白予澈":183/187,"夏曜安":176/187};
 function standeeSrc(name,expr,bg){
   var c=CAST[name]; if(!c)return "";
   if(MEMBERS.indexOf(name)>=0){
-    var training=/dance-practice|training/.test(String(bg||""));
-    var daily=/dorm-|daily|cafe-street|convenience|baiyuche-living|strawberry|garden-living|tea-room/.test(String(bg||""));
-    return "assets/standee/"+(training?MEMBER_TRAINING[name]:daily?MEMBER_DAILY[name]:MEMBER_CUTOUT[name])+"?v="+VERSION;
+    /* 服裝依故事場景（storyboard outfitFor 共用判定）：宿舍室內
+       居家、外出日常1、公司工作日常2、正式場合正式（白予澈/
+       夏曜安缺透明正式圖退日常1）、舞台/訓練定案不動。 */
+    var SB0=window.AstraStoryboard;
+    var outfit=SB0&&SB0.outfitFor?SB0.outfitFor(bg):"daily";
+    var file=outfit==="training"?MEMBER_TRAINING[name]
+      :outfit==="formal"?(MEMBER_FORMAL[name]||MEMBER_DAILY[name])
+      :outfit==="home"?MEMBER_HOME[name]
+      :outfit==="daily2"?MEMBER_DAILY2[name]
+      :outfit==="stage"?MEMBER_CUTOUT[name]:MEMBER_DAILY[name];
+    return "assets/standee/"+file+"?v="+VERSION;
   }
   if(EXPR_MAP[name])return "assets/standee/"+c+"-"+(EXPR_MAP[name][expr]||"default")+".webp?v="+VERSION;
   return "assets/standee/"+c+".webp?v="+VERSION;
@@ -163,6 +185,11 @@ var PROMO=[
  {src:"assets/promo/astra-chibi.jpg",who:"astra",tier:1},{src:"assets/promo/astra-logo.jpg",who:"astra",tier:1},
  {src:"assets/promo/astra-stage.jpg",who:"astra",tier:2},{wide:1,src:"assets/promo/astra-debut.jpg",who:"astra",tier:2},
  {wide:1,src:"assets/promo/astra-debut-alt.jpg",who:"astra",tier:2},
+ /* 2027-01-01 蓮傳四人團體日常圖：宣傳看板池（宿舍/公司/節目棚
+    tier1），不作劇情立繪、不四人一起塞進單人劇情頁 */
+ {src:"assets/promo/astra-four-daily3.png",who:"astra",tier:1},
+ {src:"assets/promo/astra-four-daily-alt.png",who:"astra",tier:1},
+ {wide:1,src:"assets/promo/astra-four-daily2.jpg",who:"astra",tier:1},
  {wide:1,src:"assets/promo/aquila-chibi.jpg",who:"other",tier:0},{wide:1,src:"assets/promo/delphinus-chibi.jpg",who:"other",tier:0},
  {src:"assets/promo/chengmanyin.jpg",who:"other",tier:0},{src:"assets/promo/gaolijiu-1.jpg",who:"other",tier:0},
  {src:"assets/promo/gaolijiu-2.jpg",who:"other",tier:0},{src:"assets/promo/huangfulianang.jpg",who:"other",tier:0},
@@ -1330,12 +1357,16 @@ function render(){
       /* 2027-01-01 蓮糾正：框在人物前面遮下半身，人物站在場景
          地板（腳底在框後方低處），不得把人物抬到框上緣、腳踩框。
          b=腳底距畫面底（框高30dvh，腳在框後），h 相應放大保頭部位置。 */
-      var LAYOUT={wide:{h:70,b:4,lefts:{4:[-38,-13,12,37],3:[-30,2,34],2:[-24,28],1:[2]},w:{4:96,3:96,2:100,1:96}},
+      /* 2027-01-01 蓮糾正四人右邊三個很擠：四人鏡頭縮小一號
+         (wide/est h70->57、med h74->61，w 同步收窄)，中心均分
+         15.5/38.5/61.5/84.5vw 拉開間距；同地板 b 不變、身高比例不變、
+         對話框仍在人物前面遮下半身。 */
+      var LAYOUT={wide:{h:57,b:4,lefts:{4:[-24.5,-1.5,21.5,44.5],3:[-30,2,34],2:[-24,28],1:[2]},w:{4:80,3:96,2:100,1:96}},
         pair:{h:78,b:3,lefts:{2:[-28,28],1:[-2]},w:{2:104,1:104}},
         close:{h:84,b:2,lefts:{1:[-6]},w:{1:112}},
         solo:{h:80,b:3,lefts:{1:[-4]},w:{1:108}},
-        est:{h:70,b:4,lefts:{4:[-38,-13,12,37],3:[-30,2,34],2:[-24,28],1:[2]},w:{4:96,3:96,2:100,1:96}},
-        med:{h:74,b:3.5,lefts:{4:[-40,-15,10,35],3:[-32,0,32],2:[-26,26],1:[0]},w:{4:100,3:100,2:104,1:100}}};
+        est:{h:57,b:4,lefts:{4:[-24.5,-1.5,21.5,44.5],3:[-30,2,34],2:[-24,28],1:[2]},w:{4:80,3:96,2:100,1:96}},
+        med:{h:61,b:3.5,lefts:{4:[-26.5,-3.5,19.5,42.5],3:[-32,0,32],2:[-26,26],1:[0]},w:{4:84,3:100,2:104,1:100}}};
       var lay=LAYOUT[shotKind]||LAYOUT.med;
       var cnt=display.length;
       var left=(lay.lefts[cnt]||lay.lefts[1])[i];

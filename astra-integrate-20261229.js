@@ -913,27 +913,27 @@
    封存入口（先前的篇章）不攔截，維持原行為。 */
 (function () {
   "use strict";
-  if (window.__astraStarmap20261229w) return;
-  window.__astraStarmap20261229w = true;
+  if (window.__astraStarmap20261229x) return;
+  window.__astraStarmap20261229x = true;
   var A = "assets/starmap/";
   var NODES = [
     {id:"ch00",type:"big",k:"序章",t:"序章",x:120,y:300,size:128,tilt:-6,a:"p2-blue.png",side:"right"},
-    {id:"ch01",type:"big",k:"第一章",t:"陸燼",x:252,y:520,size:140,tilt:5,a:"p1-purple-ring.png",side:"left"},
-    {id:"ch02",type:"big",k:"第二章",t:"白予澈",x:112,y:745,size:134,tilt:-8,a:"p9-ringmoon.png",side:"right"},
+    {id:"ch01",type:"big",k:"第一章",t:"陸燼",x:252,y:520,size:140,tilt:5,a:"06-lava-planet.png",side:"left"},
+    {id:"ch02",type:"big",k:"第二章",t:"白予澈",x:112,y:745,size:134,tilt:-8,a:"05-ice-crystal-planet.png",side:"right"},
     {id:"ch03",type:"big",k:"第三章",t:"理性與夢想",x:250,y:965,size:142,tilt:7,a:"p6-galaxy.png",side:"left"},
-    {id:"ch04",type:"big",k:"第四章",t:"第一次聚餐",x:116,y:1185,size:130,tilt:-5,a:"p3-gold.png",side:"right"},
-    {id:"ch05",type:"big",k:"第五章",t:"我們的名字",x:248,y:1405,size:138,tilt:9,a:"p2-blue.png",side:"left"},
+    {id:"ch04",type:"big",k:"第四章",t:"第一次聚餐",x:116,y:1185,size:130,tilt:-5,a:"07-forest-planet.png",side:"right"},
+    {id:"ch05",type:"big",k:"第五章",t:"我們的名字",x:248,y:1405,size:138,tilt:9,a:"03-purple-planet.png",side:"left"},
     {id:"ch06",type:"big",k:"第六章",t:"不同的聲音",x:114,y:1625,size:132,tilt:-7,a:"p1-purple-ring.png",side:"right"},
     {id:"ch07",type:"big",k:"第七章",t:"經紀人不在的時候",x:246,y:1845,size:140,tilt:6,a:"p9-ringmoon.png",side:"left"},
     {id:"ch08",type:"big",k:"第八章",t:"第一次被世界看見",x:118,y:2065,size:136,tilt:-6,a:"p6-galaxy.png",side:"right"},
-    {id:"ch09",type:"big",k:"第九章",t:"第一首屬於我們的歌",x:248,y:2290,size:158,tilt:5,a:"p1-purple-ring.png",side:"left"},
+    {id:"ch09",type:"big",k:"第九章",t:"第一首屬於我們的歌",x:248,y:2290,size:158,tilt:5,a:"04-purple-ring-planet.png",side:"left"},
     {id:"side.growth01",type:"small",k:"個人成長支線",t:"陸燼《把話說完》",x:108,y:2500,size:72,tilt:-8,a:"s1.png",side:"right",req:"ch09"},
     {id:"side.growth02",type:"small",k:"個人成長支線",t:"白予澈《留一格空白》",x:262,y:2635,size:68,tilt:9,a:"s4.png",side:"left",req:"ch09"},
     {id:"side.growth03",type:"small",k:"個人成長支線",t:"夏曜安《拍子之外》",x:112,y:2770,size:70,tilt:-5,a:"s6.png",side:"right",req:"ch09"},
     {id:"side.growth04",type:"small",k:"個人成長支線",t:"沈律衡《不完美的隊形》",x:258,y:2905,size:66,tilt:7,a:"s8.png",side:"left",req:"ch09"},
     {id:"ch10",type:"big",k:"第十章",t:"出道倒數",x:150,y:3130,size:142,tilt:-9,a:"p4-darkblue.png",side:"right"},
     {id:"ch11",type:"big",k:"第十一章",t:"FIRST STAGE",x:252,y:3355,size:138,tilt:6,a:"p6-galaxy.png",side:"left"},
-    {id:"ch12",type:"big",k:"第十二章",t:"出道不是終點",x:118,y:3580,size:146,tilt:-6,a:"p3-gold.png",side:"right"}
+    {id:"ch12",type:"big",k:"第十二章",t:"出道不是終點",x:118,y:3580,size:146,tilt:-6,a:"02-purple-star-compass.png",side:"right"}
   ];
   var MAIN = NODES.filter(function (n) { return n.type === "big"; })
     .map(function (n) { return n.id; });

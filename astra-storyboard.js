@@ -684,12 +684,33 @@
     return out;
   }
 
-  /* ---------- 素材調度：服裝/場景相符才顯示人物圖 ---------- */
+  /* ---------- 素材調度：服裝/場景相符才顯示人物圖 ----------
+     2027-01-01 蓮傳齊日常1/2、居家、正式（陸燼/沈律衡透明底；
+     白予澈正式白底JPG未接入、夏曜安正式尚缺，正式場合兩人退
+     日常1，不疊白底、不自行去背）。依故事場景分服裝，不再只
+     准舞台場景出人；舞台/訓練定案不動。
+     training 練習室/樂團排練；stage 舞台/節目/後台/採訪/攝影棚；
+     home 宿舍室內/夏家室內（拖鞋居家服）；formal 酒店宴會大廳/
+     董事長辦公室/音樂廳/美術館/茶室；daily2 公司工作場景
+     （辦公室/大廳/錄音室/經紀人辦公室，第二套較俐落）；
+     daily 其餘外出（街道/咖啡/便利商店/果園/宿舍外/庭院等）。 */
   var STAGE_BG = /(stage|livehouse|festival|tv-interview|variety|backstage|press-interview|comp-009-studio|comp-012)/;
+  function outfitFor(bg) {
+    var b = String(bg || "");
+    if (/homewear/.test(b)) return "home";
+    if (/formalwear/.test(b)) return "formal";
+    if (/daily2/.test(b)) return "daily2";
+    if (/dance-practice|band-rehearsal|training/.test(b)) return "training";
+    if (STAGE_BG.test(b)) return "stage";
+    if (/dorm-00[3459]|dorm-01[1234578]|dorm-020|scene-015[b-e]-/.test(b)) return "home";
+    if (/hotel-00[12346789]|hotel-01[3-9]|hotel-02[0-2]|comp-004|chamber-music|art-museum|private-tea-room/.test(b)) return "formal";
+    if (/comp-00[125]|comp-005|dorm-010|shenluheng-office/.test(b)) return "daily2";
+    return "daily";
+  }
   function standeeAllowed(name, bg, isCg) {
     if (isCg) return false; /* CG 已含人物場景，不疊人物圖 */
     if (!bg) return false;
-    if (MEMBERS.indexOf(name) >= 0) return STAGE_BG.test(bg); /* 舞台服只上舞台類場景 */
+    if (MEMBERS.indexOf(name) >= 0) return true; /* 四套服裝依 outfitFor 調度，逐人在場才入鏡 */
     if (STANDEE_AVAILABLE.indexOf(name) < 0) return false; /* 無去背人物圖不硬湊卡面 */
     if (name === "林夏生" || name === "白小栞" || name === "沈蘭") return !STAGE_BG.test(bg); /* 日常/正式對話服不進舞台演出段，同段不換裝 */
     return true; /* 其餘 NPC 人物圖為日常服（既有行為） */
@@ -715,12 +736,11 @@
     slots = (slots || []).slice(0, 4);
     if (!slots.length) return { kind: "", display: [] };
     if (slots.length === 1) return { kind: "solo", display: slots };
-    if (type === "dialogue" && slots.length >= 3 &&
-        slots.indexOf(speaker) >= 0) {
-      var i = slots.indexOf(speaker);
-      var start = slots.length === 4 ? (i < 2 ? 0 : 2) : (i === 2 ? 1 : 0);
-      return { kind: "pair", display: slots.slice(start, start + 2) };
-    }
+    /* 2027-01-01 蓮：單人劇情只出現單人、只有一人講話只出現
+       一人。對話頁只出說話者（在場其他人不陪站）；旁白/獨白/
+       選項建立鏡頭才依在場名單逐人出現（幾人在場出幾人）。 */
+    if (type === "dialogue" && speaker && slots.indexOf(speaker) >= 0)
+      return { kind: "solo", display: [speaker] };
     return { kind: entered ? "est" : "med", display: slots };
   }
 
@@ -863,7 +883,7 @@
   var api = {
     MEMBERS: MEMBERS, ALL: ALL, splitSentences: splitSentences,
     paginate: paginate, splitTurns: splitTurns, newPresence: newPresence, updatePresence: updatePresence,
-    standeeAllowed: standeeAllowed, castFor: castFor, shotFor: shotFor, exprsFor: exprsFor,
+    standeeAllowed: standeeAllowed, outfitFor: outfitFor, castFor: castFor, shotFor: shotFor, exprsFor: exprsFor,
     NPCS: NPCS, STANDEE_AVAILABLE: STANDEE_AVAILABLE, EXPR_NPCS: EXPR_NPCS,
     parseAssignments: parseAssignments, attributeLead: attributeLead,
     sceneSwitchWanted: sceneSwitchWanted, modeFor: modeFor,
