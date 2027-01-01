@@ -35,12 +35,18 @@ var MEMBER_CUTOUT={"陸燼":"lujin-stage-cutout.png","白予澈":"baiyuche-stage
   "夏曜安":"xiayaoan-stage-cutout.png","沈律衡":"shenluheng-stage-cutout-right.png"};
 var MEMBER_TRAINING={"陸燼":"lujin-training.png","白予澈":"baiyuche-training.png",
   "夏曜安":"xiayaoan-training.png","沈律衡":"shenluheng-training.png"};
+/* 2027-01-01 蓮傳日常服全身（GEN-01~05，透明底原圖）：
+   日常場景用日常服，舞台/練習維持 stage/training 定案不動。
+   沈律衡日常全幅至此補齊，daily-standee-gap 缺口結束。 */
+var MEMBER_DAILY={"陸燼":"lujin-full-daily.png","白予澈":"baiyuche-full-daily.png",
+  "夏曜安":"xiayaoan-full-daily.png","沈律衡":"shenluheng-full-daily.png"};
 var HEIGHT_SCALE={"沈律衡":1,"陸燼":184/187,"白予澈":183/187,"夏曜安":176/187};
 function standeeSrc(name,expr,bg){
   var c=CAST[name]; if(!c)return "";
   if(MEMBERS.indexOf(name)>=0){
     var training=/dance-practice|training/.test(String(bg||""));
-    return "assets/standee/"+(training?MEMBER_TRAINING[name]:MEMBER_CUTOUT[name])+"?v="+VERSION;
+    var daily=/dorm-|daily|cafe-street|convenience|baiyuche-living|strawberry|garden-living|tea-room/.test(String(bg||""));
+    return "assets/standee/"+(training?MEMBER_TRAINING[name]:daily?MEMBER_DAILY[name]:MEMBER_CUTOUT[name])+"?v="+VERSION;
   }
   if(EXPR_MAP[name])return "assets/standee/"+c+"-"+(EXPR_MAP[name][expr]||"default")+".webp?v="+VERSION;
   return "assets/standee/"+c+".webp?v="+VERSION;
@@ -1068,8 +1074,8 @@ css.textContent+=
 ".snp-cutin{left:0;right:0;bottom:0;width:100%;height:100%;border:none;border-radius:0;box-shadow:none;background:none}"+
 ".snp-daily-scene img.daily-full{width:100%;height:100%;object-fit:cover!important;object-position:center 20%!important}"+
 ".snp-daily-scene::after{content:'';position:absolute;inset:0;background:linear-gradient(rgba(10,6,16,.38),transparent 22%,transparent 46%,rgba(8,5,13,.9) 82%)}"+
-".snp-daily-standee img{position:absolute;bottom:20dvh;height:60dvh;width:auto;max-width:88vw;left:50%;transform:translateX(-50%);object-fit:contain!important;object-position:center bottom!important;filter:drop-shadow(0 14px 28px rgba(0,0,0,.6))}"+
-".snp-daily-standee[data-side='left'] img{left:44%;height:56dvh}"+
+".snp-daily-standee img{position:absolute;bottom:3dvh;height:78dvh;width:auto;max-width:88vw;left:50%;transform:translateX(-50%);object-fit:contain!important;object-position:center bottom!important;filter:drop-shadow(0 14px 28px rgba(0,0,0,.6))}"+
+".snp-daily-standee[data-side='left'] img{left:44%;height:74dvh}"+
 ".snp-cutin-others{left:auto;right:16px;bottom:calc(31dvh + env(safe-area-inset-bottom,0px));gap:10px}"+
 ".snp-cutin-others .chip{width:48px;border:none;border-radius:0;background:none;opacity:1;overflow:visible}"+
 ".snp-cutin-others .chip img{width:44px;height:44px;border-radius:50%;clip-path:circle(50%);object-fit:cover!important;object-position:center 12%;border:1.5px solid rgba(232,200,122,.85);box-shadow:0 6px 18px rgba(0,0,0,.55);background:#171021}"+
@@ -1126,7 +1132,7 @@ css.textContent+=
    3) 橫 CG 直手機：完整構圖 contain 不裁不模糊，正文緊接 CG
       下緣（不再沉底留大片空黑），folio 釘底，空餘為星塵襯底。 */
 css.textContent+=
-".snp-stage:not([data-mode='cg']) .snp-box{height:30dvh;min-height:30dvh;max-height:30dvh;padding:34px 22px calc(14px + env(safe-area-inset-bottom,0px))}"+
+".snp-stage:not([data-mode='cg']) .snp-box{height:30dvh;min-height:30dvh;max-height:30dvh;padding:34px 22px calc(14px + env(safe-area-inset-bottom,0px));z-index:6;background:linear-gradient(180deg,rgba(12,8,20,.76),rgba(8,5,13,.95) 38%);border-top:1px solid rgba(240,205,150,.38);box-shadow:0 -18px 44px rgba(0,0,0,.45)}"+
 ".snp-stage[data-mode='narration'] .snp-box,.snp-stage[data-mode='inner'] .snp-box{min-height:30dvh}"+
 ".snp-name{flex:0 0 auto}.snp-box .snp-text{flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-width:none}.snp-box .snp-text::-webkit-scrollbar{display:none}"+
 "#sn-player-root .snp-cast.shot-wide img.snp-standee{filter:brightness(.78) saturate(.9) drop-shadow(0 8px 20px rgba(0,0,0,.5))}"+
@@ -1321,12 +1327,15 @@ function render(){
          中景雙人、近景單人放大。站位固定隊形不隨說話者重排，
          說話者只變亮+前層+微放大。 */
       var hs=HEIGHT_SCALE[n]||1;
-      var LAYOUT={wide:{h:54,b:26.5,lefts:{4:[-3,21,45,69],3:[2,33,64],2:[8,52],1:[31]},w:{4:34,3:36,2:42,1:40}},
-        pair:{h:63,b:25,lefts:{2:[-5,53],1:[24]},w:{2:52,1:52}},
-        close:{h:70,b:23.5,lefts:{1:[17]},w:{1:66}},
-        solo:{h:66,b:24.5,lefts:{1:[19]},w:{1:62}},
-        est:{h:54,b:26.5,lefts:{4:[-3,21,45,69],3:[2,33,64],2:[8,52],1:[31]},w:{4:34,3:36,2:42,1:40}},
-        med:{h:58,b:26,lefts:{4:[-3,21,45,69],3:[2,33,64],2:[8,52],1:[31]},w:{4:36,3:38,2:44,1:42}}};
+      /* 2027-01-01 蓮糾正：框在人物前面遮下半身，人物站在場景
+         地板（腳底在框後方低處），不得把人物抬到框上緣、腳踩框。
+         b=腳底距畫面底（框高30dvh，腳在框後），h 相應放大保頭部位置。 */
+      var LAYOUT={wide:{h:70,b:4,lefts:{4:[-38,-13,12,37],3:[-30,2,34],2:[-24,28],1:[2]},w:{4:96,3:96,2:100,1:96}},
+        pair:{h:78,b:3,lefts:{2:[-28,28],1:[-2]},w:{2:104,1:104}},
+        close:{h:84,b:2,lefts:{1:[-6]},w:{1:112}},
+        solo:{h:80,b:3,lefts:{1:[-4]},w:{1:108}},
+        est:{h:70,b:4,lefts:{4:[-38,-13,12,37],3:[-30,2,34],2:[-24,28],1:[2]},w:{4:96,3:96,2:100,1:96}},
+        med:{h:74,b:3.5,lefts:{4:[-40,-15,10,35],3:[-32,0,32],2:[-26,26],1:[0]},w:{4:100,3:100,2:104,1:100}}};
       var lay=LAYOUT[shotKind]||LAYOUT.med;
       var cnt=display.length;
       var left=(lay.lefts[cnt]||lay.lefts[1])[i];
@@ -1382,8 +1391,8 @@ function render(){
     bust=(dailyFull
       ?'<div class="snp-cutin snp-daily-scene" data-temporary="daily-fullframe"><img class="daily-full" src="'+
         dailyFull+'" alt="" onerror="this.style.display=\'none\'"></div>'
-      :'<div class="snp-cutin snp-daily-standee" data-temporary="daily-standee-gap" data-side="'+slotSide+'"><img src="'+
-        standeeSrc(s.speaker,s.exprs&&s.exprs[s.speaker],s.bg)+'" alt="'+esc(s.speaker)+
+      :'<div class="snp-cutin snp-daily-standee" data-outfit="daily" data-side="'+slotSide+'"><img src="'+
+        standeeSrc(s.speaker,s.exprs&&s.exprs[s.speaker],String(s.bg||"")+" daily")+'" alt="'+esc(s.speaker)+
         '" onerror="this.style.display=\'none\'"></div>')
       +(others.length?'<div class="snp-cutin-others" aria-label="在場">'+
       others.map(function(n){var av=AVATAR[n]?"assets/group/avatar-"+AVATAR[n]+".jpg":standeeSrc(n,"default");
