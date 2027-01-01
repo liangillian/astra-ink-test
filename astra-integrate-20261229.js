@@ -21,7 +21,7 @@
 (function () {
   "use strict";
   if (window.__astraIntegrate20261229) return;
-  window.__astraIntegrate20261229 = "20270101a";
+  window.__astraIntegrate20261229 = "20270101ai";
 
   /* 20270101 閃爍修復（蓮影片：故事篇章紫卡重影閃爍）：
      根因是 observer 互觸循環——astra-playable 每逢 mutation
@@ -617,7 +617,8 @@
         tn.nodeValue = tn.nodeValue.replace(/無聲推理/g, "找線索");
     }
     /* 每日任務列指向已刪跑酷：整列不呈現（任務資料不動） */
-    document.querySelectorAll("article,li").forEach(function (row) {
+    document.querySelectorAll("article,li,div[class*='rounded-3xl']").forEach(function (row) {
+        if (!row.querySelector("button")) return;
       if (/今日小遊戲・跑酷/.test(row.textContent)) row.classList.add("astra-hidden-entry");
     });
 
@@ -1054,4 +1055,237 @@
   }
   new MutationObserver(aaCleanup).observe(document.body, { childList: true, subtree: true });
   aaCleanup();
+
+  /* ===== 20270101ai 完整整合（蓮正式指令）：給的圖全部實際用、
+     收藏/音樂/小遊戲/行程黑銀、行程定案格式、探索去重、
+     成員入口、商城/郵箱/登入去舊紫。只改呈現，不改劇情/
+     設定/數值/存檔；定案頁（星圖/舞蹈練習/抽卡星門）不回退。
+     星空素材分工（bg/starmap 02-10，webp 衍生檔，原圖保留）：
+     02 登入登記、03 抽卡限定、04 收藏、05 訊息、06 商城、
+     07 探索橫幅、08 音樂橫幅、09 行程、10 郵箱；
+     starmap-decor/01 星圖＋收藏星軌裝飾；08 日蝕白底進
+     宣傳池（story-player PROMO）；higanbana-main 作
+     《Velvet Eclipse》封面呈現（既有登記用途，授權 UNKNOWN
+     不擴大使用）。白予澈無透明正式圖，正式場合退日常1
+     如實保留，不假裝已接入。 */
+  var aiCss = document.createElement("style");
+  aiCss.id = "astra-ai-20270101";
+  aiCss.textContent = [
+    /* 黑銀卡片：收藏/音樂/小遊戲/行程/商城/郵箱/登入去舊紫 */
+    ".ly-item,.ly-sheet article,.ly-sheet section,.ly-sheet button[class*='rounded'],",
+    ".ly-sheet div[class*='rounded-3xl'],.ly-sheet div[class*='rounded-2xl'],",
+    "main article,main section[class*='rounded'],main div[class*='rounded-3xl'],",
+    "main button[class*='rounded-2xl']{",
+    "background-image:linear-gradient(160deg,#16181f,#07080c)!important;",
+    "border-color:rgba(220,224,238,.28)!important}",
+    ".ly-sheet button[class*='rounded'],main button[class*='rounded-2xl'],main button[class*='rounded-3xl']{",
+    "border-color:rgba(220,224,238,.30)!important}",
+    "#astra-mailbox article,#astra-mailbox section,[id*='shop'] article,[id*='shop'] section,",
+    "div[role='dialog'] article,div[role='dialog'] div[class*='rounded-2xl'],div[role='dialog'] div[class*='rounded-3xl']{",
+    "background-image:linear-gradient(160deg,#16181f,#07080c)!important;",
+    "border-color:rgba(220,224,238,.28)!important}",
+    "#astra-mailbox button,div[role='dialog'] button{background-image:linear-gradient(180deg,#232838,#10131e)!important;",
+    "border-color:rgba(220,224,238,.4)!important;color:#eef1f8!important}",
+    "html.ai-login body,html.ai-login #root,html.ai-login body>div:first-of-type{background-image:linear-gradient(180deg,rgba(5,7,14,.45),rgba(5,7,14,.88)),",
+    "url(assets/bg/starmap/02-purple-orbit-left.webp)!important;background-size:cover!important;",
+    "background-position:center!important;background-attachment:fixed!important}",
+    ".ai-login-bg{background-image:linear-gradient(180deg,rgba(5,7,14,.55),rgba(5,7,14,.88)),",
+    "url(assets/bg/starmap/02-purple-orbit-left.webp)!important;background-size:cover!important;",
+    "background-position:center!important}",
+    ".ai-page-bg{background-size:cover!important;background-position:center top!important;",
+    "background-repeat:no-repeat!important}",
+    /* 行程定案：可領金亮領取、不可領前往、領完反灰沉底、百分比進框 */
+    "button.ai-claim.ai-claim{background:linear-gradient(180deg,#f0d488,#c9a24d)!important;color:#241a05!important;",
+    "border:1px solid #ffe9b0!important;font-weight:800!important;",
+    "box-shadow:0 0 14px rgba(230,211,163,.55)!important}",
+    "button.ai-go.ai-go{background:linear-gradient(180deg,rgba(38,44,62,.95),rgba(14,17,28,.97))!important;",
+    "color:#e8ecf6!important;border:1px solid rgba(220,224,238,.45)!important}",
+    ".ai-pct{display:inline-block!important;position:absolute;bottom:8px;right:54px;font-size:11px;font-weight:800;",
+    "color:#e6d3a3;background:rgba(5,7,14,.72);border:1px solid rgba(230,211,163,.5);",
+    "border-radius:999px;padding:1px 8px;pointer-events:none;z-index:3}",
+    ".ai-sched-tabs{display:flex;gap:8px;margin:10px 0 4px}",
+    ".ai-sched-tabs button{flex:1;padding:9px;border-radius:999px;cursor:pointer;",
+    "background:linear-gradient(180deg,rgba(38,44,62,.95),rgba(14,17,28,.97));",
+    "color:#c9cfdf;border:1px solid rgba(220,224,238,.35);font:inherit;font-weight:700}",
+    ".ai-sched-tabs button.on{color:#241a05!important;background:linear-gradient(180deg,#f0d488,#c9a24d)!important;",
+    "border-color:#ffe9b0}",
+    "#astra-collect-orbit{background-image:url(assets/starmap-decor/01-purple-orbit-star.webp);",
+    "background-size:contain;background-repeat:no-repeat;background-position:center}",
+    ".ai-member-chip{cursor:pointer}",
+    ".ai-music-player,.ai-music-player>div{background-image:linear-gradient(160deg,#16181f,#07080c)!important;",
+    "border-color:rgba(220,224,238,.3)!important}"
+  ].join("");
+  document.head.appendChild(aiCss);
+
+  var AI_BG = [
+    [/抽卡|限定/, "assets/bg/starmap/03-red-nebula.webp"],
+    [/收藏中心|星軌紀行/, "assets/bg/starmap/04-gold-purple-nebula.webp"],
+    [/^訊息|訊息\s*CHAT/, "assets/bg/starmap/05-purple-meteors.webp"],
+    [/商城/, "assets/bg/starmap/06-gold-purple-crystal-ring.webp"],
+    [/探索\s*EXPLORE|ARK LIVE|生活動態/, "assets/bg/starmap/07-landscape-planet-dawn.webp"],
+    [/專輯介紹|音樂\s*$/, "assets/bg/starmap/08-landscape-galaxy-planet-vignette.webp"],
+    [/目前星墨餘額|日常任務/, "assets/bg/starmap/09-landscape-planet-flare.webp"],
+    [/郵箱|信箱/, "assets/bg/starmap/10-landscape-planet-ring.webp"]
+  ];
+  function aiRowOf(el) {
+    var row = el.closest("article,li");
+    if (!row) { row = el.parentElement;
+      while (row && row.getBoundingClientRect().width < 300 && row.parentElement)
+        row = row.parentElement; }
+    return row;
+  }
+  function aiApply() {
+    /* 登入/登記：02 紫星軌左構圖作背景，卡片黑銀 */
+    var loginVisible = [].slice.call(document.querySelectorAll("button"))
+      .some(function (b) { return b.offsetParent &&
+        /完成登記，開始遊戲/.test(b.textContent); });
+    document.documentElement.classList.toggle("ai-login", loginVisible);
+    /* 各頁星空背景依主題接入（不換定案星圖背景） */
+    var main = document.querySelector("main");
+    if (main) {
+      var head = (document.body.textContent || "").slice(0, 600);
+      for (var i = 0; i < AI_BG.length; i++) {
+        if (AI_BG[i][0].test(head)) {
+          var url = "linear-gradient(180deg,rgba(5,7,14,.62),rgba(5,7,14,.92)),url(" +
+            AI_BG[i][1] + ")";
+          if (main.dataset.aiBg !== AI_BG[i][1]) {
+            main.dataset.aiBg = AI_BG[i][1];
+            main.classList.add("ai-page-bg");
+            main.style.setProperty("background-image", url, "important");
+          }
+          break;
+        }
+      }
+    }
+    /* 探索重複攝影棚圖：第二張換白天攝影棚變體 */
+    var studio = [].slice.call(document.querySelectorAll(
+      "img[src*='comp-009-studio.jpg']")).filter(function (im) {
+        return im.getBoundingClientRect().width > 200; });
+    if (studio.length > 1 && !studio[1].dataset.aiSwap) {
+      studio[1].dataset.aiSwap = "1";
+      studio[1].src = studio[1].src.replace("comp-009-studio.jpg",
+        "comp-009b-studio-day.jpg");
+    }
+    /* Velvet Eclipse 封面：紅彼岸花金月亮（既有登記用途） */
+    document.querySelectorAll("button,article,div").forEach(function (el) {
+      if (el.dataset.aiVelvet) return;
+      var t = (el.textContent || "").trim();
+      if (!/^2?\s*Velvet Eclipse/.test(t) || t.length > 90) return;
+      var img = el.querySelector("img");
+      if (img && !/higanbana/.test(img.getAttribute("src") || "")) {
+        el.dataset.aiVelvet = "1";
+        img.src = "assets/bg/higanbana-main.webp";
+        img.alt = "Velvet Eclipse 封面";
+      }
+    });
+    /* 行程定案格式 */
+    var schedHead = !![].slice.call(document.querySelectorAll("button"))
+      .find(function (b) { return b.offsetParent &&
+        /^任務（\d+ 個可領）/.test(b.textContent.trim()); });
+    if (schedHead) {
+      /* 工作行程/每日任務分頁：委派既有 週任務/日常 入口 */
+      var tabAnchor = [].slice.call(document.querySelectorAll("button"))
+        .find(function (b) { return /^任務（/.test(b.textContent.trim()); });
+      if (tabAnchor && !document.querySelector(".ai-sched-tabs")) {
+        var tabs = document.createElement("div");
+        tabs.className = "ai-sched-tabs";
+        tabs.innerHTML = '<button type="button">工作行程</button>' +
+          '<button type="button" class="on">每日任務</button>';
+        tabs.querySelectorAll("button").forEach(function (b, k) {
+          b.addEventListener("click", function () {
+            tabs.querySelectorAll("button").forEach(function (x) {
+              x.classList.remove("on"); });
+            b.classList.add("on");
+            var target = [].slice.call(document.querySelectorAll("button"))
+              .find(function (x) {
+                return k === 0 ? /^週任務/.test(x.textContent.trim())
+                               : /^日常（/.test(x.textContent.trim()); });
+            if (target) target.click();
+          });
+        });
+        var host = tabAnchor.parentElement;
+        if (host && host.parentElement)
+          host.parentElement.insertBefore(tabs, host);
+      }
+      document.querySelectorAll("button").forEach(function (b) {
+        var t = b.textContent.trim();
+        if (/^(領星墨|領取獎勵|領獎勵)$/.test(t)) {
+          b.textContent = "領取"; b.classList.add("ai-claim");
+          b.classList.remove("ai-go");
+        } else if (/^(去|回首頁|前往)/.test(t) && t.length <= 8 &&
+                   !b.classList.contains("ai-go")) {
+          b.dataset.aiGoLabel = t; b.textContent = "前往";
+          b.classList.add("ai-go");
+        } else if (/^已領取/.test(t)) {
+          b.classList.remove("ai-claim", "ai-go");
+        }
+      });
+      /* 百分比進框＋已刪小遊戲列隱藏 */
+      document.querySelectorAll("article,li").forEach(function (row) {
+        var t = row.textContent || "";
+        if (/音樂工坊|造型工坊|卡牌連連看|應援|跑酷|麻將|咖啡館/.test(t) &&
+            /今日小遊戲|小遊戲・/.test(t)) { row.style.display = "none"; return; }
+        var clean = t.replace(/\d+%$/, "");
+        var ms = clean.match(/(\d+)\s*\/\s*(\d+)(?!\d)/g);
+        var m = ms && ms[ms.length - 1].match(/(\d+)\s*\/\s*(\d+)/);
+        if (!m || +m[2] === 0) return;
+        var pct = Math.min(100, Math.round(+m[1] / +m[2] * 100)) + "%";
+        var badge = row.querySelector(".ai-pct");
+        if (!badge) {
+          if (getComputedStyle(row).position === "static")
+            row.style.position = "relative";
+          badge = document.createElement("span");
+          badge.className = "ai-pct"; row.appendChild(badge);
+        }
+        if (badge.textContent !== pct) badge.textContent = pct;
+      });
+    }
+    /* 音樂播放器卡黑銀 */
+    document.querySelectorAll("section").forEach(function (el) {
+      if (el.dataset.aiMusic) return;
+      if (/還沒有選歌|選一首歌開始/.test(el.textContent || "") &&
+          el.getBoundingClientRect().width > 280) {
+        el.dataset.aiMusic = "1"; el.classList.add("ai-music-player");
+      }
+    });
+    /* 成員入口：主頁成員 chip 點不進→委派收藏>成員>該成員 */
+    document.querySelectorAll("div,button,article").forEach(function (el) {
+      if (el.dataset.aiMember) return;
+      var t = (el.textContent || "").trim().replace(/\s+/g, " ");
+      var m = t.match(/^(陸燼|白予澈|夏曜安|沈律衡)\s*LV\.?\d+/);
+      if (!m || el.getBoundingClientRect().width > 160) return;
+      el.dataset.aiMember = m[1]; el.classList.add("ai-member-chip");
+      el.addEventListener("click", function () {
+        var name = m[1];
+        var collect = [].slice.call(document.querySelectorAll("button"))
+          .find(function (b) { return /^收藏/.test(b.textContent.trim()); });
+        if (collect) collect.click();
+        setTimeout(function () {
+          var entry = [].slice.call(document.querySelectorAll(
+            "button,article,div")).filter(function (x) {
+              return x.offsetParent &&
+                x.textContent.trim().startsWith("成員"); }).pop();
+          if (entry) entry.click();
+          setTimeout(function () {
+            var tab = [].slice.call(document.querySelectorAll("button"))
+              .find(function (b) {
+                return b.offsetParent &&
+                  b.textContent.trim().startsWith(name); });
+            if (tab) tab.click();
+          }, 700);
+        }, 700);
+      });
+    });
+  }
+  var aiTick = false;
+  function aiSchedule() {
+    if (aiTick) return; aiTick = true;
+    requestAnimationFrame(function () {
+      aiTick = false; try { aiApply(); } catch (e) {}
+    });
+  }
+  new MutationObserver(aiSchedule).observe(document.body,
+    { childList: true, subtree: true });
+  aiApply();
+  setInterval(aiSchedule, 1500); /* React 重渲染洗掉徽章/標籤時補回 */
 })();

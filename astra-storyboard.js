@@ -732,7 +732,7 @@
      說話者互換）；建立鏡頭/旁白/獨白/選項才全員寬鏡交代
      在場者；單人特寫獨立鏡頭。切 pair 是分鏡切換，不是
      同鏡頭內重排。 ---------- */
-  function shotFor(slots, speaker, type, entered) {
+  function shotFor(slots, speaker, type, entered, counterpart) {
     slots = (slots || []).slice(0, 4);
     if (!slots.length) return { kind: "", display: [] };
     if (slots.length === 1) return { kind: "solo", display: slots };
@@ -741,6 +741,10 @@
        選項建立鏡頭才依在場名單逐人出現（幾人在場出幾人）。 */
     if (type === "dialogue" && speaker && slots.indexOf(speaker) >= 0)
       return { kind: "solo", display: [speaker] };
+    /* 20270101ai：玩家台詞（說話者不在 slots）單人對話只出對話
+       對象；對象不明且在場多人時依在場名單建立鏡頭，不假裝單人。 */
+    if (type === "dialogue" && counterpart && slots.indexOf(counterpart) >= 0)
+      return { kind: "solo", display: [counterpart] };
     return { kind: entered ? "est" : "med", display: slots };
   }
 

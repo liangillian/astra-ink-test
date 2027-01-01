@@ -8,7 +8,7 @@
 "use strict";
 var F=window.AstraStoryNewFlow; if(!F)return;
 var POS_KEY="astra-story-player-v1";
-var VERSION="20270101g"; /* 白予澈舞台3張依動作接入，版號更新避免快取；呈現層 only */
+var VERSION="20270101ai"; /* 白予澈舞台3張依動作接入，版號更新避免快取；呈現層 only */
 var MEMBERS=["陸燼","白予澈","夏曜安","沈律衡"];
 /* 去背人物圖：四人預設+表情(happy/angry/shy/tired)，NPC單張 */
 var CAST={"陸燼":"lujin","白予澈":"baiyuche","夏曜安":"xiayaoan","沈律衡":"shenluheng","裴靜嵐":"peijinglan","唐小葵":"tangxiaokui","米米":"mimi","阿光":"aguang","江春佐":"jiangchunzuo","韓翔真":"hanxiangzhen","顧蓮司":"guliansi","程燦":"chengcan","唐晴翔":"tangqingxiang","姜綾人":"jianglingren","羅予澈":"luoyuche","葉辰星":"yechenxing","許承陽":"xuchengyang","林知夏":"linzhixia","林夏生":"linxiasheng","白小栞":"baixiaoshan","沈蘭":"shenlan"};
@@ -68,8 +68,11 @@ function standeeSrc(name,expr,bg){
        happy 在舞台/正式/公司場景用笑臉差分，日常/居家/訓練保
        服裝主題全身（笑意由全身圖承載）。陸燼舞台 default/serious
        用黑金舞台新圖（冷峻站姿），麥克風版依 livehouse 主題調度。差分皆透明底原圖。 */
-    if(expr==="angry"||expr==="shy"||expr==="tired"||
-       (expr==="happy"&&(outfit==="stage"||outfit==="formal"||outfit==="daily2")))
+    /* 20270101ai 蓮審查：表情差分是舞台服特寫，日常/居家/訓練
+       強情緒換上會破壞服裝連續——只在舞台/正式/公司(daily2)
+       用差分；日常/居家/訓練保服裝主題全身，情緒以光影鏡頭呈現。 */
+    if((expr==="angry"||expr==="shy"||expr==="tired"||expr==="happy")&&
+       (outfit==="stage"||outfit==="formal"||outfit==="daily2"))
       return "assets/standee/"+c+"-"+expr+".webp?v="+VERSION;
     /* 2027-01-01 蓮糾正：給的圖都可以用的，不是備選。全部新圖
        依場景主題/情緒/表情/動作實際接入；服裝依場景主題連續，
@@ -277,7 +280,9 @@ var PROMO=[
  {wide:1,src:"assets/promo/aquila-chibi.jpg",who:"other",tier:0},{wide:1,src:"assets/promo/delphinus-chibi.jpg",who:"other",tier:0},
  {src:"assets/promo/chengmanyin.jpg",who:"other",tier:0},{src:"assets/promo/gaolijiu-1.jpg",who:"other",tier:0},
  {src:"assets/promo/gaolijiu-2.jpg",who:"other",tier:0},{src:"assets/promo/huangfulianang.jpg",who:"other",tier:0},
- {src:"assets/promo/shenlisi.jpg",who:"other",tier:0}
+ {src:"assets/promo/shenlisi.jpg",who:"other",tier:0},
+ /* 20270101ai：日蝕星球白底圖不疊場景，進宣傳看板池作海報卡面 */
+ {src:"assets/starmap-decor/08-eclipse-planet.jpg",who:"astra",tier:1}
 ];
 for(var _aq=1;_aq<=9;_aq++)PROMO.push({src:"assets/promo/aquila-"+_aq+".jpg",who:"other",tier:0});
 /* boards: quad=原圖%座標[左上,右上,右下,左下], kind: led電子輪播/poster紙本/flag旗幟,
@@ -411,6 +416,13 @@ function placeMentionOnly(scope,at,matchText){
   if(/^那(晚|天|夜)/.test(after))return true; /* 酒吧那晚之後=回憶提及 */
   if(/^(數據|組|師|版本|構想|想法|動線|服|監督|設計|時段|回覆|預算|批准|收發室|臨時|安排|不直接|走流程|段落|經驗)/.test(after))return true; /* 後台數據/化妝組/舞台構想/公司回覆 */
   if(/^(的燈(是)?暗|的冰|的袋子)/.test(after))return true; /* 辦公室燈暗著看/便利商店的冰 */
+  /* 20270101ai 便利商店黏住修正：路過看見/話題提及/拎著袋子不是
+     人在店裡，不切場；真進店（門口坐下/走進/櫃台結帳）才切，
+     且同段後續地點（河邊長椅）不被先出現的便利商店壓過。 */
+  if(/便利商店/.test(matchText)&&
+     /(有沒有|看見一家|路過|經過|拎著|提著)/.test(before)&&
+     !/(門口|走進|進去|櫃台|結帳|店裡)/.test(after))return true;
+  if(/便利商店/.test(matchText)&&/(有沒有|話題|清單)/.test(sentence))return true;
   if(/^的路上/.test(after))return true; /* 回公司的路上還沒到 */
   if(/(幾年前|多年前|去年|前年)/.test(before))return true;
   if(/(照片裡|相機裡|回到眼前|浮現在眼前)/.test(sentence))return true;
@@ -465,7 +477,11 @@ function sceneCandidate(secId,text,prev,idx,ignoreCg){
            優先於更早路過的走廊/門口等過渡空間 */
         var entryBoost=/(推門|走進|來到|回到|進入|進到|推開門)/.test(
           scope.slice(m.index+m[0].length,m.index+m[0].length+45))?1:0;
-        var cand={bg:bg,tier:rule[2]+entryBoost,index:m.index,len:m[0].length,order:order,
+        var tierAdj=rule[2];
+        /* 便利商店是過渡地點：同段後面出現河邊/長椅/車上/宿舍等
+           落點時降級，讓落點勝出，不整段黏在櫃台圖。 */
+        if(/convenience/.test(bg)&&/(河邊|長椅|車上|車裡|回到宿舍|宿舍門口|海邊公路)/.test(scope.slice(m.index+m[0].length)))tierAdj=1;
+        var cand={bg:bg,tier:tierAdj+entryBoost,index:m.index,len:m[0].length,order:order,
           keyword:m[0],strength:rule[2]>=2?"place":"weak"};
         if(!best||cand.tier>best.tier||
            (cand.tier===best.tier&&(cand.index<best.index||
@@ -1405,8 +1421,17 @@ function render(){
        分鏡不擠壓、旁白/建立全員寬鏡、單人特寫獨立鏡頭；
        同鏡頭內站位/比例/錨點/層級穩定，發言只變明暗。 */
     var SB2=window.AstraStoryboard;
+    /* 20270101ai：玩家台詞的對話對象＝同場景相鄰成員台詞說話者
+       （先看下一句、再看上一句），單人對話只出對象不四人同框 */
+    var counterpart="";
+    if(s.type==="dialogue"&&MEMBERS.indexOf(s.speaker)<0){
+      for(var ci=idx+1;ci<Math.min(segs.length,idx+4)&&!counterpart;ci++)
+        if(segs[ci].bg===s.bg&&MEMBERS.indexOf(segs[ci].speaker)>=0)counterpart=segs[ci].speaker;
+      for(var cj=idx-1;cj>=Math.max(0,idx-4)&&!counterpart;cj--)
+        if(segs[cj].bg===s.bg&&MEMBERS.indexOf(segs[cj].speaker)>=0)counterpart=segs[cj].speaker;
+    }
     var shot=SB2&&SB2.shotFor?SB2.shotFor(slots,s.speaker||"",s.type,
-      idx===shotState.enteredIdx)
+      idx===shotState.enteredIdx,counterpart)
       :{kind:slots.length===1?"solo":"med",display:slots.slice(0,4)};
     shotKind=shot.kind;display=shot.display;
   }
