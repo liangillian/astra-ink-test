@@ -12,8 +12,8 @@
   },
   "allowed_candidate_id": "20261229v",
   "allowed_sequence": 2026122922,
-  "allowed_zip_sha256": "43cf51b69311e9d2a9def58546cadd58777cede5cf224e5d57db753d9ff430b4",
-  "allowed_manifest_digest": "94563a21b433bd52eb871eabeffe82717e5672275d23b9f3b8b373f7e319dd37",
+  "allowed_zip_sha256": "25fda0c0b1e4da0a9034415b24ed9dd8b64c505833a4f165aa4daa6aafd845f6",
+  "allowed_manifest_digest": "3c5084d9a272a56be0e11aeccdd3ad584df8e2941aafb2887bf82d4ffc26a8a2",
   "allowed_recovery_id": null,
   "allowed_recovery_zip_sha256": null,
   "allowed_recovery_manifest_digest": null
