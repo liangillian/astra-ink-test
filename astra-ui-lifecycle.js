@@ -18,7 +18,7 @@
    不寫存檔、不改數值、不碰劇情。 */
 (function (global) {
   "use strict";
-  var VERSION = "20261221f";
+  var VERSION = "20261228ah";
 
   /* ---------- 純邏輯（node 測試直接 require） ---------- */
   function viewportOf(width) {
@@ -74,7 +74,7 @@
     if (p.indexOf("//") >= 0 || /\/assets\/ui\//.test(p) ||
         /undefined|null/.test(p)) return "path";
     var v = url.searchParams.get("v");
-    if (v && v !== VERSION && /^\d{8}[a-z]$/.test(v)) return "version";
+    if (v && v !== VERSION && /^\d{8}[a-z]+$/.test(v)) return "version";
     return "missing";
   }
   /* 合法本機備援（已存在於測試服 assets，帶版本參數防舊快取） */
@@ -110,12 +110,98 @@
     if (ctx && LOCAL_FALLBACKS[ctx])
       return LOCAL_FALLBACKS[ctx] + "?v=" + VERSION;
     var s = String(src || "") + " " + String(alt || "") + " " + String(cls || "");
+    /* 成員圖（Q版/表情/主圖，外部圖源）失敗時用本機同成員人物圖，
+       不拿室內場景圖冒充角色圖（profile 情緒表情格實測錯圖根因：
+       chibi/expr 無對映落入預設 scene 大廳圖）。表情對映同名人物圖，
+       Q版/主圖用 default 人物圖；人物圖檔已隨包（assets/standee/）。 */
+    var member = /viren|lujin|陸燼/.test(s) ? "lujin"
+      : /silas|baiyuche|白予澈/.test(s) ? "baiyuche"
+      : /nova|xiayaoan|夏曜安/.test(s) ? "xiayaoan"
+      : /noir|shenluheng|沈律衡/.test(s) ? "shenluheng" : null;
+    /* fixes-ae 日常全幅接入收藏/profile 日常小故事頭圖：全幅圖在
+       全幅情境使用（場景烘焙、日常服），不再舞台人物圖縮框冒充；
+       沈律衡日常全幅缺口不硬拼，維持人物圖並於報告明列。 */
+    if (member && /日常小故事|rain-cat|snow-tea|strawberry|jazz-cat|雨夜黑傘|雪夜天台|甜點店遞|爵士酒吧/.test(s)) {
+      var DAILY = { lujin: "assets/daily/lujin-daily-sofa-cat.jpg",
+        baiyuche: "assets/daily/baiyuche-daily-library.jpg",
+        xiayaoan: "assets/daily/xiayaoan-daily-pajama-game.jpg" };
+      if (DAILY[member]) return DAILY[member] + "?v=" + VERSION;
+    }
+    if (member && /chibi|expr|Q版|表情|養成圖|-main-|rain-cat|snow-tea|strawberry|jazz-cat|日常小故事|雨夜黑傘|雪夜天台|甜點店遞|爵士酒吧|member-profile|成員檔案圖/.test(s)) {
+      var expr = /expr-happy|開心/.test(s) ? "happy"
+        : /expr-shy|害羞/.test(s) ? "shy"
+        : /expr-tired|疲倦|低落/.test(s) ? "tired"
+        : /expr-angry|生氣|不爽/.test(s) ? "angry" : "default";
+      return "assets/standee/" + member + "-" + expr + ".webp?v=" + VERSION;
+    }
+    /* 2027-01-01 成員場景圖（練習/錄音/後台/會議/舞台/宿舍/餐廳）
+       載入失敗時換本人本機圖，不落入大廳場景圖冒充
+       （白予澈錄音室頁面變大廳圖根因）。 */
+    if (member && /practice-|studio-|backstage-|meeting-|stage-|dorm-|restaurant-|練習室|錄音室|後台|會議室|舞台|宿舍|餐廳/.test(s)) {
+      var SCENE_LOCAL = {
+        lujin: { studio: "assets/daily/lujin-daily-studio-score.jpg",
+          dorm: "assets/daily/lujin-daily-sofa-cat.jpg" },
+        baiyuche: { studio: "assets/daily/baiyuche-daily-studio-desk.jpg",
+          dorm: "assets/daily/baiyuche-daily-chess.jpg",
+          restaurant: "assets/daily/baiyuche-daily-tea.jpg" },
+        xiayaoan: { dorm: "assets/daily/xiayaoan-daily-pajama-game.jpg",
+          restaurant: "assets/daily/xiayaoan-daily-cafe.jpg" },
+        shenluheng: {}
+      };
+      var loc = /studio|錄音室/.test(s) ? "studio"
+        : /dorm|宿舍/.test(s) ? "dorm"
+        : /restaurant|餐廳/.test(s) ? "restaurant" : null;
+      var local = loc && SCENE_LOCAL[member] && SCENE_LOCAL[member][loc];
+      return (local || ("assets/standee/" + member + "-default.webp")) + "?v=" + VERSION;
+    }
     var key = "scene";
     if (/avatar|head|頭像|cur-ic/.test(s)) key = "avatar";
     else if (/card|卡面|gacha|pg-card/.test(s)) key = "card";
     else if (/logo|title|標誌/.test(s)) key = "logo";
     else if (/group|stage|concert|舞台|四人|團/.test(s)) key = "group";
     return LOCAL_FALLBACKS[key] + "?v=" + VERSION;
+  }
+  /* fallback 人物圖標籤/alt 同步：外部 Q版/日常圖失敗換成本機人物圖時，
+     格標籤與 alt 不再描述不存在的 Q版/場景圖（fixes-ab） */
+  var MEMBER_NAMES = { lujin: "陸燼", baiyuche: "白予澈",
+    xiayaoan: "夏曜安", shenluheng: "沈律衡" };
+  var EXPR_NAMES = { happy: "開心", shy: "害羞", tired: "疲倦・低落",
+    angry: "生氣", default: "" };
+  function fallbackLabel(fallbackSrc) {
+    var m = /assets\/standee\/(lujin|baiyuche|xiayaoan|shenluheng)-(default|happy|shy|tired|angry)\.webp/
+      .exec(String(fallbackSrc || ""));
+    if (!m) return null;
+    var name = MEMBER_NAMES[m[1]], expr = EXPR_NAMES[m[2]];
+    /* fixes-ac 說明改成品介面文案：不把載入失敗的系統話給玩家看 */
+    /* fixes-ag 玩家介面不出現「人物圖」內部詞：只給名字與舞台上的樣子 */
+    return { alt: name + (expr ? " " + expr : ""),
+      label: name,
+      caption: "舞台上的" + name + "。" };
+  }
+  function syncFallbackLabel(img, fallbackSrc) {
+    var info = fallbackLabel(fallbackSrc);
+    if (!info || !img) return false;
+    if (img.alt !== info.alt) img.alt = info.alt;
+    var fig = img.closest && img.closest("figure");
+    if (fig) {
+      fig.querySelectorAll("span,p,figcaption").forEach(function (el) {
+        if (el.querySelector("*")) return; /* 只改純文字節點 */
+        var t = (el.textContent || "").trim();
+        /* fixes-ac 切換成員時 figure 節點被重用、舊成員標籤已被
+           本模組改寫過，不再符合原始 Q版字樣；舊標籤/舊說明
+           （含已移除的系統話）一律視為待同步，覆寫為現成員 */
+        if (/^Q版養成圖$/.test(t) ||
+            /^(陸燼|白予澈|夏曜安|沈律衡)(立繪)?$/.test(t))
+          el.textContent = info.label;
+        else if (/Q版.*養成畫面的成員卡/.test(t) ||
+                 /^Q版[^。]*。養成畫面/.test(t) ||
+                 /^外部圖暫時載入不到/.test(t) ||
+                 /^(陸燼|白予澈|夏曜安|沈律衡)的舞台立繪。$/.test(t) ||
+                 /^舞台上的(陸燼|白予澈|夏曜安|沈律衡)。$/.test(t))
+          el.textContent = info.caption;
+      });
+    }
+    return true;
   }
   function imgCtx(img) {
     var host = img.closest && img.closest("[data-mh]");
@@ -126,6 +212,7 @@
     version: VERSION, viewportOf: viewportOf, navReserve: navReserve,
     popupPlan: popupPlan, popupRank: popupRank,
     classifyImage: classifyImage, fallbackFor: fallbackFor,
+    fallbackLabel: fallbackLabel, syncFallbackLabel: syncFallbackLabel,
     LOCAL_FALLBACKS: LOCAL_FALLBACKS
   };
   if (typeof module !== "undefined" && module.exports) {
@@ -184,6 +271,15 @@
     return out;
   }
   function arbitratePopups() {
+    /* fixes-ag 教學卡不堆疊在個人頁：探索角色時延後 STAFF GUIDE */
+    var guide = document.getElementById("astra-staff-guide");
+    if (guide && visible(guide) &&
+        document.querySelector(".pg-member-hero") &&
+        !queue.some(function (q) { return q.el === guide; })) {
+      guide.remove();
+      queue.push({ kind: "staff-guide", el: guide,
+                   queuedAt: Date.now() });
+    }
     var nodes = popupNodes();
     var plan = popupPlan(nodes.map(function (n) { return n.kind; }));
     /* 延後：自 DOM 卸下進佇列（不是 CSS 隱藏），阻擋層關閉後依序回來 */
@@ -207,6 +303,9 @@
     });
     if (!hasBlocking && !showingDeferrable && queue.length) {
       queue.sort(function (a, b) { return popupRank(a.kind) - popupRank(b.kind); });
+      /* fixes-ag 個人頁在場時 STAFF GUIDE 繼續延後，不立即復活 */
+      if (queue[0].kind === "staff-guide" &&
+          document.querySelector(".pg-member-hero")) return;
       var next = queue.shift();
       /* 佇列期間被原模組 timer 移除的節點不再復活 */
       if (next.el && next.el.isConnected === false &&
@@ -399,13 +498,17 @@
   function sweepBrokenImages() {
     document.querySelectorAll("img").forEach(function (img) {
       var src = img.getAttribute("src") || "";
-      if (!src || /^(data:|blob:)/.test(src) || img.dataset.uiFallback) return;
+      if (!src || /^(data:|blob:)/.test(src)) return;
+      if (img.dataset.uiFallback &&
+          /^(assets\/|\.\/assets\/|https?:\/\/127\.0\.0\.1[^ ]*\/assets\/)/.test(src) &&
+          !(img.complete && img.naturalWidth === 0)) return;
       if (img.complete && img.naturalWidth === 0) {
         var reason = classifyImage(src, location.origin);
         img.dataset.uiFallback = reason;
         img.dataset.imgReason = reason;
         img.style.removeProperty("display");
-        img.src = fallbackFor(src, img.alt, img.className, imgCtx(img));
+        var fb = fallbackFor(src, img.alt, img.className, imgCtx(img));
+        img.src = fb; syncFallbackLabel(img, fb);
       }
     });
   }
@@ -443,8 +546,8 @@
     });
     return panelOrder.slice();
   }
-  /* 2026-12-27 全面檢查修復（headless 390 全新玩家實測，證據
-     evidence-20261227/fullcheck/）：只修文本遮字/截斷/重疊，
+  /* 2026-12-27 全面檢查修復（headless 390 全新玩家實測）：
+     只修文本遮字/截斷/重疊，
      不改數值、不碰頭像接線。待頭像 lane 複審（互查不自審）。 */
   function injectFullcheckStyles() {
     if (document.getElementById("astra-fullcheck-20261227")) return;
@@ -452,6 +555,12 @@
     st.id = "astra-fullcheck-20261227";
     st.textContent = [
       /* 按鍵提示條 bottom:72px 壓住底部導覽（實測 y720 蓋 nav） */
+      /* fixes-ab profile 頂部黑空區：外部主圖失敗換人物圖時，
+         容器接既有舞台圖作底、人物圖 contain 底邊錨點，不再純黑矩形 */
+      "div.relative.mt-3.overflow-hidden.rounded-3xl:has(>img.h-80){background:linear-gradient(180deg,rgba(20,13,28,.25),rgba(10,6,16,.55)),url(\"assets/ui/ui-bg-stage-portrait.jpg\") center 30%/cover}",
+      "div.relative.mt-3.overflow-hidden.rounded-3xl>img.h-80[src*=\"assets/standee/\"]{object-fit:contain!important;object-position:center bottom!important}",
+      /* 日常小故事頭圖 fallback 人物圖：contain＋品牌底，不裁臉不放場景冒充 */
+      "section[aria-label$=\"日常小故事\"] img[src*=\"assets/standee/\"]{object-fit:contain!important;object-position:center bottom!important;background:radial-gradient(90% 70% at 50% 30%,rgba(122,84,40,.35),transparent 70%),linear-gradient(180deg,#1c1226,#0a0610)}",
       "#kb-hint{bottom:calc(108px + env(safe-area-inset-bottom,0px))!important}",
       "#kb-panel{bottom:calc(168px + env(safe-area-inset-bottom,0px))!important}",
       /* 抽卡池 hero 固定高 336px，池說明文被 overflow:hidden 截斷 */
@@ -497,9 +606,132 @@
       "html{scroll-padding-top:104px}",
       "main section[id^='ch']{scroll-margin-top:104px}",
       /* 續讀條文字被固定返回鈕壓住左端：內文右移避開按鈕 */
-      "body:has(>#astra-story-return) main>p{padding-left:3.6rem!important;box-sizing:border-box}"
+      "body:has(>#astra-story-return) main>p{padding-left:3.6rem!important;box-sizing:border-box}",
+      /* fixes-ae profile tab 副標截斷（主…/隊…）：tab 內文字允許
+         完整顯示，副標縮字級不 ellipsis */
+      "button[role='tab']{min-width:0}",
+      "button[role='tab'] *{overflow:visible!important;text-overflow:clip!important;white-space:nowrap!important;letter-spacing:0!important}",
+      "button[role='tab'] span,button[role='tab'] p{font-size:.58rem!important;line-height:1.3;left:4px!important;right:1px!important;transform:scaleX(.94);transform-origin:left center}",
+      /* fixes-ae hero 框比例：350x218 寬扁框人物圖縮小兩側空，
+         改直式框讓半身人物圖接近原比例填滿（既有素材內） */
+      "div.relative.mt-3.overflow-hidden.rounded-3xl:has(>img.h-80){height:min(54dvh,460px)!important;width:100%!important;max-width:100%!important}",
+      "div.relative.mt-3.overflow-hidden.rounded-3xl>img.h-80{height:100%!important;width:100%!important}",
+      /* fixes-ae 日常全幅頭圖 cover 填滿，不 contain 縮框 */
+      "section[aria-label$=\"日常小故事\"] img[src*=\"assets/daily/\"]{object-fit:cover!important;object-position:center 28%!important}",
+      /* fixes-af profile 下半收斂+頭像相框一致：切換列頭像統一
+         44px 圓框金環（不再 30x56 矩形 contain 與 24px 標記混排），
+         hero 收高讓下半格區進首屏，格區等高/同圓角/同邊框，
+         日常小故事頭圖全幅不小框、人物圖 fallback 去背站入舞台底 */
+      ".pg-member-switch>button{flex-direction:column;align-items:center;justify-content:center;padding:.5rem .25rem;gap:.3rem;height:auto!important;min-height:76px}",
+      ".pg-member-switch>button>span:first-of-type{position:static!important;transform:none!important;flex:1;min-width:0;width:auto!important;left:auto!important;right:auto!important;margin:0!important;text-align:center}",
+      ".pg-member-switch>button>span:first-of-type>span:first-child{font-size:.72rem!important;letter-spacing:0!important;white-space:nowrap}",
+      ".pg-member-switch>button>span:first-of-type>span:last-child{font-size:.62rem!important;white-space:nowrap}",
+      "img[src*=\"assets/standee/\"]{background-image:none!important}",
+      ".pg-member-switch>button>img:not(.fx-member-mark){width:36px!important;height:36px!important;flex:0 0 36px;border-radius:50%;clip-path:circle(50%);object-fit:cover!important;object-position:center 12%;border:1.5px solid rgba(232,200,122,.85);background:#171021!important}",
+      ".pg-member-switch>button[aria-selected='true']>img:not(.fx-member-mark){border-color:#f6ddae;box-shadow:0 0 0 2px rgba(232,200,122,.45),0 6px 16px rgba(0,0,0,.5)}",
+      "div.relative.mt-3.overflow-hidden.rounded-3xl.pg-member-hero:has(>img.h-80){height:318px!important;min-height:0!important;margin-bottom:12px;box-sizing:border-box}","body .pg-member-switch>button>img.fx-member-mark{display:none!important}",
+      ".pg-member-hero>img{height:100%!important}",
+      ".pg-member-grid{gap:10px;margin-top:0}",
+      ".pg-member-grid>div{min-height:88px;height:100%;border-radius:14px!important;border:1px solid rgba(240,205,150,.32)!important;background:linear-gradient(180deg,rgba(34,24,48,.72),rgba(16,11,28,.88))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}",
+      ".pg-member-grid::after{display:none}",
+      "section[aria-label$=\"日常小故事\"] img{border-radius:0!important}",
+      "section[aria-label$=\"日常小故事\"]{border-radius:18px;overflow:hidden}",
+      /* fixes-ag 個人頁=魅力/生活/關係探索，非素材庫（蓮2026-12-28）：
+         hero 全幅無框下緣溶入頁面、切換去卡、資訊格改定義線、
+         日常圖全幅、區塊去卡只留髮絲線、表情庫內部化不進玩家介面 */
+      ".ag-profile{overflow-x:hidden}",
+      ".ag-profile .pg-member-switch>button{background:transparent!important;border:0!important;outline:none!important;box-shadow:none!important;opacity:.72!important}",
+      ".ag-profile .pg-member-switch>button[aria-selected='true']{opacity:1!important}",
+      ".ag-profile .pg-member-switch>button[aria-selected='true']>span:first-of-type>span:first-child{color:#f6ddae!important;border-bottom:2px solid #e8c87a;padding-bottom:2px}",
+      ".ag-profile div.relative.mt-3.overflow-hidden.rounded-3xl.pg-member-hero:has(>img.h-80){margin:4px -16px 0!important;width:calc(100% + 32px)!important;max-width:none!important;border:none!important;border-radius:0!important;box-shadow:none!important;height:min(38dvh,330px)!important;-webkit-mask-image:linear-gradient(180deg,#000 93%,transparent 100%);mask-image:linear-gradient(180deg,#000 93%,transparent 100%)}",
+      ".ag-profile .pg-member-hero.pg-member-profile>div{opacity:1!important;visibility:visible!important;z-index:3!important;display:block!important;height:auto!important;min-height:128px!important;padding-bottom:30px!important}",
+      ".ag-profile .pg-member-hero>img{height:100%!important}",
+      ".ag-profile .pg-member-hero>img[src*=\"assets/standee/\"]{object-fit:contain!important;object-position:center bottom!important}",
+      /* fixes-ah 只修功能性缺陷（現版型將重設，不美化）：
+         年齡深底不被人物圖遮、入口點擊區達 48px 不擠成一行字 */
+      ".ag-profile .pg-member-hero h2 span{display:inline-block;margin-left:10px;padding:3px 10px;border-radius:999px;background:rgba(10,6,16,.85);color:#ffe9c4!important;font-size:.82rem!important;font-weight:800;vertical-align:middle}",
+      ".ag-entries{display:flex;flex-wrap:wrap;gap:8px 18px;padding:10px 2px;border-bottom:1px solid rgba(240,205,150,.28)}",
+      ".ag-entries button{background:none;border:none;color:#f6ddae;font-size:14.5px;font-weight:800;letter-spacing:.08em;padding:12px 6px;min-height:48px;cursor:pointer}",
+      ".ag-entries button:active{color:#fff3da}",
+      ".ag-profile .pg-member-grid{margin-top:6px}",
+      ".ag-profile .pg-member-grid>div{background:none!important;border:none!important;border-bottom:1px solid rgba(240,205,150,.18)!important;border-radius:0!important;box-shadow:none!important;min-height:0!important;padding:.72rem .2rem .72rem 2.7rem!important}",
+      ".ag-profile>figure{margin:20px -16px 0!important;border:none!important;border-radius:0!important;box-shadow:none!important}",
+      ".ag-profile>section{background:none!important;border:none!important;border-top:1px solid rgba(240,205,150,.20)!important;border-radius:0!important;padding-left:2px!important;padding-right:2px!important;box-shadow:none!important}",
+      ".ag-profile>section[aria-label$=\"日常小故事\"]{border-radius:0!important}",
+      ".ag-internal{display:none!important}"
     ].join("\n");
     document.head.appendChild(st);
+  }
+
+  /* fixes-ag 個人頁情感探索層：表情四格/系統說明屬內部測試資料，
+     不進玩家介面（ag-internal 分離，節點保留供內部盤點）；
+     入口依關係而非素材分類：說話/日常/故事/歌，連到既有區塊。 */
+  function transformProfile() {
+    var hero = document.querySelector(".pg-member-hero");
+    if (!hero || !hero.parentElement) return;
+    var root = hero.parentElement;
+    root.classList.add("ag-profile");
+    var member = hero.getAttribute("data-member") || "";
+    root.querySelectorAll("section").forEach(function (sec) {
+      var aria = sec.getAttribute("aria-label") || "";
+      if (/情緒表情$/.test(aria)) {
+        sec.classList.add("ag-internal");
+        sec.setAttribute("aria-hidden", "true");
+        sec.setAttribute("data-ag-internal", "expression-library");
+      }
+      if (/日常小故事$/.test(aria)) {
+        sec.querySelectorAll("p,span,h2,h3").forEach(function (el) {
+          if (el.childNodes.length === 1 &&
+              /DAILY STORY/.test(el.textContent || ""))
+            el.textContent = el.textContent.replace(/\s*DAILY STORY\s*/, "");
+        });
+      }
+    });
+    var img = hero.querySelector("img");
+    if (img && /立繪/.test(img.alt || ""))
+      img.alt = member || img.alt.replace(/立繪/g, "");
+    var nav = root.querySelector(".ag-entries");
+    if (nav && nav.getAttribute("data-member") === member) return;
+    if (nav) nav.remove();
+    nav = document.createElement("nav");
+    nav.className = "ag-entries";
+    nav.setAttribute("aria-label", member + "的探索入口");
+    nav.setAttribute("data-member", member);
+    var entries = [
+      ["和他說話", null],
+      ["日常的一面", "figure"],
+      ["他的故事", "的故事"],
+      ["他的歌", "卡面故事"]
+    ];
+    entries.forEach(function (en) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = en[0];
+      btn.addEventListener("click", function () {
+        if (!en[1]) {
+          var msg = null;
+          document.querySelectorAll("button").forEach(function (x) {
+            if (!msg && /訊息/.test(x.textContent || "") &&
+                x.offsetParent) msg = x;
+          });
+          if (msg) msg.click();
+          return;
+        }
+        var target = en[1] === "figure"
+          ? root.querySelector(":scope > figure")
+          : null;
+        if (!target) root.querySelectorAll("section").forEach(
+          function (sec) {
+            if (!target &&
+                (sec.getAttribute("aria-label") || "")
+                  .indexOf(en[1]) >= 0) target = sec;
+          });
+        if (target) target.scrollIntoView(
+          { behavior: "smooth", block: "start" });
+      });
+      nav.appendChild(btn);
+    });
+    hero.after(nav);
   }
   function apply() {
     if (applying) return;
@@ -512,6 +744,14 @@
       cleanupStale(vp, surf);
       arbitratePanels();
       sweepBrokenImages();
+      /* fixes-ac 已是本機人物圖的圖也要同步標籤：切換成員後
+         figure 標籤可能仍是上一位成員（圖已換、標籤未換） */
+      document.querySelectorAll(
+        "img[data-ui-fallback],img[src*=\"assets/standee/\"]"
+      ).forEach(function (img) {
+        syncFallbackLabel(img, img.getAttribute("src") || "");
+      });
+      transformProfile();
       arbitratePopups();
       syncStoryReturn(surf);
       labelCards();
@@ -560,7 +800,8 @@
     img.dataset.uiFallback = reason;
     img.dataset.imgReason = reason;
     img.style.removeProperty("display");
-    img.src = fallbackFor(src, img.alt, img.className, imgCtx(img));
+    var fb2 = fallbackFor(src, img.alt, img.className, imgCtx(img));
+    img.src = fb2; syncFallbackLabel(img, fb2);
   }, true);
 
   var queued = false;

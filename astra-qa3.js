@@ -118,6 +118,7 @@ function domFix(){
  dialogs.forEach(function(dlg){
   var label=dlg.getAttribute('aria-label')||'';
   var isReading=/章|序章|故事|閱讀|FIRST ORBIT/.test(label)||/下一段|下一頁/.test(dlg.textContent||'');
+  if(dlg.id==='astra-lock-modal')return; /* 鎖定彈窗只留知道了/去讀主線，不加離開章節 */
   if(!isReading||dlg.querySelector('.qa3-leave'))return;
   if(/登記|設定|商城|抽卡|郵箱|信箱/.test(label))return;
   var b=document.createElement('button');b.className='qa3-leave';b.type='button';b.textContent='離開章節（進度已保留）';

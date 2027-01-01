@@ -41,6 +41,7 @@ css.textContent=[
 /* ---- toast：不擋點擊、不壓底欄、短停留 ---- */
 "#sn-flow-toast,#astra-ach-toast,#astra-unlock-toast,#astra-lock-tip{pointer-events:none!important}",
 "#sn-flow-toast{top:calc(var(--astra-banner-h,28px) + 10px)!important;bottom:auto!important;max-width:min(92vw,26rem)!important}",
+"body:has(#sn-player-root) #sn-flow-toast{top:calc(84px + env(safe-area-inset-top,0px))!important}",
 "#astra-ach-toast{top:calc(var(--astra-banner-h,28px) + 10px)!important}",
 "#astra-lock-tip{bottom:calc(var(--astra-nav-h) + 12px)!important}",
 /* 每日登入橫幅（React 靜態節點被紫銀樣式放大成浮卡）：主頁開啟時
@@ -154,7 +155,7 @@ function closeLockModal(){
 function lockKeys(e){
   var m=document.getElementById("astra-lock-modal");
   if(!m)return;
-  if(e.key==="Escape"){e.preventDefault();closeLockModal();return;}
+  if(e.key==="Escape"){e.preventDefault();return;} /* 蓮定案：鎖定彈窗不可關，只能去讀主線 */
   if(e.key==="Tab"){
     var btns=m.querySelectorAll("button");
     if(!btns.length)return;
@@ -175,17 +176,23 @@ function openLockModal(name){
   m.innerHTML='<div class="alm-card"><div aria-hidden="true" style="font-size:1.6rem">🔒</div>'+
     "<h2>完成第一章後開放</h2>"+
     "<p>「"+(name||"這個地方")+"」還沒打開。先去故事頁把第一章讀完，再回來看看。</p>"+
+    /* 2027-01-01 蓮定案：「知道了」跳回主畫面，「去讀主線」直接跳目前章節 */
     '<div class="alm-row"><button type="button" class="alm-close">知道了</button>'+
     '<button type="button" class="alm-go">去讀主線</button></div></div>';
   document.body.appendChild(m);
-  m.addEventListener("click",function(e){if(e.target===m)closeLockModal();});
-  m.querySelector(".alm-close").addEventListener("click",closeLockModal);
+  m.querySelector(".alm-close").addEventListener("click",function(){
+    location.href="index.html";
+  });
   m.querySelector(".alm-go").addEventListener("click",function(){
-    closeLockModal();
     var read=[];
     try{var p=readJSON("astra-storynew-progress-v1");
       if(p&&Array.isArray(p.read))read=p.read;}catch(e){}
-    location.href="story-new.html?v=20261227q#"+(read.indexOf("ch00")>=0?"ch01":"ch00");
+    try{if(window.AstraStoryProgress){var v=window.AstraStoryProgress.legacyView(localStorage);
+      if(v&&Array.isArray(v.read)&&v.read.length)read=v.read;}}catch(e){}
+    var cur="ch12";
+    for(var i=0;i<=12;i++){var id="ch"+(i<10?"0":"")+i;
+      if(read.indexOf(id)<0){cur=id;break;}}
+    location.href="story-new.html?v=20261228ah#"+cur;
   });
   document.addEventListener("keydown",lockKeys,true);
   m.querySelector(".alm-go").focus();
