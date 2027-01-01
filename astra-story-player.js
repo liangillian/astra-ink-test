@@ -8,7 +8,7 @@
 "use strict";
 var F=window.AstraStoryNewFlow; if(!F)return;
 var POS_KEY="astra-story-player-v1";
-var VERSION="20270101c"; /* fixes-standee：序章立繪改蓮 cutouts 全身+身高基線+穩定對話框+鏡頭遠中近；呈現層 only */
+var VERSION="20270101d"; /* fixes-standee：序章立繪改蓮 cutouts 全身+身高基線+穩定對話框+鏡頭遠中近；呈現層 only */
 var MEMBERS=["陸燼","白予澈","夏曜安","沈律衡"];
 /* 去背人物圖：四人預設+表情(happy/angry/shy/tired)，NPC單張 */
 var CAST={"陸燼":"lujin","白予澈":"baiyuche","夏曜安":"xiayaoan","沈律衡":"shenluheng","裴靜嵐":"peijinglan","唐小葵":"tangxiaokui","米米":"mimi","阿光":"aguang","江春佐":"jiangchunzuo","韓翔真":"hanxiangzhen","顧蓮司":"guliansi","程燦":"chengcan","唐晴翔":"tangqingxiang","姜綾人":"jianglingren","羅予澈":"luoyuche","葉辰星":"yechenxing","許承陽":"xuchengyang","林知夏":"linzhixia","林夏生":"linxiasheng","白小栞":"baixiaoshan","沈蘭":"shenlan"};
@@ -53,7 +53,7 @@ var MEMBER_DAILY2={"陸燼":"lujin-full-daily2.png","白予澈":"baiyuche-full-d
    時退回日常服，不疊白底圖、不自行去背。 */
 var MEMBER_HOME={"陸燼":"lujin-full-home.png","白予澈":"baiyuche-full-home.png",
   "夏曜安":"xiayaoan-full-home.png","沈律衡":"shenluheng-full-home.png"};
-var MEMBER_FORMAL={"陸燼":"lujin-full-formal.png","沈律衡":"shenluheng-full-formal.png"};
+var MEMBER_FORMAL={"陸燼":"lujin-full-formal.png","沈律衡":"shenluheng-full-formal.png","夏曜安":"xiayaoan-full-formal.png"};
 var HEIGHT_SCALE={"沈律衡":1,"陸燼":184/187,"白予澈":183/187,"夏曜安":176/187};
 function standeeSrc(name,expr,bg){
   var c=CAST[name]; if(!c)return "";
@@ -63,6 +63,13 @@ function standeeSrc(name,expr,bg){
        夏曜安缺透明正式圖退日常1）、舞台/訓練定案不動。 */
     var SB0=window.AstraStoryboard;
     var outfit=SB0&&SB0.outfitFor?SB0.outfitFor(bg):"daily";
+    /* 2027-01-01 蓮：能用哪張是哪張，依主題/情緒/表情/動作選圖，
+       不要一張用到底。強情緒（angry/shy/tired）用表情差分特寫；
+       happy 在舞台/正式/公司場景用笑臉差分，日常/居家/訓練保
+       服裝主題全身（笑意由全身圖承載）。差分皆透明底原圖。 */
+    if(expr==="angry"||expr==="shy"||expr==="tired"||
+       (expr==="happy"&&(outfit==="stage"||outfit==="formal"||outfit==="daily2")))
+      return "assets/standee/"+c+"-"+expr+".webp?v="+VERSION;
     var file=outfit==="training"?MEMBER_TRAINING[name]
       :outfit==="formal"?(MEMBER_FORMAL[name]||MEMBER_DAILY[name])
       :outfit==="home"?MEMBER_HOME[name]

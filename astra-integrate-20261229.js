@@ -384,13 +384,14 @@
     "body #astra-settings.open{width:min(640px,90vw)!important;max-width:min(640px,90vw)!important}",
     "body #astra-main-home .mh-scroll,body #astra-main-home .mh-content{max-width:1200px!important;margin-left:auto!important;margin-right:auto!important}}",
     /* 工作證：素材上直接填字，不上下重複 */
-    ".ob-badge .aa-idcard{position:relative;width:100%;aspect-ratio:1104/612}",
-    ".ob-badge .aa-idcard img{width:100%;height:100%;object-fit:contain;display:block}",
-    ".ob-badge .aa-idcard .aa-f{position:absolute;left:41%;color:#232946;font-weight:700;letter-spacing:.06em;white-space:nowrap}",
-    ".ob-badge .aa-idcard .aa-name{top:43%;font-size:clamp(15px,4.5vw,22px)}",
-    ".ob-badge .aa-idcard .aa-title{top:58%;font-size:clamp(12px,3.6vw,17px)}",
-    ".ob-badge .aa-idcard .aa-proj{top:73%;font-size:clamp(11px,3.2vw,15px)}",
-    ".ob-badge .aa-idcard .aa-photo{position:absolute;left:11%;top:27%;width:22%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;color:#8a6d3b;font-size:clamp(22px,7vw,40px)}",
+    ".aa-idcard{position:relative;width:100%;aspect-ratio:1104/612}",
+    "html.fx-has-u11 body #astra-badge-modal#astra-badge-modal>div::before{display:none!important;content:none!important}",
+    ".aa-idcard img{width:100%;height:100%;object-fit:contain;display:block}",
+    ".aa-idcard .aa-f{position:absolute;left:41%;color:#232946;font-weight:700;letter-spacing:.06em;white-space:nowrap}",
+    ".aa-idcard .aa-name{top:43%;font-size:clamp(15px,4.5vw,22px)}",
+    ".aa-idcard .aa-title{top:58%;font-size:clamp(12px,3.6vw,17px)}",
+    ".aa-idcard .aa-proj{top:73%;font-size:clamp(11px,3.2vw,15px)}",
+    ".aa-idcard .aa-photo{position:absolute;left:11%;top:27%;width:22%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;color:#8a6d3b;font-size:clamp(22px,7vw,40px)}",
     ":root{--bg:#0b0e17!important}",
     "body main{background-color:#0b0e17!important;background-image:linear-gradient(180deg,#101527,#0b0e17)!important}",
     "@media (min-width:1024px){html body div.ly-sheet-wrap.open>div.ly-sheet:not(#astra-main-home):not(#astra-chat):not(#astra-ach-card):not(#astra-onboard):not(#astra-staff-guide):not(#astra-chapter-done):not(#astra-badge-modal):not(#astra-report-modal):not(#astra-lock-modal):not(#astra-settings){width:min(1080px,calc(100vw - 11rem))!important;max-width:min(1080px,calc(100vw - 11rem))!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important}",
@@ -1018,6 +1019,24 @@
       e.style.setProperty("margin-right", "auto", "important");
       e.style.setProperty("flex", "1 1 auto", "important");
     });
+    var modal = document.getElementById("astra-badge-modal");
+    if (modal && !modal.querySelector(".aa-idcard")) {
+      var mp = modal.querySelector("p");
+      var mtxt = modal.textContent || "";
+      var mname = (mtxt.match(/姓名：([^\s職]+)/) || [])[1] || "";
+      var mcard = document.createElement("div");
+      mcard.className = "aa-idcard";
+      mcard.innerHTML = '<img src="assets/ui/ui-manager-id-card.png" alt="經紀人工作證">' +
+        '<span class="aa-photo">✦</span>' +
+        '<span class="aa-f aa-name"></span><span class="aa-f aa-title">經紀人</span>' +
+        '<span class="aa-f aa-proj">ASTRA:INK</span>';
+      mcard.querySelector(".aa-name").textContent = mname;
+      var mh2 = modal.querySelector("h2");
+      if (mh2) mh2.after(mcard); else modal.firstElementChild.appendChild(mcard);
+      if (mp) mp.remove();
+      var box = modal.firstElementChild;
+      if (box) { box.style.setProperty("background", "linear-gradient(165deg,#161c30,#0b0e17)", "important"); }
+    }
     var badge = document.querySelector("#astra-settings .ob-badge");
     if (badge && !badge.querySelector(".aa-idcard")) {
       var txt = badge.textContent || "";
