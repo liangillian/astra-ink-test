@@ -23,6 +23,35 @@
   if (window.__astraIntegrate20261229) return;
   window.__astraIntegrate20261229 = "20270101a";
 
+  /* 20270101 閃爍修復（蓮影片：故事篇章紫卡重影閃爍）：
+     根因是 observer 互觸循環——astra-playable 每逢 mutation
+     無條件重寫「你的旅程」按鈕 innerHTML 為「下一步：序章」，
+     astra-auditfix TEXT_MAP 再改寫成「依進度接著讀」，每次
+     改寫都產生 mutation 觸發對方，約 400ms 一輪無限重繪，
+     整列卡片跟著閃。線上 playable/auditfix 為基底版、不在
+     delta 內，故在整合層攔截該按鈕的 innerHTML 寫入：先把
+     副標正規化為定案文案，內容與現況相同就不寫入，從源頭
+     斷開循環。只影響該按鈕呈現文字，不改進度/功能/資料；
+     進度真的改變時內容不同，照常寫入更新。 */
+  (function guardJourneyWrite() {
+    var proto = Element.prototype;
+    var desc = Object.getOwnPropertyDescriptor(proto, "innerHTML");
+    if (!desc || !desc.set || !desc.get || proto.__astraJourneyGuard) return;
+    proto.__astraJourneyGuard = true;
+    Object.defineProperty(proto, "innerHTML", {
+      configurable: true, enumerable: desc.enumerable,
+      get: function () { return desc.get.call(this); },
+      set: function (v) {
+        if (this.getAttribute && this.getAttribute("data-aef") === "journey" &&
+            typeof v === "string") {
+          v = v.replace("下一步：序章", "依進度接著讀");
+          if (desc.get.call(this) === v) return;
+        }
+        desc.set.call(this, v);
+      }
+    });
+  })();
+
   var css = [
     ":root{--astra-bgm-h:34px;--astra-frame:rgba(5,7,14,.76)}",
     /* ---- BGM 置頂一行，不浮內容：全寬條，內容整體下移預留 ---- */
@@ -400,9 +429,14 @@
     if (lo && !lo.classList.contains("done") && lo.getBoundingClientRect().height > 0) loadingVisible = true;
     document.documentElement.classList.toggle("astra-bgm-hide", !!fs || loadingVisible);
     document.documentElement.classList.toggle("astra-modal-open", modalOpen());
-    labelEl.textContent = bgmLabel();
+    /* 20270101 閃爍修復：同值不重寫 textContent（重寫會產生
+       mutation，觸發全站 observer 連鎖重繪）；refreshBar 由
+       apply 與 2 秒 interval 高頻呼叫，必須冪等無副作用。 */
+    var lbl = bgmLabel();
+    if (labelEl.textContent !== lbl) labelEl.textContent = lbl;
     var anyPlaying = [].slice.call(document.querySelectorAll("audio")).some(function (a) { return !a.paused; });
-    stateEl.textContent = anyPlaying ? "播放中" : "";
+    var st = anyPlaying ? "播放中" : "";
+    if (stateEl.textContent !== st) stateEl.textContent = st;
   }
   bar.addEventListener("click", function () {
     if (modalOpen()) return; /* modal 期間頂部列不開 sheet（20261229j） */
