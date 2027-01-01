@@ -8,7 +8,7 @@
 "use strict";
 var F=window.AstraStoryNewFlow; if(!F)return;
 var POS_KEY="astra-story-player-v1";
-var VERSION="20270101d"; /* fixes-standee：序章立繪改蓮 cutouts 全身+身高基線+穩定對話框+鏡頭遠中近；呈現層 only */
+var VERSION="20270101g"; /* 白予澈舞台3張依動作接入，版號更新避免快取；呈現層 only */
 var MEMBERS=["陸燼","白予澈","夏曜安","沈律衡"];
 /* 去背人物圖：四人預設+表情(happy/angry/shy/tired)，NPC單張 */
 var CAST={"陸燼":"lujin","白予澈":"baiyuche","夏曜安":"xiayaoan","沈律衡":"shenluheng","裴靜嵐":"peijinglan","唐小葵":"tangxiaokui","米米":"mimi","阿光":"aguang","江春佐":"jiangchunzuo","韓翔真":"hanxiangzhen","顧蓮司":"guliansi","程燦":"chengcan","唐晴翔":"tangqingxiang","姜綾人":"jianglingren","羅予澈":"luoyuche","葉辰星":"yechenxing","許承陽":"xuchengyang","林知夏":"linzhixia","林夏生":"linxiasheng","白小栞":"baixiaoshan","沈蘭":"shenlan"};
@@ -42,8 +42,8 @@ var MEMBER_TRAINING={"陸燼":"lujin-training.png","白予澈":"baiyuche-trainin
    黑帽T工裝 717fe2c7/0fcc44d8 錯了棄用，不得加回。 */
 var MEMBER_DAILY={"陸燼":"lujin-full-daily.png","白予澈":"baiyuche-full-daily.png",
   "夏曜安":"xiayaoan-full-daily.png","沈律衡":"shenluheng-full-daily.png"};
-/* 2027-01-01 蓮傳日常第二套（透明底原圖）：備用套，不取代第一套
-   定案、不自動同段換裝；場景 bg 帶 daily2 標記才調度第二套。 */
+/* 2027-01-01 蓮傳日常第二套（透明底原圖）：公司工作主題套（daily2 場景調度），
+   與日常第一套依場景主題分工、同場景同套不換裝。 */
 var MEMBER_DAILY2={"陸燼":"lujin-full-daily2.png","白予澈":"baiyuche-full-daily2.png",
   "夏曜安":"xiayaoan-full-daily2.png","沈律衡":"shenluheng-full-daily2.png"};
 /* 2027-01-01 蓮傳居家服四人＋正式服（透明底原圖）：
@@ -66,17 +66,75 @@ function standeeSrc(name,expr,bg){
     /* 2027-01-01 蓮：能用哪張是哪張，依主題/情緒/表情/動作選圖，
        不要一張用到底。強情緒（angry/shy/tired）用表情差分特寫；
        happy 在舞台/正式/公司場景用笑臉差分，日常/居家/訓練保
-       服裝主題全身（笑意由全身圖承載）。差分皆透明底原圖。 */
+       服裝主題全身（笑意由全身圖承載）。陸燼舞台 default/serious
+       用黑金舞台新圖（冷峻站姿），麥克風版依 livehouse 主題調度。差分皆透明底原圖。 */
     if(expr==="angry"||expr==="shy"||expr==="tired"||
        (expr==="happy"&&(outfit==="stage"||outfit==="formal"||outfit==="daily2")))
       return "assets/standee/"+c+"-"+expr+".webp?v="+VERSION;
-    var file=outfit==="training"?MEMBER_TRAINING[name]
+    /* 2027-01-01 蓮糾正：給的圖都可以用的，不是備選。全部新圖
+       依場景主題/情緒/表情/動作實際接入；服裝依場景主題連續，
+       同場景同套、不為用圖每章換裝——變體只由地點主題決定，
+       同類場景跨章一致。白底圖不疊場景，進宣傳看板池作卡面。 */
+    var b=String(bg||"");
+    var variant=null;
+    if(outfit==="stage"){
+      /* 陸燼麥克風紅緞版＝livehouse/戶外音樂節現場演唱主題；
+         黑金版＝正式舞台。沈律衡左向版＝戶外節慶舞台站位。 */
+      if(name==="陸燼"&&/livehouse|outdoor-festival/.test(b))variant="lujin-stage-cutout-b.png";
+      if(name==="沈律衡"&&/outdoor-festival/.test(b))variant="shenluheng-stage-cutout-left.png";
+      /* 白予澈舞台3張依動作（2027-01-01 蓮傳，透明原圖）：
+         站姿紫銀長外套＝正式舞台預設（baiyuche-stage-cutout）；
+         伸手邀請姿＝電視/綜藝/採訪/觀眾互動主題；
+         坐姿高腳椅＝後台/休息主題；舊舞台圖＝livehouse/戶外
+         音樂節現場主題，全部實際用、不只備選。同場景同套，
+         不一章換一套。強情緒仍走表情差分（上方優先）。 */
+      if(name==="白予澈"){
+        if(/backstage/.test(b))variant="baiyuche-stage-sitting.png";
+        else if(/tv-interview|variety|press-interview|livehouse-audience/.test(b))variant="baiyuche-stage-reach.png";
+        else if(/livehouse|outdoor-festival/.test(b))variant="baiyuche-stage-cutout-b.png";
+      }
+    }else if(outfit==="formal"){
+      /* 沈律衡黑襯衫領帶＝董事長辦公室正式工作；黑西裝＝宴會/音樂廳。 */
+      if(name==="沈律衡"&&/comp-004/.test(b))variant="shenluheng-full-formal-b.png";
+    }else if(outfit==="home"){
+      /* 各人自己套房＝另一套居家；公共客廳/廚房＝主居家套。 */
+      if(name==="陸燼"&&/dorm-014/.test(b))variant="lujin-full-home-b.png";
+      if(name==="白予澈"&&/dorm-017/.test(b))variant="baiyuche-full-home-b.png";
+    }else if(outfit==="daily"){
+      if(name==="陸燼"){
+        /* 坐箱版＝後台化妝休息/音樂節後台等待的動作主題；
+           街頭破褲版＝街道/夜市/便利商店/livehouse外出主題。 */
+        if(/comp-008|backstage/.test(b))variant="lujin-sitting-daily.png";
+        /* 紅襯衫＝夜晚外出主題（酒吧/頂樓夜景/城市夜色），同場景同套 */
+        else if(/scene-003-bar|rooftop-bar|skyline-night|city-002c/.test(b))variant="lujin-daily-redshirt.png";
+        else if(/city-|convenience|livehouse|street|night-market/.test(b))variant="lujin-full-daily3.png";
+      }else if(name==="白予澈"){
+        /* 化妝室/後台休息＝坐姿舞台服（動作主題），與陸燼坐箱同理 */
+        if(/comp-008|backstage/.test(b))variant="baiyuche-stage-sitting.png";
+      }else if(name==="沈律衡"){
+        /* polo＝白天街道咖啡外出；星翼polo＝庭院/花園/露台/果園戶外；
+           日常另一角度＝黑膠/茶室/琴房安靜室內主題。 */
+        if(/cafe-street|city-007/.test(b))variant="shenluheng-daily-polo.png";
+        else if(/courtyard|garden|terrace|strawberry|farm|yard/.test(b))variant="shenluheng-daily-polo-starwing.png";
+        else if(/vinyl|tea-room|piano|library|bookstore/.test(b))variant="shenluheng-full-daily-b.png";
+      }
+    }
+    var file=variant||(outfit==="training"?MEMBER_TRAINING[name]
       :outfit==="formal"?(MEMBER_FORMAL[name]||MEMBER_DAILY[name])
       :outfit==="home"?MEMBER_HOME[name]
       :outfit==="daily2"?MEMBER_DAILY2[name]
-      :outfit==="stage"?MEMBER_CUTOUT[name]:MEMBER_DAILY[name];
+      :outfit==="stage"?MEMBER_CUTOUT[name]:MEMBER_DAILY[name]);
     return "assets/standee/"+file+"?v="+VERSION;
   }
+  /* NPC 另一套同樣依場景主題實際調度，不只登記：林夏生白上衣
+     ＝白天戶外/咖啡街道主題（表情仍優先）；林知夏第二套＝
+     董事長辦公室/酒店正式場合主題。主線/支線/番外同一播放器
+     同一調度，不分線別。 */
+  var bb=String(bg||"");
+  if(name==="林夏生"&&(!expr||expr==="default")&&/cafe-street|courtyard|garden|terrace|city-007/.test(bb))
+    return "assets/standee/linxiasheng-alt.webp?v="+VERSION;
+  if(name==="林知夏"&&/comp-004|hotel-|chamber-music|art-museum/.test(bb))
+    return "assets/standee/linzhixia-2.webp?v="+VERSION;
   if(EXPR_MAP[name])return "assets/standee/"+c+"-"+(EXPR_MAP[name][expr]||"default")+".webp?v="+VERSION;
   return "assets/standee/"+c+".webp?v="+VERSION;
 }
@@ -197,6 +255,25 @@ var PROMO=[
  {src:"assets/promo/astra-four-daily3.png",who:"astra",tier:1},
  {src:"assets/promo/astra-four-daily-alt.png",who:"astra",tier:1},
  {wide:1,src:"assets/promo/astra-four-daily2.jpg",who:"astra",tier:1},
+ /* 2027-01-01 蓮：給的圖都可以用的，不是備選。白底圖不疊場景
+    假裝透明，進宣傳看板池作海報/螢幕卡面實際輪播（白底在海報
+    載體上自然）；團體居家/正式橫圖同理。 */
+ {wide:1,src:"assets/promo/astra-four-home.jpg",who:"astra",tier:1},
+ {wide:1,src:"assets/promo/astra-four-home2.jpg",who:"astra",tier:1},
+ {wide:1,src:"assets/promo/astra-four-formal.jpg",who:"astra",tier:1},
+ {src:"assets/promo/astra-three-home.png",who:"astra",tier:1},
+ {src:"assets/standee/lujin-daily-floral-candidate.jpg",who:"astra",tier:1},
+ {src:"assets/standee/lujin-daily-floral-candidate-b.jpg",who:"astra",tier:1},
+ {src:"assets/standee/lujin-full-formal-candidate.jpg",who:"astra",tier:1},
+ {src:"assets/standee/baiyuche-daily-purple-candidate.jpg",who:"astra",tier:1},
+ {src:"assets/standee/baiyuche-daily-white-candidate.jpg",who:"astra",tier:1},
+ {src:"assets/standee/baiyuche-full-formal.jpg",who:"astra",tier:1},
+ {src:"assets/standee/baiyuche-full-formal-candidate2.jpg",who:"astra",tier:1},
+ {src:"assets/standee/xiayaoan-daily-yellow-candidate.jpg",who:"astra",tier:1},
+ {src:"assets/standee/xiayaoan-full-home-b.png",who:"astra",tier:1},
+ {src:"assets/standee/shenluheng-full-home-candidate.jpg",who:"astra",tier:1},
+ {src:"assets/promo/astra-xiayaoan-alt.jpg",who:"astra",tier:1},
+ {wide:1,src:"assets/promo/astra-album.jpg",who:"astra",tier:2},
  {wide:1,src:"assets/promo/aquila-chibi.jpg",who:"other",tier:0},{wide:1,src:"assets/promo/delphinus-chibi.jpg",who:"other",tier:0},
  {src:"assets/promo/chengmanyin.jpg",who:"other",tier:0},{src:"assets/promo/gaolijiu-1.jpg",who:"other",tier:0},
  {src:"assets/promo/gaolijiu-2.jpg",who:"other",tier:0},{src:"assets/promo/huangfulianang.jpg",who:"other",tier:0},
