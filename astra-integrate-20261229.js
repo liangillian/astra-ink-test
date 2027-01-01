@@ -370,7 +370,33 @@
     ".mh-icon-btn,.mh-shop-entry,.mh-capsule{position:relative}",
     ".mh-icon-btn::after,.mh-shop-entry::after{content:'';position:absolute;inset:-2px -10px}",
     ".mh-capsule::after{content:'';position:absolute;inset:-2px 0}",
-    ".ai-orbit.open .ai-node::after{content:'';position:absolute;inset:-4px}"
+    ".ai-orbit.open .ai-node::after{content:'';position:absolute;inset:-4px}",
+    /* 20270101aa 三版一致徹查：刪蓮沒說要的舊入口八按鈕與舊紫面板，
+       舊紫改黑銀，桌面加寬（根容器 max-w-3xl 鎖 768、sheet 鎖 430）。 */
+    ".aef-bar{display:none!important}",
+    "#amg-panel,#amg-card{display:none!important}",
+    "body main button,body .ly-sheet button,body #astra-chat button{background-image:linear-gradient(180deg,#1b233c,#0d1120)!important;border-color:rgba(220,224,238,.38)!important;color:#eef0ff!important}",
+    "body .ly-sheet,body .pg-collect{background-color:#0b0e17!important}",
+    "body main [class*='rounded-']{border-color:rgba(220,224,238,.22)!important}",
+    "@media (min-width:1024px){body>div>div.h-dvh{max-width:none!important;width:calc(100vw - 5.5rem)!important;margin-left:5.5rem!important;margin-right:0!important}",
+    "body .ly-sheet-wrap>.ly-sheet{width:min(1080px,calc(100vw - 11rem))!important;max-width:min(1080px,calc(100vw - 11rem))!important;margin-left:auto!important;margin-right:auto!important}",
+    "body #astra-chat .ac-wrap{width:min(1080px,calc(100vw - 11rem))!important;max-width:min(1080px,calc(100vw - 11rem))!important;margin-left:auto!important;margin-right:auto!important}",
+    "body #astra-settings.open{width:min(640px,90vw)!important;max-width:min(640px,90vw)!important}",
+    "body #astra-main-home .mh-scroll,body #astra-main-home .mh-content{max-width:1200px!important;margin-left:auto!important;margin-right:auto!important}}",
+    /* 工作證：素材上直接填字，不上下重複 */
+    ".ob-badge .aa-idcard{position:relative;width:100%;aspect-ratio:1104/612}",
+    ".ob-badge .aa-idcard img{width:100%;height:100%;object-fit:contain;display:block}",
+    ".ob-badge .aa-idcard .aa-f{position:absolute;left:41%;color:#232946;font-weight:700;letter-spacing:.06em;white-space:nowrap}",
+    ".ob-badge .aa-idcard .aa-name{top:43%;font-size:clamp(15px,4.5vw,22px)}",
+    ".ob-badge .aa-idcard .aa-title{top:58%;font-size:clamp(12px,3.6vw,17px)}",
+    ".ob-badge .aa-idcard .aa-proj{top:73%;font-size:clamp(11px,3.2vw,15px)}",
+    ".ob-badge .aa-idcard .aa-photo{position:absolute;left:11%;top:27%;width:22%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;color:#8a6d3b;font-size:clamp(22px,7vw,40px)}",
+    ":root{--bg:#0b0e17!important}",
+    "body main{background-color:#0b0e17!important;background-image:linear-gradient(180deg,#101527,#0b0e17)!important}",
+    "@media (min-width:1024px){html body div.ly-sheet-wrap.open>div.ly-sheet:not(#astra-main-home):not(#astra-chat):not(#astra-ach-card):not(#astra-onboard):not(#astra-staff-guide):not(#astra-chapter-done):not(#astra-badge-modal):not(#astra-report-modal):not(#astra-lock-modal):not(#astra-settings){width:min(1080px,calc(100vw - 11rem))!important;max-width:min(1080px,calc(100vw - 11rem))!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important}",
+    "html body #astra-chat#astra-chat#astra-chat div.ac-wrap.ac-listview:not(#astra-main-home):not(#astra-chat):not(#astra-ach-card):not(#astra-onboard):not(#astra-staff-guide):not(#astra-chapter-done):not(#astra-badge-modal):not(#astra-report-modal):not(#astra-lock-modal):not(#astra-settings){width:min(1080px,calc(100vw - 11rem))!important;max-width:min(1080px,calc(100vw - 11rem))!important;margin-left:auto!important;margin-right:auto!important}",
+    "body .ac-list{width:100%!important;max-width:none!important}}"
+
   ].join("\n");
   var style = document.createElement("style");
   style.id = "astra-integrate-20261229";
@@ -981,4 +1007,32 @@
   document.addEventListener("visibilitychange", schedule);
   setInterval(refreshBar, 2000);
   apply();
+
+  /* 20270101aa：刪舊入口節點＋工作證素材填字（呈現層 only） */
+  function aaCleanup() {
+    document.querySelectorAll(".aef-bar,#amg-panel").forEach(function (e) { e.remove(); });
+    if (window.innerWidth >= 1024) document.querySelectorAll(".ac-wrap").forEach(function (e) {
+      e.style.setProperty("width", "min(1080px,calc(100vw - 11rem))", "important");
+      e.style.setProperty("max-width", "min(1080px,calc(100vw - 11rem))", "important");
+      e.style.setProperty("margin-left", "auto", "important");
+      e.style.setProperty("margin-right", "auto", "important");
+      e.style.setProperty("flex", "1 1 auto", "important");
+    });
+    var badge = document.querySelector("#astra-settings .ob-badge");
+    if (badge && !badge.querySelector(".aa-idcard")) {
+      var txt = badge.textContent || "";
+      var name = (txt.match(/姓名：([^\s職]+)/) || [])[1] || "";
+      var card = document.createElement("div");
+      card.className = "aa-idcard";
+      card.innerHTML = '<img src="assets/ui/ui-manager-id-card.png" alt="經紀人工作證">' +
+        '<span class="aa-photo">✦</span>' +
+        '<span class="aa-f aa-name"></span><span class="aa-f aa-title">經紀人</span>' +
+        '<span class="aa-f aa-proj">ASTRA:INK</span>';
+      card.querySelector(".aa-name").textContent = name;
+      badge.innerHTML = "";
+      badge.appendChild(card);
+    }
+  }
+  new MutationObserver(aaCleanup).observe(document.body, { childList: true, subtree: true });
+  aaCleanup();
 })();
