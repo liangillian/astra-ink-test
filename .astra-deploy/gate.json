@@ -7,13 +7,13 @@
   "recovery_baseline": {
     "version": "20261227q",
     "sequence": 2026122717,
-    "status": "deployed-functionally-checked-design-superseded",
-    "note": "Operational recovery baseline only; not a final accepted release."
+    "status": "deployed-functionally-checked",
+    "note": "Operational recovery baseline only; not accepted or promoted."
   },
-  "allowed_candidate_id": null,
-  "allowed_sequence": null,
-  "allowed_zip_sha256": null,
-  "allowed_manifest_digest": null,
+  "allowed_candidate_id": "20261229ad",
+  "allowed_sequence": 2026122930,
+  "allowed_zip_sha256": "c26ab01138d4faa1543aed30e1ac52bf5f405aded8c4c804c61ae712e5fc0cb4",
+  "allowed_manifest_digest": "2249af41529e91896e81e6f64ddab4671f935119bb4ac2596135f943ed5f040c",
   "allowed_recovery_id": null,
   "allowed_recovery_zip_sha256": null,
   "allowed_recovery_manifest_digest": null
