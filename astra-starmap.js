@@ -232,6 +232,10 @@
       : st === "done" ? "這一章已經讀完，可以隨時回來重看。"
       : "沿著星軌繼續他們的故事。";
     var go = sheetEl.querySelector(".asm-s-b");
+    /* 全域 lockify 曾把 disabled 鎖定鈕轉成 .astra-locked 並攔截點擊，
+       切換章節時必須清殘留，否則繼續/重新閱讀被誤擋（時序 bug） */
+    go.classList.remove("astra-locked");
+    go.removeAttribute("aria-disabled");
     go.disabled = locked;
     go.textContent = st === "done" ? "重新閱讀"
       : locked ? "尚未解鎖" : "繼續閱讀";
@@ -317,16 +321,16 @@
       "#astra-starmap .asm-map::after{content:'';position:absolute;inset:0;",
       "background:linear-gradient(180deg,rgba(13,6,32,.12),rgba(13,6,32,.28));",
       "pointer-events:none}",
-      "#astra-starmap header{position:absolute;top:0;z-index:8;box-sizing:border-box;",
+      "#astra-starmap .asm-head{position:absolute;top:0;z-index:8;box-sizing:border-box;",
       /* 全域 main,header 桌面 width:100%!important/max-width 90rem 不得撐開星圖標題 */
       "left:50%;width:var(--asm-col,390px)!important;max-width:var(--asm-col,390px)!important;",
       "margin:0!important;transform:translateX(-50%);",
       "padding:calc(54px + env(safe-area-inset-top)) 22px 96px;",
       "background:linear-gradient(180deg,rgba(10,4,28,.70) 0%,rgba(10,4,28,.38) 42%,rgba(10,4,28,.12) 72%,transparent 100%);",
       "pointer-events:none}",
-      "#astra-starmap header small{letter-spacing:.35em;color:#d8b978;font-size:10px}",
-      "#astra-starmap header h1{font-size:25px;margin:5px 0 0}",
-      "#astra-starmap header p{color:#cbb8ea;font-size:12px;margin:4px 0 0}",
+      "#astra-starmap .asm-head small{letter-spacing:.35em;color:#d8b978;font-size:10px}",
+      "#astra-starmap .asm-head h1{font-size:25px;margin:5px 0 0}",
+      "#astra-starmap .asm-head p{color:#cbb8ea;font-size:12px;margin:4px 0 0}",
       "#astra-starmap .asm-back{position:absolute;z-index:9;pointer-events:auto;",
       "top:calc(52px + env(safe-area-inset-top));width:44px;height:44px;",
       "right:calc(50% - var(--asm-col,390px)/2 + 16px);padding:0;",
@@ -488,8 +492,8 @@
       "#astra-starmap .asm-s-b:active{transform:scale(.97)}",
       "#astra-starmap .asm-s-b:disabled{color:#b8a9cc!important;filter:grayscale(.6) brightness(.8);cursor:default;animation:none}",
       "#astra-starmap .asm-s-b:disabled::before{opacity:.55}",
-      "@media (min-width:1024px){#astra-starmap header h1{font-size:30px}",
-      "#astra-starmap header p{font-size:13px}#astra-starmap .asm-s-t{font-size:20px}}",
+      "@media (min-width:1024px){#astra-starmap .asm-head h1{font-size:30px}",
+      "#astra-starmap .asm-head p{font-size:13px}#astra-starmap .asm-s-t{font-size:20px}}",
       "@media (prefers-reduced-motion:reduce){",
       "#astra-starmap .asm-node.current::before,#astra-starmap .asm-badge,",
       "#astra-starmap .asm-locate,#astra-starmap .asm-orbit,#astra-starmap .asm-dust i,",
@@ -505,8 +509,8 @@
       '<div class="asm-scroll"><div class="asm-wrap"><div class="asm-map">' +
       '<svg width="390" height="3850" viewBox="0 0 390 3850"></svg>' +
       "</div></div></div>" +
-      "<header><small>ASTRA:INK · FIRST ORBIT</small><h1>星圖</h1>" +
-      "<p>沿著星軌，走向他們的故事</p></header>" +
+      "<div class=\"asm-head\"><small>ASTRA:INK · FIRST ORBIT</small><h1>星圖</h1>" +
+      "<p>沿著星軌，走向他們的故事</p></div>" +
       '<button type="button" class="asm-back" aria-label="返回">✕</button>' +
       '<button type="button" class="asm-locate" aria-label="返回目前進度">' +
       '<img src="' + A + 'current-progress-icon-transparent.gif" alt="目前進度定位圖示">' +

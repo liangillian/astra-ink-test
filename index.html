@@ -22771,7 +22771,7 @@ function poolNote(){
 
 /* 鎖頭分階段引導 */
 function lockify(){
-  document.querySelectorAll("button[disabled]").forEach(function(b){
+  document.querySelectorAll("button[disabled]:not(#astra-starmap .asm-s-b)").forEach(function(b){
     var tx=(b.textContent||"")+(b.getAttribute("aria-label")||"");
     if(!/未解鎖|先讀序章|🔒|鎖/.test(tx))return;
     if(b.classList.contains("astra-locked"))return;
@@ -25288,7 +25288,7 @@ setTimeout(sync,300);setTimeout(sync,1200);setInterval(sync,1500);
 window.__astraEntryFixJ={sync:sync};
 })();
 </script>
-<script src="astra-auditfix.js?v=20261229y"></script>
+<script src="astra-auditfix.js?v=20270101ay"></script>
 <script src="astra-art-assets.js?v=20261227t"></script>
 <script src="astra-annual-events.js?v=20261227t"></script>
 <script src="astra-deptops.js?v=20261227t"></script>
@@ -25342,6 +25342,6 @@ form[aria-label="玩家名字與經紀人藝名設定"] button[type="submit"]{po
 #astra-staff-guide{position:fixed!important;inset:0!important;width:100dvw!important;height:100dvh!important}
 html,body{margin:0!important;padding:0!important;background:#07040f!important}
 </style>
-<script src="astra-ui-kit.js?v=20270101au"></script><script src="astra-starmap.js?v=20270101aw"></script><script src="astra-integrate-20261229.js?v=20270101aj"></script>
+<script src="astra-ui-kit.js?v=20270101ay"></script><script src="astra-starmap.js?v=20270101ay"></script><script src="astra-integrate-20261229.js?v=20270101aj"></script>
 </body>
 </html>

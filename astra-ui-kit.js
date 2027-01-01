@@ -64,7 +64,7 @@ var css=[
 var s=document.createElement("style");s.id="astra-ui-kit";s.textContent=css;document.head.appendChild(s);
 
 /* 全遊戲通用自動套用：依文字/aria 分類，特殊定案頁排除 */
-var EXCLUDE="#astra-starmap,#astra-collect-orbit,nav[aria-label='主要分頁'],.film,.memory-film,#story-player,.rest-room,#loading,.astra-loading";
+var EXCLUDE="#astra-lock-modal,#astra-starmap,#astra-collect-orbit,nav[aria-label='主要分頁'],.film,.memory-film,#story-player,.rest-room,#loading,.astra-loading";
 function classify(el){
  if(el.dataset.auiDone||el.closest(EXCLUDE))return;
  var t=(el.textContent||"").replace(/\s+/g,"").trim();
@@ -86,6 +86,6 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 var pend=false;
 new MutationObserver(function(){if(pend)return;pend=true;setTimeout(function(){pend=false;scan();},300);})
  .observe(document.documentElement,{childList:true,subtree:true});
-window.AstraUI={version:"20270101at",assets:A,
+window.AstraUI={version:"20270101ay",assets:A,
  primary:function(t,cls){return '<button type="button" class="aui-btn aui-primary aui-breathe '+(cls||"")+'">'+t+"</button>";}};
 })();

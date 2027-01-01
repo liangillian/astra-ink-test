@@ -70,7 +70,7 @@ css.textContent=[
 "#astra-lock-modal .alm-row{display:flex;gap:.6rem}",
 "#astra-lock-modal button{flex:1;padding:.8rem .6rem;border-radius:999px;font:inherit;font-weight:900;cursor:pointer}",
 "#astra-lock-modal .alm-go{border:0;background:linear-gradient(120deg,#e9dcc0,#c9a86a);color:#241a05}",
-"#astra-lock-modal .alm-close{background:transparent;border:1px solid rgba(214,209,232,.55);color:#f4f1ff}",
+"#astra-lock-modal .alm-close{background:rgba(246,227,180,.16)!important;border:1px solid rgba(246,227,180,.85)!important;color:#fff6e3!important}",
 /* ---- 2026-12-19 版面修復A(b)：故事頁右緣截切 ----
    story-new 的 main 是 content-box：max-width:760px+padding 48px，
    視窗 768-807px 時總寬 808px 超出右緣，導覽與繼續閱讀列被切。
