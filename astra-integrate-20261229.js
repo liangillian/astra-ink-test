@@ -616,6 +616,50 @@
       if (tn.nodeValue.indexOf("無聲推理") >= 0)
         tn.nodeValue = tn.nodeValue.replace(/無聲推理/g, "找線索");
     }
+    /* 已刪小遊戲卡整張不呈現（2027-01-01 lane B：自由小遊戲/任務清單
+       的 article 卡標題不是按鈕，舊邏輯只藏按鈕、卡還在；資料不動） */
+    document.querySelectorAll("main article").forEach(function (card) {
+      var t = card.textContent || "";
+      if (t.length > 300) return;
+      if (!/開始任務|一起玩|開始玩|故事裡會遇見|目標\s*\d+\s*分/.test(t)) return;
+      if (/跑酷追趕|做應援物|收集應援物|卡牌連連看|閃耀造型室|方舟咖啡館|方舟音樂工坊|宿舍麻將|團綜咖啡挑戰/.test(t))
+        card.classList.add("astra-hidden-entry");
+    });
+    /* 攝影棚照片進相簿（2027-01-01 lane B：照片存 studioPhotos 但
+       相簿只呈上場景圖鑑、玩家找不到自己拍的；呈現層補列，存檔不動） */
+    var albumOn = [].slice.call(document.querySelectorAll("button.on"))
+      .some(function (b) { return b.textContent.trim() === "相簿"; });
+    if (albumOn) {
+      var sheet = document.querySelector(".ly-sheet.pg-collect");
+      var sec = sheet && [].slice.call(sheet.querySelectorAll(":scope > section"))
+        .filter(function (x) { return x.querySelector("figure"); })[0];
+      if (sec) {
+        var photos = [];
+        try {
+          var store = JSON.parse(localStorage.getItem("astra-member-games-v1") || "{}");
+          photos = store.studioPhotos || [];
+        } catch (e) {}
+        var sig = photos.map(function (p) { return p.id; }).join(",");
+        var box = sec.querySelector("#ai-studio-photos");
+        if (!box) {
+          box = document.createElement("div");
+          box.id = "ai-studio-photos";
+          sec.insertBefore(box, sec.firstChild);
+        }
+        if (box.dataset.sig !== sig) {
+          box.dataset.sig = sig;
+          box.innerHTML = "<h3 style='margin:.2rem 0 .5rem'>攝影棚照片（" +
+            photos.length + "）</h3>" + (photos.length
+            ? photos.slice().reverse().map(function (p) {
+                return "<p style='margin:.25rem 0'>" +
+                  [p.subjectName, p.theme, p.bg, p.light, p.outfit, p.face]
+                    .filter(Boolean).join("・") +
+                  "・" + (p.score || 0) + " 分・" + (p.date || "") + "</p>";
+              }).join("")
+            : "<p>還沒有拍過。去探索的小遊戲・方舟攝影棚拍一張。</p>");
+        }
+      }
+    }
     /* 每日任務列指向已刪跑酷：整列不呈現（任務資料不動） */
     document.querySelectorAll("article,li,div[class*='rounded-3xl']").forEach(function (row) {
         if (!row.querySelector("button")) return;

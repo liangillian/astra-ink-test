@@ -11,7 +11,20 @@
    再進原 story-new 閱讀頁；不改劇情、存檔、解鎖、其他頁。
    進度只讀正式存檔（AstraStoryProgress.legacyView，
    備援 astra-storynew-progress-v1），不建第二套。
-   封存入口（先前的篇章）不攔截，維持原行為。 */
+   封存入口（先前的篇章）不攔截，維持原行為。
+   20270101 lane A：全域 dialog 規則（max-width:min(92vw,430px)＋
+   margin/max-height/border）把星圖壓成左側 430 窄欄（390 僅 359），
+   qa3 又誤判章節閱讀加「離開章節」膠囊壓住 ✕。星圖改全屏豁免；
+   桌面/平板等比加寬欄寬（≥1024→720、640–1023→600、手機 390），
+   構圖/章名/徽章同比例放大不拉伸，欄外背景 cover 裁切不變形；
+   header/✕/資訊卡/定位 GIF 對齊欄寬置中，徽章與 GIF 呼吸連動不變。
+   20270101 starmap-fix（蓮指不對勁）：星球方形深底框根因是全域
+   img{background:linear-gradient(...)}＋button 漸層底墊在透明 PNG
+   後（素材四角 alpha=0），星圖內 img/node/locate 一律透明底覆寫；
+   素材另做低 alpha 霧邊清理、裝飾 webp 重建 alpha。徽章由壓星球
+   上緣改到星球上方 8px（98x37 定案尺寸不變）；章名標籤寬度依節點
+   x/欄寬逐顆計算、間距 14px、長章名縮字，全 17 節點不壓星球不溢欄；
+   root 全屏不透明底（星圖背景 cover＋#0d0620）遮住底層畫面。 */
 (function () {
   "use strict";
   if (window.__astraStarmap20261229w) return;
@@ -87,10 +100,15 @@
   }
   function layout() {
     if (!scrollEl) return;
-    scale = Math.min(scrollEl.clientWidth, MAP_W) / MAP_W;
+    /* 等比加寬：欄寬隨裝置放大，星球/章名/徽章同比例（不拉伸）；
+       941px 寬背景原圖在 720 欄內仍為縮小呈現，不糊不變形。 */
+    var vw = scrollEl.clientWidth;
+    var cap = vw >= 1024 ? 720 : vw >= 640 ? 600 : MAP_W;
+    scale = Math.min(vw, cap) / MAP_W;
     mapEl.style.transform = "scale(" + scale + ")";
     wrapEl.style.width = (MAP_W * scale) + "px";
     wrapEl.style.height = (MAP_H * scale) + "px";
+    root.style.setProperty("--asm-col", (MAP_W * scale) + "px");
   }
   function render() {
     derive(readProgress());
@@ -140,12 +158,20 @@
       b.dataset.id = n.id;
       b.style.cssText = "left:" + n.x + "px;top:" + n.y + "px;width:" + n.size + "px";
       b.setAttribute("aria-label", n.k + " " + title);
+      /* 章名寬度依節點位置逐顆算：標籤與星球間距 14px、距欄緣 10px，
+         不壓星球、不溢出 390 欄；長章名（≥8 字）縮字避免折行壓鄰節點 */
+      var labCap = n.type === "small" ? 164 : 152;
+      var labAvail = n.side === "right"
+        ? MAP_W - 10 - (n.x + n.size / 2 + 14)
+        : (n.x - n.size / 2 - 14) - 10;
+      var labW = Math.max(72, Math.min(labCap, Math.floor(labAvail)));
       b.innerHTML =
         '<img src="' + A + n.a + '" alt="" style="transform:rotate(' + n.tilt + 'deg)">' +
         (n.id === currentId
           ? '<span class="asm-badge" aria-hidden="true"><img src="' + A +
             'current-progress-btn.png" alt=""></span>' : "") +
-        '<span class="asm-lab ' + n.side + '"><span class="asm-k">' + n.k +
+        '<span class="asm-lab ' + n.side + (title.length >= 8 ? " asm-long" : "") +
+        '" style="width:' + labW + 'px"><span class="asm-k">' + n.k +
         (locked ? " · 🔒" : "") + '</span><span class="asm-t">' + title +
         "</span></span>";
       b.addEventListener("click", function () { openSheet(n, st, b); });
@@ -216,21 +242,45 @@
     if (root) return;
     var style = document.createElement("style");
     style.textContent = [
-      "#astra-starmap{position:fixed;inset:0;z-index:2147481000;background:#0d0620;",
+      "#astra-starmap{position:fixed;inset:0;z-index:2147481000;",
+      "background:linear-gradient(180deg,rgba(13,6,32,.8),rgba(13,6,32,.9)),",
+      "url(" + A + "bg-01-purple-orbit-s.webp) center top/cover no-repeat #0d0620;",
       "color:#f3e9ff;font-family:'PingFang TC','Microsoft JhengHei',sans-serif;",
       "display:none}",
       "#astra-starmap.open{display:block}",
+      /* 全域 dialog 規則（[role=dialog]＋8 個 :not(#id)，max-width:430px/
+         max-height/margin/border/radius）不得壓星圖：重複 ID 提高權重豁免，
+         星圖恆全屏（同封面 modal/鎖定彈窗修法）。 */
+      "html body #astra-starmap#astra-starmap#astra-starmap#astra-starmap#astra-starmap#astra-starmap#astra-starmap#astra-starmap#astra-starmap#astra-starmap{",
+      "position:fixed!important;inset:0!important;width:auto!important;height:auto!important;",
+      "max-width:none!important;max-height:none!important;margin:0!important;",
+      "border:0!important;border-radius:0!important;box-shadow:none!important;",
+      /* root 全屏不透明：星圖背景 cover＋暗色實底，底層畫面不露出
+         （登記頁/BGM 全域 chrome 在其上，屬既有行為不在此列） */
+      "background-color:#0d0620!important;isolation:isolate;overflow:hidden!important}",
+      /* 全域 img/button 漸層底不得墊在透明星球/裝飾/徽章/GIF 後成方框 */
+      "#astra-starmap .asm-node,#astra-starmap .asm-node>img,",
+      "#astra-starmap .asm-decor,#astra-starmap .asm-badge img,",
+      "#astra-starmap .asm-locate,#astra-starmap .asm-locate img{",
+      "background:none!important;background-color:transparent!important;",
+      "box-shadow:none!important}",
+      /* qa3 舊版誤加的離開膠囊在星圖內不呈現（星圖自有 ✕ 返回） */
+      "#astra-starmap .qa3-leave{display:none!important}",
       "#astra-starmap .asm-scroll{position:absolute;inset:0;overflow-y:auto;",
       "scrollbar-width:none;overscroll-behavior:contain}",
       "#astra-starmap .asm-scroll::-webkit-scrollbar{display:none}",
-      "#astra-starmap .asm-wrap{position:relative;margin:0 auto}",
+      "#astra-starmap .asm-wrap{position:relative;margin:0 auto;",
+      "box-shadow:0 0 90px rgba(5,2,18,.65)}",
       "#astra-starmap .asm-map{position:absolute;left:0;top:0;width:390px;height:3850px;",
       "transform-origin:top left;background:url(" + A + "bg-01-purple-orbit-s.webp)",
       "center top/390px auto repeat-y}",
       "#astra-starmap .asm-map::after{content:'';position:absolute;inset:0;",
       "background:linear-gradient(180deg,rgba(13,6,32,.25),rgba(13,6,32,.45));",
       "pointer-events:none}",
-      "#astra-starmap header{position:absolute;top:0;left:0;right:0;z-index:8;",
+      "#astra-starmap header{position:absolute;top:0;z-index:8;box-sizing:border-box;",
+      /* 全域 main,header 桌面 width:100%!important/max-width 90rem 不得撐開星圖標題 */
+      "left:50%;width:var(--asm-col,390px)!important;max-width:var(--asm-col,390px)!important;",
+      "margin:0!important;transform:translateX(-50%);",
       "padding:calc(54px + env(safe-area-inset-top)) 22px 34px;",
       "background:linear-gradient(180deg,rgba(10,4,28,.92),transparent);",
       "pointer-events:none}",
@@ -238,7 +288,8 @@
       "#astra-starmap header h1{font-size:25px;margin:5px 0 0}",
       "#astra-starmap header p{color:#cbb8ea;font-size:12px;margin:4px 0 0}",
       "#astra-starmap .asm-back{position:absolute;z-index:9;pointer-events:auto;",
-      "top:calc(54px + env(safe-area-inset-top));right:16px;width:40px;height:40px;",
+      "top:calc(54px + env(safe-area-inset-top));width:40px;height:40px;",
+      "right:calc(50% - var(--asm-col,390px)/2 + 16px);",
       "border-radius:50%;border:1px solid rgba(216,185,120,.6);cursor:pointer;",
       "background:rgba(20,11,48,.85);color:#ffe9b8;font-size:18px}",
       "#astra-starmap svg{position:absolute;inset:0;z-index:1}",
@@ -256,8 +307,9 @@
       "#astra-starmap .asm-node.big .asm-t{font-size:18px}",
       "#astra-starmap .asm-node.small .asm-lab{width:164px}",
       "#astra-starmap .asm-node.small .asm-t{font-size:14px;font-weight:500;color:#efe4ff}",
-      "#astra-starmap .asm-lab.right{left:calc(100% + 10px)}",
-      "#astra-starmap .asm-lab.left{right:calc(100% + 10px);text-align:right}",
+      "#astra-starmap .asm-lab.right{left:calc(100% + 14px)}",
+      "#astra-starmap .asm-lab.left{right:calc(100% + 14px);text-align:right}",
+      "#astra-starmap .asm-node.big .asm-lab.asm-long .asm-t{font-size:15.5px}",
       "#astra-starmap .asm-node.done .asm-k::after{content:' · 已完成';color:#b7f0c8}",
       "#astra-starmap .asm-node.locked>img{filter:grayscale(.5) brightness(.55)}",
       "#astra-starmap .asm-node.locked .asm-t{color:#a99ac9}",
@@ -268,7 +320,8 @@
       "animation:asm-breathe 2.6s ease-in-out infinite}",
       "@keyframes asm-breathe{0%,100%{opacity:.55;transform:translate(-50%,-50%) scale(.94)}",
       "50%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}}",
-      "#astra-starmap .asm-badge{position:absolute;left:50%;bottom:calc(100% - 11px);",
+      /* 徽章在目前星球上方（不壓星球本體/章名），98x37 定案尺寸不變 */
+      "#astra-starmap .asm-badge{position:absolute;left:50%;bottom:calc(100% + 8px);",
       "width:98px;height:37px;transform:translateX(-50%);pointer-events:none;z-index:4;",
       "animation:asm-badge 2.6s ease-in-out infinite}",
       "#astra-starmap .asm-badge img{display:block;width:98px;height:37px;object-fit:contain}",
@@ -276,7 +329,8 @@
       "transform:translateX(-50%) translateY(0)}",
       "50%{filter:drop-shadow(0 2px 16px rgba(232,200,126,.8));",
       "transform:translateX(-50%) translateY(-3px)}}",
-      "#astra-starmap .asm-locate{position:absolute;right:14px;z-index:9;width:50px;height:50px;",
+      "#astra-starmap .asm-locate{position:absolute;z-index:9;width:50px;height:50px;",
+      "right:calc(50% - var(--asm-col,390px)/2 + 14px);",
       "bottom:calc(24px + env(safe-area-inset-bottom));padding:0;border:0;background:none;",
       "cursor:pointer;line-height:0;transition:transform .2s;",
       "animation:asm-sync 2.6s ease-in-out infinite}",
@@ -287,12 +341,13 @@
       "50%{filter:drop-shadow(0 4px 18px rgba(232,200,126,.65))}}",
       "@keyframes asm-sync-away{0%,100%{filter:drop-shadow(0 4px 14px rgba(232,200,126,.45))}",
       "50%{filter:drop-shadow(0 4px 24px rgba(255,233,184,.95))}}",
-      "#astra-starmap .asm-sheet{position:absolute;left:16px;right:16px;z-index:10;",
+      "#astra-starmap .asm-sheet{position:absolute;left:50%;z-index:10;box-sizing:border-box;",
+      "width:min(calc(var(--asm-col,390px) - 32px),560px);",
       "bottom:calc(86px + env(safe-area-inset-bottom));background:rgba(20,11,48,.92);",
       "border:1px solid rgba(216,185,120,.6);border-radius:20px;padding:15px 18px;",
-      "backdrop-filter:blur(10px);transform:translateY(140%);transition:transform .4s;",
+      "backdrop-filter:blur(10px);transform:translate(-50%,140%);transition:transform .4s;",
       "visibility:hidden}",
-      "#astra-starmap .asm-sheet.open{transform:none;visibility:visible}",
+      "#astra-starmap .asm-sheet.open{transform:translate(-50%,0);visibility:visible}",
       "#astra-starmap .asm-s-k{color:#d8b978;letter-spacing:.22em;font-size:10px}",
       "#astra-starmap .asm-s-t{font-size:18px;margin:5px 0;line-height:1.4}",
       "#astra-starmap .asm-s-p{color:#cbb8ea;font-size:13px;line-height:1.6;margin:0}",
@@ -300,6 +355,8 @@
       "border:1px solid #d8b978;background:linear-gradient(180deg,#3a2568,#241347);",
       "color:#ffe9b8;font-size:14px;cursor:pointer}",
       "#astra-starmap .asm-s-b:disabled{opacity:.45}",
+      "@media (min-width:1024px){#astra-starmap header h1{font-size:30px}",
+      "#astra-starmap header p{font-size:13px}#astra-starmap .asm-s-t{font-size:20px}}",
       "@media (prefers-reduced-motion:reduce){",
       "#astra-starmap .asm-node.current::before,#astra-starmap .asm-badge,",
       "#astra-starmap .asm-locate{animation:none}}"

@@ -119,10 +119,11 @@ function domFix(){
   var label=dlg.getAttribute('aria-label')||'';
   var isReading=/章|序章|故事|閱讀|FIRST ORBIT/.test(label)||/下一段|下一頁/.test(dlg.textContent||'');
   if(dlg.id==='astra-lock-modal')return; /* 鎖定彈窗只留知道了/去讀主線，不加離開章節 */
+  if(dlg.id==='astra-starmap')return; /* 章節星圖自有 ✕ 返回，非閱讀頁；原誤判加離開膠囊壓住 ✕ 並溢出欄外 */
   if(!isReading||dlg.querySelector('.qa3-leave'))return;
   if(/登記|設定|商城|抽卡|郵箱|信箱/.test(label))return;
   var b=document.createElement('button');b.className='qa3-leave';b.type='button';b.textContent='離開章節（進度已保留）';
-  b.style.cssText='position:absolute;top:44px;right:12px;z-index:80;padding:9px 14px;border-radius:999px;border:1px solid rgba(200,180,255,.7);background:rgba(24,16,52,.82);color:#f2ecff;font-weight:800;font-size:13px';
+  b.style.cssText='position:absolute;top:44px;right:12px;z-index:80;max-width:calc(100% - 24px);box-sizing:border-box;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:9px 14px;border-radius:999px;border:1px solid rgba(200,180,255,.7);background:rgba(24,16,52,.82);color:#f2ecff;font-weight:800;font-size:13px';
   if(getComputedStyle(dlg).position==='static')dlg.style.position='relative';
   b.onclick=function(){
     var back=[].slice.call(dlg.querySelectorAll('button')).find(function(x){return /返回故事目錄|返回目錄|關閉|離開/.test(x.textContent||'')&&x!==b});

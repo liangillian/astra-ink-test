@@ -16099,7 +16099,10 @@ function resultHtml(game,score,res,extra){
   }else{
     h+="<p>這局的分數記下來了。</p>";
   }
-  h+="<p>"+game.memberName+"：「"+esc(game.line)+"」</p>";
+  /* line 已含敘述/引號（星軌觀測 end）就原樣呈現，不再包一層名字：「…」 */
+  h+=/[「」]/.test(game.line||"")
+    ?"<p>"+esc(game.line)+"</p>"
+    :"<p>"+game.memberName+"：「"+esc(game.line)+"」</p>";
   if(extra)h+=extra;
   return h+"</div>";
 }
@@ -23588,7 +23591,9 @@ function fixMusicBtn(){
   document.querySelectorAll("button").forEach(function(b){
     var label=(b.getAttribute("aria-label")||"")+" "+(b.title||"");
     var txt=(b.textContent||"").trim();
-    if(!b.classList.contains("mh-entry") && /播放|暫停|背景音/.test(label) && txt.length===0){
+    /* 只補真正空的按鈕：有 svg/img 子節點的是 React 圖示鈕，寫 textContent
+       會毀掉 React 子節點，播放狀態重渲染時 removeChild 拋錯整頁崩（2027-01-01 lane B 實測） */
+    if(!b.classList.contains("mh-entry") && /播放|暫停|背景音/.test(label) && txt.length===0 && b.children.length===0){
       b.textContent=/暫停|pause/i.test(label)?"❚❚":"▶";
       b.style.color="#fff";b.style.fontSize="14px";b.style.lineHeight="1";
     }
@@ -24679,7 +24684,7 @@ document.addEventListener('DOMContentLoaded',fix);setTimeout(fix,600);setInterva
 <script src="astra-events.js?v=20261227t"></script>
 <script src="astra-ops.js?v=20261227t"></script>
 <script src="astra-entryfix.js?v=20261227t"></script><script src="astra-story-progress.js?v=20261227t"></script><script src="astra-bigpush.js?v=20261227t"></script>
-<script src="astra-qa3.js?v=20261229y"></script><script src="astra-playable.js?v=20261227t"></script>
+<script src="astra-qa3.js?v=20270101aj"></script><script src="astra-playable.js?v=20261227t"></script>
 <script src="astra-gap456.js?v=20261227t"></script>
 <script src="astra-storynew-flow.js?v=20261227t"></script>
 <!-- ===== ASTRA:INK UI 融合層 2026-12-18（B 現代時尚星空舞台乙女 × A 精品墨軌）=====
@@ -25337,6 +25342,6 @@ form[aria-label="玩家名字與經紀人藝名設定"] button[type="submit"]{po
 #astra-staff-guide{position:fixed!important;inset:0!important;width:100dvw!important;height:100dvh!important}
 html,body{margin:0!important;padding:0!important;background:#07040f!important}
 </style>
-<script src="astra-starmap.js?v=20270101ai"></script><script src="astra-integrate-20261229.js?v=20270101ai"></script>
+<script src="astra-starmap.js?v=20270101aj"></script><script src="astra-integrate-20261229.js?v=20270101aj"></script>
 </body>
 </html>
