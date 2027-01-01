@@ -1,4 +1,4 @@
-/* 聊天圓形頭像：由既有核准圖裁切（2026-12-28），原檔保留。白小栞由舞台2自裁圓形（standee lane）；2027-01-01 蓮補齊桐天朗私人版、方以諾、陳默、陳柏哲、高翔（256×256 圓裁）；真缺剩沈蘭、蘇美琴。 */
+/* 聊天圓形頭像：由既有核准圖裁切（2026-12-28），原檔保留。白小栞由舞台2自裁圓形（standee lane）；2027-01-01 蓮補齊桐天朗私人版、方以諾、陳默、陳柏哲、高翔（256×256 圓裁）；沈蘭、蘇美琴由既有 avatar-delphinus4/5（512）裁 256 圓形補齊（2027-01-01 recheck43）。 */
 window.ASTRA_CHAT_AVATARS={
   viren:'assets/avatar/avatar-lujin.png',
   silas:'assets/avatar/avatar-baiyuche.png',
@@ -21,6 +21,8 @@ window.ASTRA_CHAT_AVATARS={
   delphinus1:'assets/avatar/avatar-jiangling.png',
   delphinus2:'assets/avatar/avatar-linxiasheng.png',
   delphinus3:'assets/avatar/avatar-baixiaoshan.png',
+  delphinus4:'assets/avatar/avatar-shenlan.png',
+  delphinus5:'assets/avatar/avatar-sumeiqin.png',
   stylist:'assets/avatar/avatar-tangxiaokui.png',
   makeup:'assets/avatar/avatar-mimi.png',
   photographer:'assets/avatar/avatar-aguang.png',
@@ -32,4 +34,4 @@ window.ASTRA_CHAT_AVATARS={
   chenbaizhe:'assets/avatar/avatar-chenbaizhe.png',
   gaoxiang:'assets/avatar/avatar-gaoxiang.png'
 };
-window.ASTRA_CHAT_AVATAR_MISSING=['shenlan','sumeiqin'];
+window.ASTRA_CHAT_AVATAR_MISSING=[];

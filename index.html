@@ -772,7 +772,7 @@ return{prefs:prefs,setPrefs:setPrefs,split:split,segments:segments,asideKind:asi
       if(onBrighten)onBrighten();
     };
     </script>
-    <script src="astra-main-bundle.js?v=20261227t"></script>
+    <script src="astra-main-bundle.js?v=20270101bb"></script>
 <style>
       /* 電腦鍵盤操作：提示與按鍵徽章只在有滑鼠/觸控板的裝置顯示，手機畫面不變 */
       #kb-hint, #kb-panel { display: none; }
@@ -1318,82 +1318,82 @@ var currentPlayerKey=playerKey();
 function storeKey(){return "astra-private-chat-v1:"+currentPlayerKey;}
 
 var PEOPLE={
-  viren:{name:"陸燼",role:"主唱",accent:"#ff6a2a",img:"https://liangillian.github.io/astra-ink-game/assets/lujin/viren-main-crdmb4cf.jpg",
-    expr:{"開心":"https://liangillian.github.io/astra-ink-game/assets/lujin/viren-expr-happy-xrsvaz85.jpg","害羞":"https://liangillian.github.io/astra-ink-game/assets/lujin/viren-expr-shy-02bbrj2r.jpg","疲倦":"https://liangillian.github.io/astra-ink-game/assets/lujin/viren-expr-tired-y9f2dqz6.jpg","不爽":"https://liangillian.github.io/astra-ink-game/assets/lujin/viren-expr-angry-gc88nac4.jpg"}},
-  silas:{name:"白予澈",role:"隊長・製作人",accent:"#c4a7ff",img:"https://liangillian.github.io/astra-ink-game/assets/baiyuche/silas-main-mwdaab3k.jpg",
-    expr:{"開心":"https://liangillian.github.io/astra-ink-game/assets/baiyuche/silas-expr-happy-nz203n3r.jpg","害羞":"https://liangillian.github.io/astra-ink-game/assets/baiyuche/silas-expr-shy-tdbg5eqa.jpg","疲倦":"https://liangillian.github.io/astra-ink-game/assets/baiyuche/silas-expr-tired-jsf6fcv0.jpg","不爽":"https://liangillian.github.io/astra-ink-game/assets/baiyuche/silas-expr-angry-6t4f9w9n.jpg"}},
-  nova:{name:"夏曜安",role:"主舞・門面",accent:"#f5c04e",img:"https://liangillian.github.io/astra-ink-game/assets/xiayaoan/nova-main-9sqs47n1.jpg",
-    expr:{"開心":"https://liangillian.github.io/astra-ink-game/assets/xiayaoan/nova-expr-happy-maf3sj1v.jpg","害羞":"https://liangillian.github.io/astra-ink-game/assets/xiayaoan/nova-expr-shy-p9b53bk6.jpg","疲倦":"https://liangillian.github.io/astra-ink-game/assets/xiayaoan/nova-expr-tired-fef5a8eb.jpg","不爽":"https://liangillian.github.io/astra-ink-game/assets/xiayaoan/nova-expr-angry-esb3ew69.jpg"}},
-  noir:{name:"沈律衡",role:"主 Rapper",accent:"#cbd5e1",img:"https://liangillian.github.io/astra-ink-game/assets/shenluheng/noir-main-6xfn8j4j.jpg",
-    expr:{"開心":"https://liangillian.github.io/astra-ink-game/assets/shenluheng/noir-expr-happy-a1xxmst6.jpg","害羞":"https://liangillian.github.io/astra-ink-game/assets/shenluheng/noir-expr-shy-eyt09910.jpg","疲倦":"https://liangillian.github.io/astra-ink-game/assets/shenluheng/noir-expr-tired-czgqekny.jpg","不爽":"https://liangillian.github.io/astra-ink-game/assets/shenluheng/noir-expr-angry-d5c0snfx.jpg"}},
+  viren:{name:"陸燼",role:"主唱",accent:"#ff6a2a",img:"assets/avatar/avatar-lujin.png",
+    expr:{"開心":"assets/standee/lujin-happy.webp","害羞":"assets/standee/lujin-shy.webp","疲倦":"assets/standee/lujin-tired.webp","不爽":"assets/standee/lujin-angry.webp"}},
+  silas:{name:"白予澈",role:"隊長・製作人",accent:"#c4a7ff",img:"assets/avatar/avatar-baiyuche.png",
+    expr:{"開心":"assets/standee/baiyuche-happy.webp","害羞":"assets/standee/baiyuche-shy.webp","疲倦":"assets/standee/baiyuche-tired.webp","不爽":"assets/standee/baiyuche-angry.webp"}},
+  nova:{name:"夏曜安",role:"主舞・門面",accent:"#f5c04e",img:"assets/avatar/avatar-xiayaoan.png",
+    expr:{"開心":"assets/standee/xiayaoan-happy.webp","害羞":"assets/standee/xiayaoan-shy.webp","疲倦":"assets/standee/xiayaoan-tired.webp","不爽":"assets/standee/xiayaoan-angry.webp"}},
+  noir:{name:"沈律衡",role:"主 Rapper",accent:"#cbd5e1",img:"assets/avatar/avatar-shenluheng.png",
+    expr:{"開心":"assets/standee/shenluheng-happy.webp","害羞":"assets/standee/shenluheng-shy.webp","疲倦":"assets/standee/shenluheng-tired.webp","不爽":"assets/standee/shenluheng-angry.webp"}},
   privateCompanion:{name:"專屬聯絡人",role:"私人對話",accent:"#e5484d",img:"",private:true},
-  manager:{name:"林知夏",role:"經紀人",accent:"#ffd98a",img:"https://liangillian.github.io/astra-ink-game/assets/group/staff-manager-ef498e77.jpg"},
+  manager:{name:"林知夏",role:"經紀人",accent:"#ffd98a",img:"assets/group/avatar-manager.jpg"},
   dance:{name:"高翔",role:"舞蹈老師",accent:"#f5c04e",img:"assets/avatar/avatar-gaoxiang.png"},
   engineer:{name:"陳默",role:"錄音師",accent:"#7dd3fc",img:"assets/avatar/avatar-chenmo.png"},
   director:{name:"方以諾",role:"企劃總監",accent:"#c4a7ff",img:"assets/avatar/avatar-fangyinuo.png"},
   stylist:{name:"唐小葵",role:"造型師",accent:"#ff8fb3",img:"assets/group/avatar-stylist.jpg",standee:"assets/group/standee-stylist.jpg"},
   stagecrew:{name:"阿哲",role:"舞台監督",accent:"#ff9a5c",img:"assets/avatar/avatar-chenbaizhe.png"},
-  fan:{name:"許星遙",role:"ORBIT 粉絲代表",accent:"#a7c4bc",img:"https://liangillian.github.io/astra-ink-game/assets/group/avatar-diverse-8b223f2a.jpg"},
-  clerk:{name:"小潔",role:"便利商店店員",accent:"#4ade80",img:"https://liangillian.github.io/astra-ink-game/assets/group/avatar-diverse-a52f86a3.jpg"},
-  pr:{name:"周小羽",role:"宣傳",accent:"#ff8fb3",img:"https://liangillian.github.io/astra-ink-game/assets/group/staff-pr-28a60ef9.jpg"},
-  editor:{name:"阿凱",role:"剪輯師",accent:"#f5c04e",img:"https://liangillian.github.io/astra-ink-game/assets/group/avatar-diverse-23f3ee5b.jpg"},
+  fan:{name:"許星遙",role:"ORBIT 粉絲代表",accent:"#a7c4bc",img:"assets/group/avatar-fan.jpg"},
+  clerk:{name:"小潔",role:"便利商店店員",accent:"#4ade80",img:"assets/group/avatar-clerk.jpg"},
+  pr:{name:"周小羽",role:"宣傳",accent:"#ff8fb3",img:"assets/group/avatar-pr.jpg"},
+  editor:{name:"阿凱",role:"剪輯師",accent:"#f5c04e",img:"assets/group/avatar-editor.jpg"},
   makeup:{name:"米米",role:"化妝師",accent:"#ffb3c7",img:"assets/group/avatar-makeup.jpg",standee:"assets/group/standee-makeup.jpg"},
-  assistant:{name:"小庭",role:"助理",accent:"#8fe3c0",img:"https://liangillian.github.io/astra-ink-game/assets/group/staff-assistant-55bc54d7.jpg"},
+  assistant:{name:"小庭",role:"助理",accent:"#8fe3c0",img:"assets/group/avatar-assistant.jpg"},
   photographer:{name:"阿光",role:"攝影師",accent:"#ffd98a",img:"assets/group/avatar-photographer.jpg",standee:"assets/group/standee-photographer.jpg"},
-  vocal:{name:"何老師",role:"聲樂老師",accent:"#c4a7ff",img:"https://liangillian.github.io/astra-ink-game/assets/group/staff-vocal-cfef73fb.jpg"},
-  suman:{name:"蘇蔓",role:"經紀部・行程統籌",accent:"#ffd98a",img:"https://liangillian.github.io/astra-ink-game/assets/group/avatar-diverse-889bc671.jpg"},
-  hejun:{name:"何峻",role:"經紀部・Aquila 跟組助理",accent:"#8fe3c0",img:"https://liangillian.github.io/astra-ink-game/assets/group/avatar-diverse-be6584c4.jpg"},
-  baizhi:{name:"白芷",role:"經紀部・Pegasus 跟組助理",accent:"#c4a7ff",img:"https://liangillian.github.io/astra-ink-game/assets/group/avatar-diverse-7a27de3f.jpg"},
-  jiangxiaoyu:{name:"江小漁",role:"經紀部・Delphinus 跟組助理",accent:"#7dd3fc",img:"https://liangillian.github.io/astra-ink-game/assets/group/avatar-diverse-4624aea6.jpg"},
-  guyan:{name:"顧言",role:"製作部・編曲助理",accent:"#ff8fb3",img:"https://liangillian.github.io/astra-ink-game/assets/group/avatar-diverse-658b2818.jpg"},
-  shenzhiyi:{name:"沈知意",role:"製作部・作詞統籌",accent:"#f5c04e",img:"https://liangillian.github.io/astra-ink-game/assets/group/biggroup-shenzhiyi-612be9b2.jpg"},
-  chenziang:{name:"陳子昂",role:"製作部・混音師",accent:"#a7c4bc",img:"https://liangillian.github.io/astra-ink-game/assets/group/biggroup-chenziang-f2fc96b5.jpg"},
-  luxiaoxi:{name:"陸小溪",role:"製作部・母帶工程師",accent:"#ff9a5c",img:"https://liangillian.github.io/astra-ink-game/assets/group/avatar-diverse-578100a4.jpg"},
-  fangyuan:{name:"方圓",role:"影像部・導演助理",accent:"#ffd98a",img:"https://liangillian.github.io/astra-ink-game/assets/group/avatar-diverse-394ece83.jpg"},
-  yeqing:{name:"葉青",role:"影像部・美術指導",accent:"#8fe3c0",img:"https://liangillian.github.io/astra-ink-game/assets/group/biggroup-yeqing-5df23b49.jpg"},
-  gaoyuan:{name:"高遠",role:"影像部・燈光師",accent:"#c4a7ff",img:"https://liangillian.github.io/astra-ink-game/assets/group/avatar-diverse-6ff1974a.jpg"},
-  songjia:{name:"宋佳",role:"影像部・後期統籌",accent:"#7dd3fc",img:"https://liangillian.github.io/astra-ink-game/assets/group/biggroup-songjia-62dfe7d0.jpg"},
-  zhouzimo:{name:"周子墨",role:"宣傳部・媒體聯絡",accent:"#ff8fb3",img:"https://liangillian.github.io/astra-ink-game/assets/group/biggroup-zhouzimo-d8b24f57.jpg"},
-  linxiaoman:{name:"林小滿",role:"宣傳部・社群小編",accent:"#f5c04e",img:"https://liangillian.github.io/astra-ink-game/assets/group/avatar-diverse-5e969313.jpg"},
-  xulang:{name:"徐朗",role:"宣傳部・應援統籌對接人",accent:"#a7c4bc",img:"https://liangillian.github.io/astra-ink-game/assets/group/avatar-diverse-d9cf8656.jpg"},
-  xuanan:{name:"許安安",role:"造型部・髮型師",accent:"#ff9a5c",img:"https://liangillian.github.io/astra-ink-game/assets/group/biggroup-xuanan-056934aa.jpg"},
-  tangyiming:{name:"唐一鳴",role:"造型部・服裝助理",accent:"#ffd98a",img:"https://liangillian.github.io/astra-ink-game/assets/group/avatar-diverse-9baca57f.jpg"},
-  mixue:{name:"米雪",role:"造型部・造型助理",accent:"#8fe3c0",img:"https://liangillian.github.io/astra-ink-game/assets/group/avatar-diverse-624f7226.jpg"},
-  afeng:{name:"阿峰",role:"舞台部・音響師",accent:"#c4a7ff",img:"https://liangillian.github.io/astra-ink-game/assets/group/avatar-diverse-b7173715.jpg"},
-  shilei:{name:"石磊",role:"舞台部・道具師",accent:"#7dd3fc",img:"https://liangillian.github.io/astra-ink-game/assets/group/biggroup-shilei-8d6f75fb.jpg"},
-  tiantian:{name:"田甜",role:"舞台部・場務統籌",accent:"#ff8fb3",img:"https://liangillian.github.io/astra-ink-game/assets/group/avatar-diverse-0e5b9f58.jpg"},
-  luobin:{name:"羅賓",role:"舞台部・安全組長",accent:"#f5c04e",img:"https://liangillian.github.io/astra-ink-game/assets/group/biggroup-luobin-c83e8778.jpg"},
-  wenjing:{name:"文靜",role:"企劃部・世界觀編輯",accent:"#a7c4bc",img:"https://liangillian.github.io/astra-ink-game/assets/group/avatar-diverse-57b8f520.jpg"},
-  hansong:{name:"韓松",role:"企劃部・文案",accent:"#ff9a5c",img:"https://liangillian.github.io/astra-ink-game/assets/group/biggroup-hansong-74dda55b.jpg"},
-  zhenghao:{name:"鄭好",role:"企劃部・數據分析",accent:"#ffd98a",img:"https://liangillian.github.io/astra-ink-game/assets/group/avatar-diverse-c1f64605.jpg"},
-  matianyu:{name:"馬天宇",role:"後勤部・交通統籌",accent:"#8fe3c0",img:"https://liangillian.github.io/astra-ink-game/assets/group/avatar-diverse-fd5a576b.jpg"},
-  wuxiaomei:{name:"吳小梅",role:"後勤部・餐飲統籌",accent:"#c4a7ff",img:"https://liangillian.github.io/astra-ink-game/assets/group/avatar-diverse-76101503.jpg"},
-  liuzijian:{name:"劉子謙",role:"後勤部・財務助理",accent:"#7dd3fc",img:"https://liangillian.github.io/astra-ink-game/assets/group/biggroup-liuzijian-a3a1a71a.jpg"},
+  vocal:{name:"何老師",role:"聲樂老師",accent:"#c4a7ff",img:"assets/group/avatar-vocal.jpg"},
+  suman:{name:"蘇蔓",role:"經紀部・行程統籌",accent:"#ffd98a",img:"assets/group/avatar-suman.jpg"},
+  hejun:{name:"何峻",role:"經紀部・Aquila 跟組助理",accent:"#8fe3c0",img:"assets/group/avatar-hejun.jpg"},
+  baizhi:{name:"白芷",role:"經紀部・Pegasus 跟組助理",accent:"#c4a7ff",img:"assets/group/avatar-baizhi.jpg"},
+  jiangxiaoyu:{name:"江小漁",role:"經紀部・Delphinus 跟組助理",accent:"#7dd3fc",img:"assets/group/avatar-jiangxiaoyu.jpg"},
+  guyan:{name:"顧言",role:"製作部・編曲助理",accent:"#ff8fb3",img:"assets/group/avatar-guyan.jpg"},
+  shenzhiyi:{name:"沈知意",role:"製作部・作詞統籌",accent:"#f5c04e",img:"assets/group/avatar-shenzhiyi.jpg"},
+  chenziang:{name:"陳子昂",role:"製作部・混音師",accent:"#a7c4bc",img:"assets/group/avatar-chenziang.jpg"},
+  luxiaoxi:{name:"陸小溪",role:"製作部・母帶工程師",accent:"#ff9a5c",img:"assets/group/avatar-luxiaoxi.jpg"},
+  fangyuan:{name:"方圓",role:"影像部・導演助理",accent:"#ffd98a",img:"assets/group/avatar-fangyuan.jpg"},
+  yeqing:{name:"葉青",role:"影像部・美術指導",accent:"#8fe3c0",img:"assets/group/avatar-yeqing.jpg"},
+  gaoyuan:{name:"高遠",role:"影像部・燈光師",accent:"#c4a7ff",img:"assets/group/avatar-gaoyuan.jpg"},
+  songjia:{name:"宋佳",role:"影像部・後期統籌",accent:"#7dd3fc",img:"assets/group/avatar-songjia.jpg"},
+  zhouzimo:{name:"周子墨",role:"宣傳部・媒體聯絡",accent:"#ff8fb3",img:"assets/group/avatar-zhouzimo.jpg"},
+  linxiaoman:{name:"林小滿",role:"宣傳部・社群小編",accent:"#f5c04e",img:"assets/group/avatar-linxiaoman.jpg"},
+  xulang:{name:"徐朗",role:"宣傳部・應援統籌對接人",accent:"#a7c4bc",img:"assets/group/avatar-xulang.jpg"},
+  xuanan:{name:"許安安",role:"造型部・髮型師",accent:"#ff9a5c",img:"assets/group/avatar-xuanan.jpg"},
+  tangyiming:{name:"唐一鳴",role:"造型部・服裝助理",accent:"#ffd98a",img:"assets/group/avatar-tangyiming.jpg"},
+  mixue:{name:"米雪",role:"造型部・造型助理",accent:"#8fe3c0",img:"assets/group/avatar-mixue.jpg"},
+  afeng:{name:"阿峰",role:"舞台部・音響師",accent:"#c4a7ff",img:"assets/group/avatar-afeng.jpg"},
+  shilei:{name:"石磊",role:"舞台部・道具師",accent:"#7dd3fc",img:"assets/group/avatar-shilei.jpg"},
+  tiantian:{name:"田甜",role:"舞台部・場務統籌",accent:"#ff8fb3",img:"assets/group/avatar-tiantian.jpg"},
+  luobin:{name:"羅賓",role:"舞台部・安全組長",accent:"#f5c04e",img:"assets/group/avatar-luobin.jpg"},
+  wenjing:{name:"文靜",role:"企劃部・世界觀編輯",accent:"#a7c4bc",img:"assets/group/avatar-wenjing.jpg"},
+  hansong:{name:"韓松",role:"企劃部・文案",accent:"#ff9a5c",img:"assets/group/avatar-hansong.jpg"},
+  zhenghao:{name:"鄭好",role:"企劃部・數據分析",accent:"#ffd98a",img:"assets/group/avatar-zhenghao.jpg"},
+  matianyu:{name:"馬天宇",role:"後勤部・交通統籌",accent:"#8fe3c0",img:"assets/group/avatar-matianyu.jpg"},
+  wuxiaomei:{name:"吳小梅",role:"後勤部・餐飲統籌",accent:"#c4a7ff",img:"assets/group/avatar-wuxiaomei.jpg"},
+  liuzijian:{name:"劉子謙",role:"後勤部・財務助理",accent:"#7dd3fc",img:"assets/group/avatar-liuzijian.jpg"},
   orbitBerry:{name:"小莓莓",role:"ORBIT・夏曜安本命",accent:"#ff8fb3",img:"assets/group/avatar-orbitBerry.jpg"},
-  orbitInk:{name:"阿墨",role:"ORBIT・陸燼本命",accent:"#ff9a5c",img:"https://liangillian.github.io/astra-ink-game/assets/group/avatar-diverse-1a98ca34.jpg"},
-  orbitChe:{name:"澈澈子",role:"ORBIT・白予澈本命",accent:"#c4a7ff",img:"https://liangillian.github.io/astra-ink-game/assets/group/avatar-diverse-3d7d7e8d.jpg"},
-  orbitCat:{name:"黑貓飼主",role:"ORBIT・沈律衡本命",accent:"#cbd5e1",img:"https://liangillian.github.io/astra-ink-game/assets/group/avatar-diverse-9de8bbc3.jpg"},
-  orbitSugar:{name:"糖糖",role:"ORBIT・應援小卡組",accent:"#f5c04e",img:"https://liangillian.github.io/astra-ink-game/assets/group/avatar-diverse-59bc241c.jpg"},
-  orbitBanner:{name:"阿卷",role:"ORBIT・手幅組",accent:"#8fe3c0",img:"https://liangillian.github.io/astra-ink-game/assets/group/avatar-diverse-20b5d911.jpg"},
-  orbitLetter:{name:"信紙君",role:"ORBIT・手寫信組",accent:"#ffd98a",img:"https://liangillian.github.io/astra-ink-game/assets/group/avatar-diverse-d210a8ec.jpg"},
-  orbitPhoto:{name:"快門俠",role:"ORBIT・飯拍組",accent:"#ffb3c7",img:"https://liangillian.github.io/astra-ink-game/assets/group/avatar-diverse-390843e7.jpg"},
+  orbitInk:{name:"阿墨",role:"ORBIT・陸燼本命",accent:"#ff9a5c",img:"assets/group/avatar-orbitInk.jpg"},
+  orbitChe:{name:"澈澈子",role:"ORBIT・白予澈本命",accent:"#c4a7ff",img:"assets/group/avatar-orbitChe.jpg"},
+  orbitCat:{name:"黑貓飼主",role:"ORBIT・沈律衡本命",accent:"#cbd5e1",img:"assets/group/avatar-orbitCat.jpg"},
+  orbitSugar:{name:"糖糖",role:"ORBIT・應援小卡組",accent:"#f5c04e",img:"assets/group/avatar-orbitSugar.jpg"},
+  orbitBanner:{name:"阿卷",role:"ORBIT・手幅組",accent:"#8fe3c0",img:"assets/group/avatar-orbitBanner.jpg"},
+  orbitLetter:{name:"信紙君",role:"ORBIT・手寫信組",accent:"#ffd98a",img:"assets/group/avatar-orbitLetter.jpg"},
+  orbitPhoto:{name:"快門俠",role:"ORBIT・飯拍組",accent:"#ffb3c7",img:"assets/group/avatar-orbitPhoto.jpg"},
   orbitDance:{name:"跟跳王",role:"ORBIT・舞蹈翻跳組",accent:"#4ade80",img:"assets/group/avatar-orbitDance.jpg"},
-  orbitSing:{name:"合唱團長",role:"ORBIT・應援合唱組",accent:"#fda4af",img:"https://liangillian.github.io/astra-ink-game/assets/group/avatar-diverse-fd7a1756.jpg"},
-  orbitNight:{name:"守夜人",role:"ORBIT・深夜刷榜組",accent:"#a7c4bc",img:"https://liangillian.github.io/astra-ink-game/assets/group/avatar-diverse-d7766a07.jpg"},
-  orbitNew:{name:"阿寧",role:"ORBIT・剛入坑",accent:"#fde68a",img:"https://liangillian.github.io/astra-ink-game/assets/group/avatar-diverse-57c6ba7b.jpg"},
-  orbit2Leader:{name:"糖霜星星",role:"應援2群群主・全員推",accent:"#ff8fb3",img:"https://liangillian.github.io/astra-ink-game/assets/group/avatar-diverse-080c70e3.jpg"},
-  orbit2Jin:{name:"熾熱的燼",role:"ORBIT・陸燼本命",accent:"#ff9a5c",img:"https://liangillian.github.io/astra-ink-game/assets/group/avatar-diverse-09f9e474.jpg"},
-  orbit2Moon:{name:"月亮郵差",role:"ORBIT・白予澈本命",accent:"#c4a7ff",img:"https://liangillian.github.io/astra-ink-game/assets/group/avatar-diverse-f14345fb.jpg"},
-  orbit2Sun:{name:"向日葵安",role:"ORBIT・夏曜安本命",accent:"#f5c04e",img:"https://liangillian.github.io/astra-ink-game/assets/group/avatar-diverse-843f798d.jpg"},
-  orbit2Cat:{name:"夜行黑貓",role:"ORBIT・沈律衡本命",accent:"#cbd5e1",img:"https://liangillian.github.io/astra-ink-game/assets/group/avatar-diverse-bc1740f0.jpg"},
-  orbit2Card:{name:"小卡獵人",role:"ORBIT・小卡交換組",accent:"#ffb3c7",img:"https://liangillian.github.io/astra-ink-game/assets/group/avatar-diverse-2538a6bb.jpg"},
-  orbit2Banner:{name:"手幅裁縫",role:"ORBIT・手幅製作組",accent:"#8fe3c0",img:"https://liangillian.github.io/astra-ink-game/assets/group/avatar-diverse-89e14859.jpg"},
-  orbit2Cam:{name:"錄音筆君",role:"ORBIT・舞台直拍組",accent:"#7dd3fc",img:"https://liangillian.github.io/astra-ink-game/assets/group/avatar-diverse-85e0b72d.jpg"},
-  orbit2Night:{name:"熬夜冠軍",role:"ORBIT・深夜刷榜組",accent:"#a7c4bc",img:"https://liangillian.github.io/astra-ink-game/assets/group/avatar-diverse-b34884bb.jpg"},
-  orbit2Guide:{name:"新手村村長",role:"ORBIT・新粉引導組",accent:"#fde68a",img:"https://liangillian.github.io/astra-ink-game/assets/group/avatar-diverse-02cc39ff.jpg"},
-  orbit2Cake:{name:"蛋糕分你",role:"ORBIT・應援食物組",accent:"#fda4af",img:"https://liangillian.github.io/astra-ink-game/assets/group/avatar-diverse-b9b02dcc.jpg"},
-  orbit2Watch:{name:"星軌觀察員",role:"ORBIT・舞台分析組",accent:"#ffd98a",img:"https://liangillian.github.io/astra-ink-game/assets/group/avatar-diverse-189471b4.jpg"},
-  orbitBoss:{name:"星墨大佬",role:"ORBIT・應援金主",accent:"#f5c04e",img:"https://liangillian.github.io/astra-ink-game/assets/group/avatar-diverse-b31fc217.jpg"},
+  orbitSing:{name:"合唱團長",role:"ORBIT・應援合唱組",accent:"#fda4af",img:"assets/group/avatar-orbitSing.jpg"},
+  orbitNight:{name:"守夜人",role:"ORBIT・深夜刷榜組",accent:"#a7c4bc",img:"assets/group/avatar-orbitNight.jpg"},
+  orbitNew:{name:"阿寧",role:"ORBIT・剛入坑",accent:"#fde68a",img:"assets/group/avatar-orbitNew.jpg"},
+  orbit2Leader:{name:"糖霜星星",role:"應援2群群主・全員推",accent:"#ff8fb3",img:"assets/group/avatar-orbit2Leader.jpg"},
+  orbit2Jin:{name:"熾熱的燼",role:"ORBIT・陸燼本命",accent:"#ff9a5c",img:"assets/group/avatar-orbit2Jin.jpg"},
+  orbit2Moon:{name:"月亮郵差",role:"ORBIT・白予澈本命",accent:"#c4a7ff",img:"assets/group/avatar-orbit2Moon.jpg"},
+  orbit2Sun:{name:"向日葵安",role:"ORBIT・夏曜安本命",accent:"#f5c04e",img:"assets/group/avatar-orbit2Sun.jpg"},
+  orbit2Cat:{name:"夜行黑貓",role:"ORBIT・沈律衡本命",accent:"#cbd5e1",img:"assets/group/avatar-orbit2Cat.jpg"},
+  orbit2Card:{name:"小卡獵人",role:"ORBIT・小卡交換組",accent:"#ffb3c7",img:"assets/group/avatar-orbit2Card.jpg"},
+  orbit2Banner:{name:"手幅裁縫",role:"ORBIT・手幅製作組",accent:"#8fe3c0",img:"assets/group/avatar-orbit2Banner.jpg"},
+  orbit2Cam:{name:"錄音筆君",role:"ORBIT・舞台直拍組",accent:"#7dd3fc",img:"assets/group/avatar-orbit2Cam.jpg"},
+  orbit2Night:{name:"熬夜冠軍",role:"ORBIT・深夜刷榜組",accent:"#a7c4bc",img:"assets/group/avatar-orbit2Night.jpg"},
+  orbit2Guide:{name:"新手村村長",role:"ORBIT・新粉引導組",accent:"#fde68a",img:"assets/group/avatar-orbit2Guide.jpg"},
+  orbit2Cake:{name:"蛋糕分你",role:"ORBIT・應援食物組",accent:"#fda4af",img:"assets/group/avatar-orbit2Cake.jpg"},
+  orbit2Watch:{name:"星軌觀察員",role:"ORBIT・舞台分析組",accent:"#ffd98a",img:"assets/group/avatar-orbit2Watch.jpg"},
+  orbitBoss:{name:"星墨大佬",role:"ORBIT・應援金主",accent:"#f5c04e",img:"assets/group/avatar-orbitBoss.jpg"},
   aquila1:{name:"江春佐",role:"Aquila 隊長・主唱",accent:"#ff9a5c",img:"assets/group/avatar-aquila1.jpg",standee:"assets/group/standee-aquila1.jpg"},
   aquila2:{name:"韓翔真",role:"Aquila 副主唱",accent:"#ffb3c7",img:"assets/group/avatar-aquila2.jpg",standee:"assets/group/standee-aquila2.jpg"},
   aquila3:{name:"顧蓮司",role:"Aquila 低音主唱・MC",accent:"#f5c04e",img:"assets/group/avatar-aquila3.jpg",standee:"assets/group/standee-aquila3.jpg"},
@@ -1403,16 +1403,16 @@ var PEOPLE={
   aquila7:{name:"羅予澈",role:"Aquila 副唱・和聲",accent:"#ffd98a",img:"assets/group/avatar-aquila7.jpg",standee:"assets/group/standee-aquila7.jpg"},
   aquila8:{name:"葉辰星",role:"Aquila 顏值擔當",accent:"#a7c4bc",img:"assets/group/avatar-aquila8.jpg",standee:"assets/group/standee-aquila8.jpg"},
   aquila9:{name:"許承陽",role:"Aquila 主舞・副唱",accent:"#fda4af",img:"assets/group/avatar-aquila9.jpg",standee:"assets/group/standee-aquila9.jpg"},
-  aquila10:{name:"高理久",role:"Aquila 低音 Rap",accent:"#fde68a",img:"https://liangillian.github.io/astra-ink-game/assets/group/avatar-aquila10.jpg"},
-  pegasus1:{name:"皇甫憐央",role:"Pegasus 主唱・太陽系王子",accent:"#ffd98a",img:"https://liangillian.github.io/astra-ink-game/assets/group/avatar-pegasus1.jpg"},
-  pegasus2:{name:"沈禮司",role:"Pegasus 副主唱・冷酷王子",accent:"#ff9a5c",img:"https://liangillian.github.io/astra-ink-game/assets/group/avatar-pegasus2.jpg"},
-  pegasus3:{name:"賀清聆",role:"Pegasus 副唱・作曲監修・知性王子",accent:"#c4a7ff",img:"https://liangillian.github.io/astra-ink-game/assets/group/avatar-pegasus3.jpg"},
+  aquila10:{name:"高理久",role:"Aquila 低音 Rap",accent:"#fde68a",img:"assets/group/avatar-aquila10.jpg"},
+  pegasus1:{name:"皇甫憐央",role:"Pegasus 主唱・太陽系王子",accent:"#ffd98a",img:"assets/group/avatar-pegasus1.jpg"},
+  pegasus2:{name:"沈禮司",role:"Pegasus 副主唱・冷酷王子",accent:"#ff9a5c",img:"assets/group/avatar-pegasus2.jpg"},
+  pegasus3:{name:"賀清聆",role:"Pegasus 副唱・作曲監修・知性王子",accent:"#c4a7ff",img:"assets/group/avatar-pegasus3.jpg"},
   pegasus4:{name:"桐天朗",role:"Pegasus 主舞・氣氛擔當・少年王子",accent:"#8fe3c0",img:"assets/avatar/avatar-tongtianlang-private.png"},
-  delphinus1:{name:"江澪",role:"Delphinus 主唱・清澈高音",accent:"#7dd3fc",img:"https://liangillian.github.io/astra-ink-game/assets/group/avatar-delphinus1.jpg"},
-  delphinus2:{name:"林夏生",role:"Delphinus 副唱・舞台能量",accent:"#ffb3c7",img:"https://liangillian.github.io/astra-ink-game/assets/group/avatar-delphinus2.jpg"},
-  delphinus3:{name:"白小栞",role:"Delphinus 主舞・氣氛擔當",accent:"#4ade80",img:"https://liangillian.github.io/astra-ink-game/assets/group/avatar-delphinus3.jpg"},
-  delphinus4:{name:"沈蘭",role:"Delphinus 副唱・氣質擔當",accent:"#f5c04e",img:"https://liangillian.github.io/astra-ink-game/assets/group/avatar-delphinus4.jpg"},
-  delphinus5:{name:"蘇美琴",role:"Delphinus Rap・表情擔當",accent:"#cbd5e1",img:"https://liangillian.github.io/astra-ink-game/assets/group/avatar-delphinus5.jpg"}
+  delphinus1:{name:"江澪",role:"Delphinus 主唱・清澈高音",accent:"#7dd3fc",img:"assets/group/avatar-delphinus1.jpg"},
+  delphinus2:{name:"林夏生",role:"Delphinus 副唱・舞台能量",accent:"#ffb3c7",img:"assets/group/avatar-delphinus2.jpg"},
+  delphinus3:{name:"白小栞",role:"Delphinus 主舞・氣氛擔當",accent:"#4ade80",img:"assets/group/avatar-delphinus3.jpg"},
+  delphinus4:{name:"沈蘭",role:"Delphinus 副唱・氣質擔當",accent:"#f5c04e",img:"assets/group/avatar-delphinus4.jpg"},
+  delphinus5:{name:"蘇美琴",role:"Delphinus Rap・表情擔當",accent:"#cbd5e1",img:"assets/group/avatar-delphinus5.jpg"}
 };
 var MEMBERS=["viren","silas","nova","noir"];
 var STAFF=["manager","dance","engineer","director","stylist","stagecrew",
@@ -1668,22 +1668,22 @@ var CONVS=[
   {id:"dm-nova",sec:"私人對話",type:"dm",who:"nova"},
   {id:"dm-noir",sec:"私人對話",type:"dm",who:"noir"},
   {id:"dm-private",sec:"私人對話",type:"dm",who:"privateCompanion"},
-  {id:"group-four",sec:"群組",type:"group",title:"ASTRA:INK 工作群",img:"https://liangillian.github.io/astra-ink-game/assets/group/group-cover-bfpk19na.jpg",
+  {id:"group-four",sec:"群組",type:"group",title:"ASTRA:INK 工作群",img:"assets/group/group-cover.jpg",
    members:MEMBERS,sub:"陸燼、白予澈、夏曜安、沈律衡和你"},
-  {id:"group-close",sec:"群組",type:"group",title:"熟人小群",img:"https://liangillian.github.io/astra-ink-game/assets/group/group-daily-rooftop-x3zf03fr.jpg",
+  {id:"group-close",sec:"群組",type:"group",title:"熟人小群",img:"assets/daily/group-daily-rooftop.jpg",
    members:[],sub:"和你比較熟的人，講話不用客氣"},
-  {id:"group-nightowl",sec:"群組",type:"group",title:"夜貓子群",img:"https://liangillian.github.io/astra-ink-game/assets/group/group-night-city.jpg",
+  {id:"group-nightowl",sec:"群組",type:"group",title:"夜貓子群",img:"assets/group/group-night-city.jpg",
    members:["viren","noir","engineer","editor","linxiaoman","chenziang","guyan",
      "photographer","aquila6","aquila10","pegasus2","delphinus4"],
    sub:"一週五天凌晨十二點還沒睡的人，深夜最熱鬧"},
-  {id:"group-all",sec:"群組",type:"group",title:"星蝕方舟大群",img:"https://liangillian.github.io/astra-ink-game/assets/group/group-wide-t5a3dgz0.jpg",
+  {id:"group-all",sec:"群組",type:"group",title:"星蝕方舟大群",img:"assets/group/group-wide.jpg",
    members:MEMBERS.concat(PROJECT_IDS).concat(ALL_STAFF),
    sub:"ASTRA:INK、Aquila、Pegasus、Delphinus 與各部門同事"},
-  {id:"group-staff",sec:"群組",type:"group",title:"星蝕方舟工作人員群",img:"https://liangillian.github.io/astra-ink-game/assets/group/group-staff-cover-70ebe290.jpg",
+  {id:"group-staff",sec:"群組",type:"group",title:"星蝕方舟工作人員群",img:"assets/promo/astra-four-formal.jpg",
    members:ALL_STAFF,sub:"經紀、製作、影像、宣傳、造型、舞台、企劃、後勤行政"},
-  {id:"group-orbit",sec:"群組",type:"group",title:"ORBIT 星軌應援群",img:"https://liangillian.github.io/astra-ink-game/assets/group/group-wave-smtv8pdv.jpg",
+  {id:"group-orbit",sec:"群組",type:"group",title:"ORBIT 星軌應援群",img:"assets/group/group-wave.jpg",
    members:ORBIT,sub:"許星遙、小潔、ORBIT、應援統籌對接人徐朗和你"},
-  {id:"group-orbit2",sec:"群組",type:"group",title:"ORBIT 星軌應援2群",img:"https://liangillian.github.io/astra-ink-game/assets/group/orbit-3-bsqqeqne.jpg",
+  {id:"group-orbit2",sec:"群組",type:"group",title:"ORBIT 星軌應援2群",img:"assets/group/group-wave.jpg",
    members:ORBIT2,sub:"純星軌粉絲群・出道後你被當粉絲潛入，他們不知道你是經紀人"},
   {id:"dm-manager",sec:"其他聯絡人",type:"dm",who:"manager"},
   {id:"dm-dance",sec:"其他聯絡人",type:"dm",who:"dance"},
@@ -5208,8 +5208,8 @@ function fmtDay(ts){
 }
 /* 聊天列表專用圓頭像：白予澈、沈律衡與工作群用切好的圓圖，
    其餘人用既有頭像圓裁；外圈光暈用各自的代表色。 */
-var LIST_AVATAR={silas:"https://liangillian.github.io/astra-ink-game/assets/group/avatar-baiyuche-circle.jpg",
-  noir:"https://liangillian.github.io/astra-ink-game/assets/group/avatar-shenluheng-circle.jpg"};
+var LIST_AVATAR={silas:"assets/group/avatar-baiyuche-circle.jpg",
+  noir:"assets/group/avatar-shenluheng-circle.jpg"};
 var GROUP_ACCENT={"group-four":"#c9a35c","group-close":"#c4a7ff",
   "group-nightowl":"#8f7bd8","group-all":"#c9a35c","group-staff":"#a7c4bc",
   "group-orbit":"#f5c04e","group-orbit2":"#ff8fb3"};
@@ -5233,7 +5233,7 @@ function avatarHtml(personId,small,inList){
 }
 function convAvatarHtml(conv,inList){
   if(conv.type==="dm")return avatarHtml(conv.who,false,inList);
-  var src=(inList&&conv.id==="group-four")?"https://liangillian.github.io/astra-ink-game/assets/group/avatar-group-circle.jpg":conv.img;
+  var src=(inList&&conv.id==="group-four")?"assets/group/avatar-group-circle.jpg":conv.img;
   return '<span class="ac-ava-wrap" style="--ac-accent:'+
     esc(GROUP_ACCENT[conv.id]||"#c9a35c")+'">'+
     '<img class="ac-avatar" src="'+esc(src)+'" alt="'+esc(conv.title)+'"></span>';
@@ -5583,11 +5583,11 @@ function renderList(withHead){
   var html='<div class="ac-wrap ac-listview">'+
     '<div class="ac-topbar">'+
       '<button type="button" class="ac-round-btn" data-ac="close" aria-label="返回">'+
-        '<img src="https://liangillian.github.io/astra-ink-game/assets/group/ui-icon-back.jpg" alt=""></button>'+
+        '<img src="assets/ui/ui-icon-back.jpg" alt=""></button>'+
       '<div class="ac-wordmark"><span class="ac-wordmark-main">ASTRA:INK 星墨軌跡</span>'+
         '<span class="ac-wordmark-sub">OFFICIAL FAN CLUB</span></div>'+
       '<button type="button" class="ac-round-btn" data-ac="more" aria-label="更多" aria-expanded="false">'+
-        '<img src="https://liangillian.github.io/astra-ink-game/assets/group/ui-icon-more.jpg" alt=""></button>'+
+        '<img src="assets/ui/ui-icon-more.jpg" alt=""></button>'+
       '<div class="ac-more-menu" role="menu">'+
         '<button type="button" role="menuitem" data-ac="memory">他們的記憶</button>'+
         '<button type="button" role="menuitem" data-ac="notebook">記事本</button>'+
@@ -5595,18 +5595,18 @@ function renderList(withHead){
       '</div></div>'+
     '<div class="ac-head ac-list-head">'+
       '<button type="button" class="ac-round-btn sm" data-ac="close" aria-label="關閉聊天">'+
-        '<img src="https://liangillian.github.io/astra-ink-game/assets/group/ui-icon-close.jpg" alt=""></button>'+
+        '<img src="assets/ui/ui-icon-close.jpg" alt=""></button>'+
       '<div class="ac-head-main"><h2>聊天</h2></div>'+
       '<button type="button" class="ac-memory-btn" data-ac="notebook" aria-label="他們的記憶，進記事本">'+
-        '<img src="https://liangillian.github.io/astra-ink-game/assets/group/ui-btn-memory.jpg" alt=""></button>'+
+        '<img src="assets/ui/ui-btn-memory.jpg" alt=""></button>'+
       '</div>'+
     '<div class="ac-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>'+
       '<input id="ac-search" type="search" placeholder="搜尋聯絡人或群組" value="'+esc(searchText)+'" aria-label="搜尋聯絡人或群組"></div>'+
     '<div class="ac-list-tabs" role="tablist" aria-label="聊天分類">'+
     '<button type="button" role="tab" class="ac-tab-btn'+(listTab!=="dream"?" on":"")+'" data-ac="list-tab" data-id="chat" aria-selected="'+(listTab!=="dream")+'" aria-label="聊天">'+
-      '<img src="https://liangillian.github.io/astra-ink-game/assets/group/ui-btn-chat.jpg" alt=""></button>'+
+      '<img src="assets/ui/ui-btn-chat.jpg" alt=""></button>'+
     '<button type="button" role="tab" class="ac-tab-btn'+(listTab==="dream"?" on":"")+'" data-ac="list-tab" data-id="dream" aria-selected="'+(listTab==="dream")+'" aria-label="夢境模式">'+
-      '<img src="https://liangillian.github.io/astra-ink-game/assets/group/ui-btn-dream.jpg" alt=""></button></div>'+
+      '<img src="assets/ui/ui-btn-dream.jpg" alt=""></button></div>'+
     '<div class="ac-list" id="ac-list"></div></div>';
   root.innerHTML=html;
   renderListRows();
@@ -5654,7 +5654,7 @@ function renderListRows(){
       if(eligible.length>=2){
         var names=eligible.slice(0,6).map(function(id){return PEOPLE[id].name;}).join("、");
         html+='<button type="button" class="ac-row" data-ac="create-close">'+
-          '<span class="ac-ava-wrap" style="--ac-accent:#c4a7ff"><img class="ac-avatar" src="https://liangillian.github.io/astra-ink-game/assets/group/group-daily-rooftop-x3zf03fr.jpg" alt="熟人小群"></span>'+
+          '<span class="ac-ava-wrap" style="--ac-accent:#c4a7ff"><img class="ac-avatar" src="assets/daily/group-daily-rooftop.jpg" alt="熟人小群"></span>'+
           '<span class="ac-main"><span class="ac-name-line"><span class="ac-name">建立熟人小群</span>'+
           '<span class="ac-role">／ 熟悉度解鎖</span></span>'+
           '<span class="ac-last">和你比較熟的人都在這裡：'+esc(names)+
@@ -5666,7 +5666,7 @@ function renderListRows(){
         var nearText=near.map(function(id){
           return PEOPLE[id].name+"熟悉度 "+famOf(id);}).join("、");
         html+='<div class="ac-row" style="cursor:default">'+
-          '<span class="ac-ava-wrap" style="--ac-accent:#c4a7ff"><img class="ac-avatar" src="https://liangillian.github.io/astra-ink-game/assets/group/group-daily-rooftop-x3zf03fr.jpg" alt="熟人小群"></span>'+
+          '<span class="ac-ava-wrap" style="--ac-accent:#c4a7ff"><img class="ac-avatar" src="assets/daily/group-daily-rooftop.jpg" alt="熟人小群"></span>'+
           '<span class="ac-main"><span class="ac-name-line"><span class="ac-name">熟人小群</span>'+
           '<span class="ac-role">／ 熟悉度 '+CLOSE_FAM+' 解鎖</span></span>'+
           '<span class="ac-last">和至少兩個人熟悉度到 '+CLOSE_FAM+
@@ -8172,7 +8172,7 @@ function ensureCutout(){
   /* 白底主圖換成去背人物：站在淡化背景前，文字在最前 */
   Array.prototype.forEach.call(document.querySelectorAll(".scene-strip-img"),function(img){
     var m=(img.getAttribute("src")||"").match(/(viren|silas|nova|noir)-main\.jpg/);
-    if(m)img.setAttribute("src","https://liangillian.github.io/astra-ink-game/assets/cutout-"+m[1]+".webp");
+    if(m)img.setAttribute("src",{viren:"assets/promo/astra-lujin.jpg",silas:"assets/promo/astra-baiyuche.jpg",nova:"assets/promo/astra-xiayaoan.jpg",noir:"assets/promo/astra-shenluheng.jpg"}[m[1]]);
   });
 }
 function ensureGiftButton(){
@@ -8441,65 +8441,65 @@ else init();
 var SAVE_KEY="astra-ink-share-save-v1";
 var BG_KEY="astra-home-background-v2";
 var BACKGROUNDS=[
-  {id:"star-orbit",label:"星軌",src:"https://liangillian.github.io/astra-ink-game/assets/group/ui-bg-star-orbit-v2.jpg",
+  {id:"star-orbit",label:"星軌",src:"assets/ui/ui-bg-star-orbit-v2.jpg",
    alt:"黑墨星空裡銀白星軌環繞中央星芒"},
-  {id:"stage",label:"舞台",src:"https://liangillian.github.io/astra-ink-game/assets/group/scene-stage.jpg",
+  {id:"stage",label:"舞台",src:"assets/cg/cg-005-debut-stage.jpg",
    alt:"ASTRA:INK 紫色演唱會舞台：星雲大螢幕與燈海"},
-  {id:"practice",label:"練習室",src:"https://liangillian.github.io/astra-ink-game/assets/group/scene-practice.jpg",
+  {id:"practice",label:"練習室",src:"assets/scene/comp-006-dance-practice.jpg",
    alt:"ASTRA:INK 鏡面練習室：整面鏡牆與木地板"},
-  {id:"dorm-day",label:"宿舍・白天",src:"https://liangillian.github.io/astra-ink-game/assets/group/scene-dorm-day.jpg",
+  {id:"dorm-day",label:"宿舍・白天",src:"assets/scene/dorm-003-living-room.jpg",
    alt:"白天的宿舍客廳：大沙發、唱片牆與落地窗"},
-  {id:"meeting-sunset",label:"會議室・黃昏",src:"https://liangillian.github.io/astra-ink-game/assets/group/scene-meeting-alt.jpg",unlock:{type:"chapter",n:2},
+  {id:"meeting-sunset",label:"會議室・黃昏",src:"assets/scene/comp-002b-management-office-day.jpg",unlock:{type:"chapter",n:2},
    alt:"星蝕方舟娛樂會議室：落地窗外的夕陽城市"},
-  {id:"studio",label:"錄音室",src:"https://liangillian.github.io/astra-ink-game/assets/group/scene-studio.jpg",unlock:{type:"chapter",n:3},
+  {id:"studio",label:"錄音室",src:"assets/scene/comp-009-studio.jpg",unlock:{type:"chapter",n:3},
    alt:"ASTRA:INK 錄音室：調音台與玻璃後的錄音間"},
-  {id:"meeting",label:"會議室・夜晚",src:"https://liangillian.github.io/astra-ink-game/assets/group/scene-meeting.jpg",unlock:{type:"chapter",n:4},
+  {id:"meeting",label:"會議室・夜晚",src:"assets/scene/comp-002-management-office.jpg",unlock:{type:"chapter",n:4},
    alt:"星蝕方舟娛樂會議室：長桌盡頭的大螢幕亮著月亮標誌"},
-  {id:"studio-night",label:"錄音室・深夜",src:"https://liangillian.github.io/astra-ink-game/assets/group/scene-studio-alt.jpg",unlock:{type:"maxAff",n:40},
+  {id:"studio-night",label:"錄音室・深夜",src:"assets/scene/comp-009b-studio-day.jpg",unlock:{type:"maxAff",n:40},
    alt:"深夜的 ASTRA:INK 錄音室：紫色燈光"},
-  {id:"backstage",label:"後台",src:"https://liangillian.github.io/astra-ink-game/assets/group/scene-backstage-four-rjf6mjxc.webp",unlock:{type:"chapter",n:5},
+  {id:"backstage",label:"後台",src:"assets/group/scene-backstage-four.webp",unlock:{type:"chapter",n:5},
    alt:"陸燼、白予澈、夏曜安、沈律衡在後台準備演出"},
   {id:"daily",label:"便利商店日常",src:"assets/group/group-daily-convenience-fixed.jpg",unlock:{type:"chapter",n:6},
    alt:"陸燼、白予澈、夏曜安、沈律衡在便利商店買宵夜"},
-  {id:"rooftop",label:"天台星夜",src:"https://liangillian.github.io/astra-ink-game/assets/group/scene-rooftop-four-mzns986b.webp",unlock:{type:"chapter",n:7},
+  {id:"rooftop",label:"天台星夜",src:"assets/group/scene-rooftop-four.webp",unlock:{type:"chapter",n:7},
    alt:"陸燼、白予澈、夏曜安、沈律衡在天台看星星"},
-  {id:"restaurant",label:"餐廳",src:"https://liangillian.github.io/astra-ink-game/assets/group/scene-restaurant.jpg",unlock:{type:"day",n:3},
+  {id:"restaurant",label:"餐廳",src:"assets/scene/dorm-004-kitchen-dining.jpg",unlock:{type:"day",n:3},
    alt:"餐廳與開放式廚房：長木桌與吧台"},
-  {id:"dorm",label:"宿舍・夜晚",src:"https://liangillian.github.io/astra-ink-game/assets/group/scene-dorm-night.jpg",unlock:{type:"day",n:5},
+  {id:"dorm",label:"宿舍・夜晚",src:"assets/scene/dorm-003-living-room.jpg",unlock:{type:"day",n:5},
    alt:"夜晚的宿舍客廳：沙發、唱片牆與窗外夜景"},
-  {id:"practice-four",label:"練習室・四人",src:"https://liangillian.github.io/astra-ink-game/assets/group/group-practice-room-v0q2z67f.jpg",unlock:{type:"cardStory",n:1},
+  {id:"practice-four",label:"練習室・四人",src:"assets/scene/comp-006b-dance-practice-day.jpg",unlock:{type:"cardStory",n:1},
    alt:"陸燼、白予澈、夏曜安、沈律衡在練習室排練"},
-  {id:"hotpot",label:"火鍋日常",src:"https://liangillian.github.io/astra-ink-game/assets/group/group-daily-hotpot-qg5crhpm.jpg",unlock:{type:"totalAff",n:80},
+  {id:"hotpot",label:"火鍋日常",src:"assets/daily/group-daily-hotpot.jpg",unlock:{type:"totalAff",n:80},
    alt:"陸燼、白予澈、夏曜安、沈律衡一起吃火鍋"},
-  {id:"street",label:"白天街道",src:"https://liangillian.github.io/astra-ink-game/assets/group/group-day-street.jpg",unlock:{type:"day",n:7},
+  {id:"street",label:"白天街道",src:"assets/scene/city-007-celoria-cafe-street-day.jpg",unlock:{type:"day",n:7},
    alt:"陸燼、白予澈、夏曜安、沈律衡走在白天的街道上"},
-  {id:"amusement",label:"遊樂園黃昏",src:"https://liangillian.github.io/astra-ink-game/assets/group/group-daily-amusement-9d8a9r69.jpg",unlock:{type:"maxAff",n:60},
+  {id:"amusement",label:"遊樂園黃昏",src:"assets/daily/group-daily-amusement.jpg",unlock:{type:"maxAff",n:60},
    alt:"陸燼、白予澈、夏曜安、沈律衡在黃昏的遊樂園自拍"},
-  {id:"rooftop-daily",label:"天台日常",src:"https://liangillian.github.io/astra-ink-game/assets/group/group-daily-rooftop-x3zf03fr.jpg",unlock:{type:"totalAff",n:160},
+  {id:"rooftop-daily",label:"天台日常",src:"assets/daily/group-daily-rooftop.jpg",unlock:{type:"totalAff",n:160},
    alt:"陸燼、白予澈、夏曜安、沈律衡在天台休息"},
-  {id:"night-city",label:"夜晚城市",src:"https://liangillian.github.io/astra-ink-game/assets/group/group-night-city.jpg",unlock:{type:"maxAff",n:80},
+  {id:"night-city",label:"夜晚城市",src:"assets/group/group-night-city.jpg",unlock:{type:"maxAff",n:80},
    alt:"陸燼、白予澈、夏曜安、沈律衡站在夜晚城市的霓虹燈前"},
-  {id:"concert",label:"星月演唱會",src:"https://liangillian.github.io/astra-ink-game/assets/group/scene-concert-four-dz8bc1d5.webp",unlock:{type:"completed"},
+  {id:"concert",label:"星月演唱會",src:"assets/group/scene-concert-four.webp",unlock:{type:"completed"},
    alt:"陸燼、白予澈、夏曜安、沈律衡在星月舞台上演出"},
-  {id:"finale",label:"日蝕舞台",src:"https://liangillian.github.io/astra-ink-game/assets/group/group-stage-finale-pzkrcs30.jpg",unlock:{type:"minAff",n:60},
+  {id:"finale",label:"日蝕舞台",src:"assets/group/group-stage-finale.jpg",unlock:{type:"minAff",n:60},
    alt:"陸燼、白予澈、夏曜安、沈律衡在日蝕舞台謝幕，彩帶紛飛"},
-  {id:"meeting-day",label:"出道企劃會議",src:"https://liangillian.github.io/astra-ink-game/assets/group/group-meeting-day-zfz35c4p.jpg",unlock:{type:"cardStory",n:3},
+  {id:"meeting-day",label:"出道企劃會議",src:"assets/cg/cg-010-group-name-meeting.jpg",unlock:{type:"cardStory",n:3},
    alt:"陸燼、白予澈、夏曜安、沈律衡在會議室討論出道企劃"},
-  {id:"chibi-stage",label:"Q版舞台",src:"https://liangillian.github.io/astra-ink-game/assets/group/group-chibi-stage-jk59229r.jpg",unlock:{type:"ssr",n:1},
+  {id:"chibi-stage",label:"Q版舞台",src:"assets/group/group-chibi-stage.jpg",unlock:{type:"ssr",n:1},
    alt:"Q版陸燼、白予澈、夏曜安、沈律衡在金色舞台上演出"},
-  {id:"white-stage",label:"白色星芒舞台",src:"https://liangillian.github.io/astra-ink-game/assets/group/group-wide-t5a3dgz0.jpg",unlock:{type:"ssr",n:4},
+  {id:"white-stage",label:"白色星芒舞台",src:"assets/group/group-wide.jpg",unlock:{type:"ssr",n:4},
    alt:"陸燼、白予澈、夏曜安、沈律衡站在白色星芒舞台上"},
-  {id:"chibi-dorm",label:"Q版宿舍",src:"https://liangillian.github.io/astra-ink-game/assets/group/group-chibi-dorm-6zdx3wbt.jpg",unlock:{type:"achievement",n:3},
+  {id:"chibi-dorm",label:"Q版宿舍",src:"assets/group/group-chibi-dorm.jpg",unlock:{type:"achievement",n:3},
    alt:"Q版陸燼、白予澈、夏曜安、沈律衡在宿舍沙發上吃甜點"},
-  {id:"stage-cafe",label:"舞台與咖啡廳",src:"https://liangillian.github.io/astra-ink-game/assets/group/scene-stage-cafe-tjycpq0w.jpg",unlock:{type:"festival"},
+  {id:"stage-cafe",label:"舞台與咖啡廳",src:"assets/scene/scene-004-livehouse.jpg",unlock:{type:"festival"},
    alt:"左邊是 Ink the Stars 舞台，右邊是四人在咖啡廳休息"}
 ];
 var CHAPTERS=["星光尚未抵達","不同的軌道","笑容之外","黑夜的聲音","休止符","沉默的重量","星群交會","聚光燈之外","偏離軌道","我們的軌道","燈光亮起之前","此刻群星閃耀"]; /* phase2 章節名稱一致 */
 var MEMBERS=[
-  {id:"viren",name:"陸燼",color:"#ff6a5e",img:"https://liangillian.github.io/astra-ink-game/assets/lujin/viren-main-crdmb4cf.jpg"},
-  {id:"silas",name:"白予澈",color:"#c4a7ff",img:"https://liangillian.github.io/astra-ink-game/assets/baiyuche/silas-main-mwdaab3k.jpg"},
-  {id:"nova",name:"夏曜安",color:"#f5c04e",img:"https://liangillian.github.io/astra-ink-game/assets/xiayaoan/nova-main-9sqs47n1.jpg"},
-  {id:"noir",name:"沈律衡",color:"#a8c3ec",img:"https://liangillian.github.io/astra-ink-game/assets/shenluheng/noir-main-6xfn8j4j.jpg"}
+  {id:"viren",name:"陸燼",color:"#ff6a5e",img:"assets/promo/astra-lujin.jpg"},
+  {id:"silas",name:"白予澈",color:"#c4a7ff",img:"assets/promo/astra-baiyuche.jpg"},
+  {id:"nova",name:"夏曜安",color:"#f5c04e",img:"assets/promo/astra-xiayaoan.jpg"},
+  {id:"noir",name:"沈律衡",color:"#a8c3ec",img:"assets/promo/astra-shenluheng.jpg"}
 ];
 var ICONS={
   book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
@@ -8637,13 +8637,13 @@ function taipeiParts(ts){
 /* 活動橫幅：照卡池真實開放日期，開放中的限定池優先，沒有就預告下一池 */
 var EVENT_POOLS=[
   {start:"12-01",end:"12-26",label:"雪國星鈴夜",kind:"聖誕限定",windowLabel:"12/1–12/26",
-   img:"https://liangillian.github.io/astra-ink-game/assets/group/group-cover-bfpk19na.jpg"},
+   img:"assets/group/group-cover.jpg"},
   {start:"12-27",end:"01-03",label:"零點星軌",kind:"跨年限定",windowLabel:"12/27–1/3",
-   img:"https://liangillian.github.io/astra-ink-game/assets/group/group-night-city.jpg"},
+   img:"assets/group/group-night-city.jpg"},
   {start:"02-01",end:"02-15",label:"緋紅星語",kind:"情人節限定",windowLabel:"2/1–2/15",
-   img:"https://liangillian.github.io/astra-ink-game/assets/group/group-daily-rooftop-x3zf03fr.jpg"},
+   img:"assets/daily/group-daily-rooftop.jpg"},
   {start:"07-01",end:"08-31",label:"盛夏星浪",kind:"夏日限定",windowLabel:"7/1–8/31",
-   img:"https://liangillian.github.io/astra-ink-game/assets/xiayaoan/nova-daily-04-beach-sunset-61f0cd7d.jpg"}
+   img:"assets/daily/xiayaoan-beach-sunset.jpg"}
 ];
 function renderEvent(){
   var title=root.querySelector("[data-mh-event-title]");
@@ -8723,7 +8723,7 @@ function build(){
           '<button type="button" class="mh-icon-btn mh-gear" data-mh="settings" aria-label="我的設定" title="我的設定">'+icon("gear")+'</button>'+
         '</div></div>'+
       '<figure class="mh-hero"><div class="mh-hero-blur" aria-hidden="true"></div>'+
-        '<img data-mh-hero src="https://liangillian.github.io/astra-ink-game/assets/group/stage-four.jpg" alt="陸燼、白予澈、夏曜安、沈律衡在星空舞台上演出">'+
+        '<img data-mh-hero src="assets/group/stage-four.jpg" alt="陸燼、白予澈、夏曜安、沈律衡在星空舞台上演出">'+
         '<figcaption><span class="mh-hero-side" aria-hidden="true">MUSIC — IDOL — STORY — INTERACTION</span>'+
         '<h1 class="mh-hero-title">ASTRA:INK</h1>'+
         '<p class="mh-hero-sub">OFFICIAL INTERACTIVE STORY</p></figcaption></figure>'+
@@ -8733,20 +8733,20 @@ function build(){
           '<img class="mh-card-img" src="assets/inline/icon-1d0e1dea5988.webp" alt="">'+
           '<span class="mh-sr-only" data-mh-sub="story"></span></button>'+
         '<div class="mh-six">'+
-        entryHtml("chat","https://liangillian.github.io/astra-ink-game/assets/group/ui-messages.jpg","私人訊息","私聊・團體聊天室")+
-        entryHtml("music","https://liangillian.github.io/astra-ink-game/assets/group/ui-music.jpg","音樂作品","專輯・單曲・小分隊")+
-        entryHtml("gacha","https://liangillian.github.io/astra-ink-game/assets/group/ui-gacha.jpg","限定卡池","角色卡・限定活動")+
+        entryHtml("chat","assets/ui/ui-messages.jpg","私人訊息","私聊・團體聊天室")+
+        entryHtml("music","assets/ui/ui-music.jpg","音樂作品","專輯・單曲・小分隊")+
+        entryHtml("gacha","assets/ui/ui-gacha.jpg","限定卡池","角色卡・限定活動")+
         '<button type="button" class="mh-entry mh-img-entry" data-mh="map" '+
           'aria-label="想去哪裡，地圖，練習室・錄音室・舞台後台・會議室・舞台・宿舍・餐廳，去找他們">'+
-          '<img class="mh-card-img" src="https://liangillian.github.io/astra-ink-game/assets/group/ui-story.jpg" alt="">'+
+          '<img class="mh-card-img" src="assets/ui/ui-story.jpg" alt="">'+
           '<span class="mh-rename mh-rename-map" aria-hidden="true">'+
             '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" '+
             'stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11z"/>'+
             '<circle cx="12" cy="10" r="2.6"/></svg>'+
             '<span class="mh-rn-en">MAP</span><b>想去哪裡</b>'+
             '<small>場景・去找他們</small></span></button>'+
-        entryHtml("collect","https://liangillian.github.io/astra-ink-game/assets/group/ui-collection.jpg","珍藏回憶","角色卡・CG・語音・劇情")+
-        entryHtml("missions","https://liangillian.github.io/astra-ink-game/assets/group/ui-schedule.jpg","行程通告","日常・活動・任務")+
+        entryHtml("collect","assets/ui/ui-collection.jpg","珍藏回憶","角色卡・CG・語音・劇情")+
+        entryHtml("missions","assets/ui/ui-schedule.jpg","行程通告","日常・活動・任務")+
         '</div>'+
       '</nav>'+
       '<button type="button" class="mh-event mh-img-btn" data-mh="gacha" aria-label="目前活動，點進限定卡池">'+
@@ -8789,8 +8789,8 @@ function applyBackground(){
   var hero=root.querySelector("[data-mh-hero]");
   backdrop.style.backgroundImage='url("'+bg.src+'")';
   /* 主視覺固定四人團體圖完整顯示；選的背景鋪在主頁底層，解鎖的背景還是看得到 */
-  if(!hero.dataset.uiFallback&&hero.getAttribute("src")!=="https://liangillian.github.io/astra-ink-game/assets/group/stage-four.jpg")
-    hero.setAttribute("src","https://liangillian.github.io/astra-ink-game/assets/group/stage-four.jpg");
+  if(!hero.dataset.uiFallback&&hero.getAttribute("src")!=="assets/group/stage-four.jpg")
+    hero.setAttribute("src","assets/group/stage-four.jpg");
 }
 function openPicker(){
   build();
@@ -9428,10 +9428,10 @@ else init();
 "use strict";
 var SAVE_KEY="astra-ink-share-save-v1";
 var MEMBERS=[
-  {id:"viren",name:"陸燼",role:"主唱",accent:"#ff6a2a",img:"https://liangillian.github.io/astra-ink-game/assets/lujin/viren-main-crdmb4cf.jpg",wait:[15,25],waitText:"回信不慢"},
-  {id:"silas",name:"白予澈",role:"隊長・製作人",accent:"#c4a7ff",img:"https://liangillian.github.io/astra-ink-game/assets/baiyuche/silas-main-mwdaab3k.jpg",wait:[20,35],waitText:"回信仔細"},
-  {id:"nova",name:"夏曜安",role:"主舞・門面",accent:"#f5c04e",img:"https://liangillian.github.io/astra-ink-game/assets/xiayaoan/nova-main-9sqs47n1.jpg",wait:[8,15],waitText:"回信最快"},
-  {id:"noir",name:"沈律衡",role:"主 Rapper",accent:"#cbd5e1",img:"https://liangillian.github.io/astra-ink-game/assets/shenluheng/noir-main-6xfn8j4j.jpg",wait:[30,50],waitText:"回信最慢"}
+  {id:"viren",name:"陸燼",role:"主唱",accent:"#ff6a2a",img:"assets/promo/astra-lujin.jpg",wait:[15,25],waitText:"回信不慢"},
+  {id:"silas",name:"白予澈",role:"隊長・製作人",accent:"#c4a7ff",img:"assets/promo/astra-baiyuche.jpg",wait:[20,35],waitText:"回信仔細"},
+  {id:"nova",name:"夏曜安",role:"主舞・門面",accent:"#f5c04e",img:"assets/promo/astra-xiayaoan.jpg",wait:[8,15],waitText:"回信最快"},
+  {id:"noir",name:"沈律衡",role:"主 Rapper",accent:"#cbd5e1",img:"assets/promo/astra-shenluheng.jpg",wait:[30,50],waitText:"回信最慢"}
 ];
 function memberOf(id){
   for(var i=0;i<MEMBERS.length;i++)if(MEMBERS[i].id===id)return MEMBERS[i];
@@ -9938,10 +9938,10 @@ function renderList(){
       var isIn=l.dir==="in";
       var who=!isIn?memberOf(l.to):(l.gift==="login"
         ?(l.claimed&&l.giftFrom?memberOf(l.giftFrom)
-          :{name:"神秘寄件人",img:"https://liangillian.github.io/astra-ink-game/assets/group/group-wide-t5a3dgz0.jpg",accent:"#f5c04e"})
+          :{name:"神秘寄件人",img:"assets/group/group-wide.jpg",accent:"#f5c04e"})
         :l.gift
-        ?{name:"星蝕方舟娛樂",img:"https://liangillian.github.io/astra-ink-game/assets/group/group-wide-t5a3dgz0.jpg",accent:"#f5c04e"}
-        :{name:"ASTRA:INK 四人",img:"https://liangillian.github.io/astra-ink-game/assets/group/group-wide-t5a3dgz0.jpg",accent:"#f5c04e"});
+        ?{name:"星蝕方舟娛樂",img:"assets/group/group-wide.jpg",accent:"#f5c04e"}
+        :{name:"ASTRA:INK 四人",img:"assets/group/group-wide.jpg",accent:"#f5c04e"});
       var st=letterStatus(l);
       var unread=(isIn&&(!l.read||(l.gift&&!l.claimed)))||(!isIn&&replyArrived(l)&&(!l.reply.read||(l.replyInk>0&&!l.replyInkClaimed)));
       var title=l.title||(isIn?"來自四人的信":"寄給"+who.name+"的信");
@@ -10027,10 +10027,10 @@ function renderRead(){
   if(l.dir==="in"){
     var senderObj=l.gift==="login"
       ?(l.claimed&&l.giftFrom?memberOf(l.giftFrom)
-        :{name:"神秘寄件人",img:"https://liangillian.github.io/astra-ink-game/assets/group/group-wide-t5a3dgz0.jpg",accent:"#f5c04e"})
+        :{name:"神秘寄件人",img:"assets/group/group-wide.jpg",accent:"#f5c04e"})
       :l.gift
-      ?{name:"星蝕方舟娛樂",img:"https://liangillian.github.io/astra-ink-game/assets/group/group-wide-t5a3dgz0.jpg",accent:"#f5c04e"}
-      :{name:"ASTRA:INK 四人",img:"https://liangillian.github.io/astra-ink-game/assets/group/group-wide-t5a3dgz0.jpg",accent:"#f5c04e"};
+      ?{name:"星蝕方舟娛樂",img:"assets/group/group-wide.jpg",accent:"#f5c04e"}
+      :{name:"ASTRA:INK 四人",img:"assets/group/group-wide.jpg",accent:"#f5c04e"};
     var greetTo=(playerProfile().preferredNickname||playerProfile().name||"").trim()||"經紀人";
     html+='<div class="mb-letter reply"><div class="mb-letter-head">'+
       '<img class="mb-ava" style="--mb-accent:'+senderObj.accent+'" src="'+senderObj.img+'" alt="'+esc(senderObj.name)+'">'+
@@ -10370,28 +10370,28 @@ var FESTIVAL_KEY="astra-home-bg-festival-v1";
 var CHAPTERS=["星光尚未抵達","不同的軌道","笑容之外","黑夜的聲音","休止符","沉默的重量","星群交會","聚光燈之外","偏離軌道","我們的軌道","燈光亮起之前","此刻群星閃耀"]; /* phase2 章節名稱一致 */
 /* 與主界面背景同一份清單與解鎖條件（只列要解鎖的，一開始就有的不提示） */
 var BGS=[
-  {id:"meeting-sunset",label:"會議室・黃昏",src:"https://liangillian.github.io/astra-ink-game/assets/group/scene-meeting-alt.jpg",unlock:{type:"chapter",n:2}},
-  {id:"studio",label:"錄音室",src:"https://liangillian.github.io/astra-ink-game/assets/group/scene-studio.jpg",unlock:{type:"chapter",n:3}},
-  {id:"meeting",label:"會議室・夜晚",src:"https://liangillian.github.io/astra-ink-game/assets/group/scene-meeting.jpg",unlock:{type:"chapter",n:4}},
-  {id:"studio-night",label:"錄音室・深夜",src:"https://liangillian.github.io/astra-ink-game/assets/group/scene-studio-alt.jpg",unlock:{type:"maxAff",n:40}},
-  {id:"backstage",label:"後台",src:"https://liangillian.github.io/astra-ink-game/assets/group/scene-backstage-four-rjf6mjxc.webp",unlock:{type:"chapter",n:5}},
+  {id:"meeting-sunset",label:"會議室・黃昏",src:"assets/scene/comp-002b-management-office-day.jpg",unlock:{type:"chapter",n:2}},
+  {id:"studio",label:"錄音室",src:"assets/scene/comp-009-studio.jpg",unlock:{type:"chapter",n:3}},
+  {id:"meeting",label:"會議室・夜晚",src:"assets/scene/comp-002-management-office.jpg",unlock:{type:"chapter",n:4}},
+  {id:"studio-night",label:"錄音室・深夜",src:"assets/scene/comp-009b-studio-day.jpg",unlock:{type:"maxAff",n:40}},
+  {id:"backstage",label:"後台",src:"assets/group/scene-backstage-four.webp",unlock:{type:"chapter",n:5}},
   {id:"daily",label:"便利商店日常",src:"assets/group/group-daily-convenience-fixed.jpg",unlock:{type:"chapter",n:6}},
-  {id:"rooftop",label:"天台星夜",src:"https://liangillian.github.io/astra-ink-game/assets/group/scene-rooftop-four-mzns986b.webp",unlock:{type:"chapter",n:7}},
-  {id:"restaurant",label:"餐廳",src:"https://liangillian.github.io/astra-ink-game/assets/group/scene-restaurant.jpg",unlock:{type:"day",n:3}},
-  {id:"dorm",label:"宿舍・夜晚",src:"https://liangillian.github.io/astra-ink-game/assets/group/scene-dorm-night.jpg",unlock:{type:"day",n:5}},
-  {id:"practice-four",label:"練習室・四人",src:"https://liangillian.github.io/astra-ink-game/assets/group/group-practice-room-v0q2z67f.jpg",unlock:{type:"cardStory",n:1}},
-  {id:"hotpot",label:"火鍋日常",src:"https://liangillian.github.io/astra-ink-game/assets/group/group-daily-hotpot-qg5crhpm.jpg",unlock:{type:"totalAff",n:80}},
-  {id:"street",label:"白天街道",src:"https://liangillian.github.io/astra-ink-game/assets/group/group-day-street.jpg",unlock:{type:"day",n:7}},
-  {id:"amusement",label:"遊樂園黃昏",src:"https://liangillian.github.io/astra-ink-game/assets/group/group-daily-amusement-9d8a9r69.jpg",unlock:{type:"maxAff",n:60}},
-  {id:"rooftop-daily",label:"天台日常",src:"https://liangillian.github.io/astra-ink-game/assets/group/group-daily-rooftop-x3zf03fr.jpg",unlock:{type:"totalAff",n:160}},
-  {id:"night-city",label:"夜晚城市",src:"https://liangillian.github.io/astra-ink-game/assets/group/group-night-city.jpg",unlock:{type:"maxAff",n:80}},
-  {id:"concert",label:"星月演唱會",src:"https://liangillian.github.io/astra-ink-game/assets/group/scene-concert-four-dz8bc1d5.webp",unlock:{type:"completed"}},
-  {id:"finale",label:"日蝕舞台",src:"https://liangillian.github.io/astra-ink-game/assets/group/group-stage-finale-pzkrcs30.jpg",unlock:{type:"minAff",n:60}},
-  {id:"meeting-day",label:"出道企劃會議",src:"https://liangillian.github.io/astra-ink-game/assets/group/group-meeting-day-zfz35c4p.jpg",unlock:{type:"cardStory",n:3}},
-  {id:"chibi-stage",label:"Q版舞台",src:"https://liangillian.github.io/astra-ink-game/assets/group/group-chibi-stage-jk59229r.jpg",unlock:{type:"ssr",n:1}},
-  {id:"white-stage",label:"白色星芒舞台",src:"https://liangillian.github.io/astra-ink-game/assets/group/group-wide-t5a3dgz0.jpg",unlock:{type:"ssr",n:4}},
-  {id:"chibi-dorm",label:"Q版宿舍",src:"https://liangillian.github.io/astra-ink-game/assets/group/group-chibi-dorm-6zdx3wbt.jpg",unlock:{type:"achievement",n:3}},
-  {id:"stage-cafe",label:"舞台與咖啡廳",src:"https://liangillian.github.io/astra-ink-game/assets/group/scene-stage-cafe-tjycpq0w.jpg",unlock:{type:"festival"}}
+  {id:"rooftop",label:"天台星夜",src:"assets/group/scene-rooftop-four.webp",unlock:{type:"chapter",n:7}},
+  {id:"restaurant",label:"餐廳",src:"assets/scene/dorm-004-kitchen-dining.jpg",unlock:{type:"day",n:3}},
+  {id:"dorm",label:"宿舍・夜晚",src:"assets/scene/dorm-003-living-room.jpg",unlock:{type:"day",n:5}},
+  {id:"practice-four",label:"練習室・四人",src:"assets/scene/comp-006b-dance-practice-day.jpg",unlock:{type:"cardStory",n:1}},
+  {id:"hotpot",label:"火鍋日常",src:"assets/daily/group-daily-hotpot.jpg",unlock:{type:"totalAff",n:80}},
+  {id:"street",label:"白天街道",src:"assets/scene/city-007-celoria-cafe-street-day.jpg",unlock:{type:"day",n:7}},
+  {id:"amusement",label:"遊樂園黃昏",src:"assets/daily/group-daily-amusement.jpg",unlock:{type:"maxAff",n:60}},
+  {id:"rooftop-daily",label:"天台日常",src:"assets/daily/group-daily-rooftop.jpg",unlock:{type:"totalAff",n:160}},
+  {id:"night-city",label:"夜晚城市",src:"assets/group/group-night-city.jpg",unlock:{type:"maxAff",n:80}},
+  {id:"concert",label:"星月演唱會",src:"assets/group/scene-concert-four.webp",unlock:{type:"completed"}},
+  {id:"finale",label:"日蝕舞台",src:"assets/group/group-stage-finale.jpg",unlock:{type:"minAff",n:60}},
+  {id:"meeting-day",label:"出道企劃會議",src:"assets/cg/cg-010-group-name-meeting.jpg",unlock:{type:"cardStory",n:3}},
+  {id:"chibi-stage",label:"Q版舞台",src:"assets/group/group-chibi-stage.jpg",unlock:{type:"ssr",n:1}},
+  {id:"white-stage",label:"白色星芒舞台",src:"assets/group/group-wide.jpg",unlock:{type:"ssr",n:4}},
+  {id:"chibi-dorm",label:"Q版宿舍",src:"assets/group/group-chibi-dorm.jpg",unlock:{type:"achievement",n:3}},
+  {id:"stage-cafe",label:"舞台與咖啡廳",src:"assets/scene/scene-004-livehouse.jpg",unlock:{type:"festival"}}
 ];
 var ICONS={
   book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
@@ -10654,7 +10654,7 @@ window.addEventListener("storage",poll);
   document.body.appendChild(el);
   /* 標題圖備援：主圖載不到就換備用圖，再不行就藏起來只留星軌，絕不露破圖圖示 */
   var titleImg=el.querySelector(".als-title");
-  var titleFallbacks=["https://liangillian.github.io/astra-ink-game/assets/group/ui-title-screen.jpg","https://liangillian.github.io/astra-ink-game/assets/group/ui-title-screen-alt.jpg"];
+  var titleFallbacks=["assets/ui/ui-title-screen.jpg","assets/ui/ui-title-screen-alt.jpg"];
   function titleImgError(){
     var next=titleFallbacks.shift();
     if(next){titleImg.src=next;}
@@ -11162,10 +11162,10 @@ function goMainThen(re,fallbackId){
 /* 名字暱稱設定放在帳號彈窗裡展開；儲存時填回原本的名字表單再送出，
    走原本的存檔方式，存檔格式與資料都不改。 */
 var NAME_MEMBERS=[
-  {id:"viren",name:"陸燼",img:"https://liangillian.github.io/astra-ink-game/assets/lujin/viren-chibi-yeefne9q.jpg"},
-  {id:"silas",name:"白予澈",img:"https://liangillian.github.io/astra-ink-game/assets/baiyuche/silas-chibi-prjjmmjs.jpg"},
-  {id:"nova",name:"夏曜安",img:"https://liangillian.github.io/astra-ink-game/assets/xiayaoan/nova-chibi-fbp3qjsz.jpg"},
-  {id:"noir",name:"沈律衡",img:"https://liangillian.github.io/astra-ink-game/assets/shenluheng/noir-chibi-q72je6r3.jpg"}
+  {id:"viren",name:"陸燼",img:"assets/group/viren-chibi.jpg"},
+  {id:"silas",name:"白予澈",img:"assets/group/silas-chibi.jpg"},
+  {id:"nova",name:"夏曜安",img:"assets/group/nova-chibi.jpg"},
+  {id:"noir",name:"沈律衡",img:"assets/group/noir-chibi.jpg"}
 ];
 function readSaveAll(){
   try{return JSON.parse(window.localStorage.getItem(SAVE_KEY)||"null")||{};}
@@ -11739,7 +11739,7 @@ function ensureInteractGames(){
   if(!raise||raise.querySelector(".astra-interact-games"))return;
   var btn=document.createElement("button");
   btn.type="button";btn.className="astra-interact-games";
-  btn.innerHTML="<b>小遊戲</b><span>卡牌連連看・拼圖・翻牌・節拍・跑酷・做應援物，陪他們一起玩</span>";
+  btn.innerHTML="<b>小遊戲</b><span>星軌觀測・找線索・攝影棚・連連看・拼圖・記憶翻牌・節拍，陪他們一起玩</span>";
   btn.addEventListener("click",function(){
     var tabs=document.querySelectorAll('nav[aria-label="主要分頁"] button');
     for(var i=0;i<tabs.length;i++){
@@ -12342,10 +12342,10 @@ function setupRunner(dlg){
 
 /* ---- 星幣商城：小遊戲賺星幣（越快越多），星幣在這裡買東西送禮，星墨留著抽卡 ---- */
 var MG_MEMBERS=[
-  {id:"viren",name:"陸燼",img:"https://liangillian.github.io/astra-ink-game/assets/lujin/viren-chibi-yeefne9q.jpg"},
-  {id:"silas",name:"白予澈",img:"https://liangillian.github.io/astra-ink-game/assets/baiyuche/silas-chibi-prjjmmjs.jpg"},
-  {id:"nova",name:"夏曜安",img:"https://liangillian.github.io/astra-ink-game/assets/xiayaoan/nova-chibi-fbp3qjsz.jpg"},
-  {id:"noir",name:"沈律衡",img:"https://liangillian.github.io/astra-ink-game/assets/shenluheng/noir-chibi-q72je6r3.jpg"}];
+  {id:"viren",name:"陸燼",img:"assets/group/viren-chibi.jpg"},
+  {id:"silas",name:"白予澈",img:"assets/group/silas-chibi.jpg"},
+  {id:"nova",name:"夏曜安",img:"assets/group/nova-chibi.jpg"},
+  {id:"noir",name:"沈律衡",img:"assets/group/noir-chibi.jpg"}];
 var MG_GIFTS=[
   {id:"coffee",name:"無糖黑咖啡",price:40,desc:"苦得俐落，一點糖都不加。"},
   {id:"blacktea",name:"黑茶禮盒",price:60,desc:"香氣正，包裝也挑得講究。"},
@@ -12495,7 +12495,7 @@ function mgOpenShop(currency){
   var supplyIds=MG_SUPPLY.map(function(it){return it.id;});
 
   function priceHtml(curName,base,rate){
-    var ic='<img class="cur-ic" src="https://liangillian.github.io/astra-ink-game/assets/icon-star-'+
+    var ic='<img class="cur-ic" src="assets/ui/icon-star-'+
       (curName==="星墨"?"ink":"coin")+'.webp" alt="">';
     if(!rate)return '<span class="mg-price">'+ic+curName+' '+base+'</span>';
     var now=Math.max(1,Math.round(base*(1-rate)));
@@ -12787,10 +12787,12 @@ function mgInteractGate(){
     gate.innerHTML=
       '<button type="button" class="mg-gate-card" data-gate="map" '+
       'aria-label="地圖，練習室・錄音室・舞台後台・會議室・舞台・宿舍・餐廳，去找他們">'+
-      '<img class="mg-gate-banner" src="https://liangillian.github.io/astra-ink-game/assets/group/ui-card-map.jpg" alt=""></button>'+
+      '<img class="mg-gate-scene" src="assets/scene/comp-001c-lobby-main.jpg" alt="">'+
+      '<span class="mgx-hub-en">MAP</span><span class="mgx-hub-zh">想去哪裡</span></button>'+
       '<button type="button" class="mg-gate-card" data-gate="games" '+
-      'aria-label="小遊戲，卡牌連連看・拼圖・翻牌・節拍・跑酷・收集應援物">'+
-      '<img class="mg-gate-banner" src="https://liangillian.github.io/astra-ink-game/assets/group/ui-card-minigame.jpg" alt=""></button>';
+      'aria-label="小遊戲，星軌觀測・找線索・攝影棚・連連看・拼圖・記憶翻牌・節拍">'+
+      '<img class="mg-gate-scene" src="assets/group/group-practice-room.webp" alt="">'+
+      '<span class="mgx-hub-en">MINI GAMES</span><span class="mgx-hub-zh">小遊戲</span></button>';
     gate.querySelector('[data-gate="map"]').addEventListener("click",function(){
       mgGateMode="map";mgInteractGate();
     });
@@ -13148,7 +13150,7 @@ hr{border:none;height:1px;background:linear-gradient(90deg,transparent,var(--xf-
   --mh-glass:linear-gradient(180deg,rgba(38,35,54,.72),rgba(13,12,20,.88));
   --mh-serif:Georgia,"Songti TC","PMingLiU","MingLiU","Noto Serif TC",serif;
   bottom:4.4rem;color:var(--mh-silver);
-  background:url("https://liangillian.github.io/astra-ink-game/assets/group/ui-bg-star-orbit.jpg") 50% 32%/cover no-repeat #160e2c;
+  background:url("assets/ui/ui-bg-star-orbit.jpg") 50% 32%/cover no-repeat #160e2c;
 }
 #astra-main-home::before{inset:8px 8px calc(var(--mh-nav-h,4.4rem) + 8px);
   border-color:rgba(214,209,232,.22)}
@@ -13205,7 +13207,7 @@ hr{border:none;height:1px;background:linear-gradient(90deg,transparent,var(--xf-
   box-shadow:inset 0 0 0 4px rgba(7,6,12,.5),inset 0 0 0 5px var(--mh-line-soft),
     0 24px 54px rgba(0,0,0,.6)}
 #astra-main-home .mh-hero-blur{position:absolute;inset:-24px;
-  background:url("https://liangillian.github.io/astra-ink-game/assets/group/stage-four.jpg") 50% 30%/cover no-repeat;
+  background:url("assets/group/stage-four.jpg") 50% 30%/cover no-repeat;
   filter:blur(20px) brightness(.5) saturate(.9)}
 #astra-main-home .mh-hero img{position:relative;width:100%;height:100%;display:block;
   object-fit:contain;object-position:50% 26%}
@@ -13286,7 +13288,7 @@ hr{border:none;height:1px;background:linear-gradient(90deg,transparent,var(--xf-
   padding:1rem 3.6rem 1rem 1.15rem;border:1px solid var(--mh-line);border-radius:.9rem;
   color:var(--mh-silver);font:inherit;overflow:hidden;
   background:linear-gradient(90deg,rgba(7,6,12,.95) 26%,rgba(7,6,12,.62) 60%,rgba(7,6,12,.28)),
-    url("https://liangillian.github.io/astra-ink-game/assets/group/stage-encore.jpg") 74% 30%/cover no-repeat #100e18;
+    url("assets/group/stage-encore.jpg") 74% 30%/cover no-repeat #100e18;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.13),0 18px 40px rgba(0,0,0,.5)}
 #astra-main-home .mh-ms-en{font-size:9px;letter-spacing:.44em;color:var(--mh-dim)}
 #astra-main-home .mh-ms-title{font-family:var(--mh-serif);font-size:1.72rem;font-weight:700;
@@ -13310,31 +13312,31 @@ hr{border:none;height:1px;background:linear-gradient(90deg,transparent,var(--xf-
   transition:border-color .18s ease,transform .18s ease}
 #astra-main-home .mh-entry[data-mh="chat"]{background-image:
   linear-gradient(180deg,rgba(9,8,15,.90),rgba(9,8,15,.66) 55%,rgba(9,8,15,.94)),
-  url("https://liangillian.github.io/astra-ink-game/assets/group/scene-dorm-night.jpg")}
+  url("assets/scene/dorm-003-living-room.jpg")}
 #astra-main-home .mh-entry[data-mh="music"]{background-image:
   linear-gradient(180deg,rgba(9,8,15,.90),rgba(9,8,15,.66) 55%,rgba(9,8,15,.94)),
-  url("https://liangillian.github.io/astra-ink-game/assets/group/scene-studio-alt.jpg")}
+  url("assets/scene/comp-009b-studio-day.jpg")}
 #astra-main-home .mh-entry[data-mh="gacha"]{background-image:
   linear-gradient(180deg,rgba(9,8,15,.88),rgba(9,8,15,.62) 55%,rgba(9,8,15,.94)),
-  url("https://liangillian.github.io/astra-ink-game/assets/group/group-cover-bfpk19na.jpg");background-position:82% 12%}
+  url("assets/group/group-cover.jpg");background-position:82% 12%}
 #astra-main-home .mh-entry[data-mh="map"]{background-image:
   linear-gradient(180deg,rgba(9,8,15,.90),rgba(9,8,15,.66) 55%,rgba(9,8,15,.94)),
-  url("https://liangillian.github.io/astra-ink-game/assets/group/group-practice-room-v0q2z67f.jpg")}
+  url("assets/scene/comp-006b-dance-practice-day.jpg")}
 #astra-main-home .mh-entry[data-mh="collect"]{background-image:
   linear-gradient(180deg,rgba(9,8,15,.90),rgba(9,8,15,.66) 55%,rgba(9,8,15,.94)),
-  url("https://liangillian.github.io/astra-ink-game/assets/group/group-daily-hotpot-qg5crhpm.jpg")}
+  url("assets/daily/group-daily-hotpot.jpg")}
 #astra-main-home .mh-entry[data-mh="missions"]{background-image:
   linear-gradient(180deg,rgba(9,8,15,.90),rgba(9,8,15,.66) 55%,rgba(9,8,15,.94)),
-  url("https://liangillian.github.io/astra-ink-game/assets/group/scene-meeting-alt.jpg")}
+  url("assets/scene/comp-002b-management-office-day.jpg")}
 #astra-main-home .mh-entry[data-mh="interact"]{background-image:
   linear-gradient(180deg,rgba(9,8,15,.90),rgba(9,8,15,.68) 55%,rgba(9,8,15,.94)),
-  url("https://liangillian.github.io/astra-ink-game/assets/group/group-daily-rooftop-x3zf03fr.jpg")}
+  url("assets/daily/group-daily-rooftop.jpg")}
 #astra-main-home .mh-entry[data-mh="shop"]{background-image:
   linear-gradient(180deg,rgba(9,8,15,.90),rgba(9,8,15,.68) 55%,rgba(9,8,15,.94)),
   url("assets/group/group-daily-convenience-fixed.jpg")}
 #astra-main-home .mh-entry[data-mh="mailbox"]{background-image:
   linear-gradient(180deg,rgba(9,8,15,.90),rgba(9,8,15,.68) 55%,rgba(9,8,15,.94)),
-  url("https://liangillian.github.io/astra-ink-game/assets/group/scene-rooftop-four-mzns986b.webp")}
+  url("assets/group/scene-rooftop-four.webp")}
 #astra-main-home .mh-extra .mh-entry{min-height:5.9rem}
 #astra-main-home .mh-entry .mh-ic{width:auto;height:auto;border:0;border-radius:0;
   background:none;box-shadow:none;color:#f0eef8;display:flex}
@@ -13458,10 +13460,10 @@ body.mh-open .ly-nav button.ly-on:not([data-cat="main"])::after{display:none}
 /* 六宮格背景跟新標籤對齊 */
 #astra-main-home .mh-entry[data-mh="interact"]{background-image:
   linear-gradient(180deg,rgba(9,8,15,.90),rgba(9,8,15,.66) 55%,rgba(9,8,15,.94)),
-  url("https://liangillian.github.io/astra-ink-game/assets/group/scene-dorm-night.jpg")}
+  url("assets/scene/dorm-003-living-room.jpg")}
 #astra-main-home .mh-entry[data-mh="chat"]{background-image:
   linear-gradient(180deg,rgba(9,8,15,.90),rgba(9,8,15,.68) 55%,rgba(9,8,15,.94)),
-  url("https://liangillian.github.io/astra-ink-game/assets/group/group-daily-rooftop-x3zf03fr.jpg")}
+  url("assets/daily/group-daily-rooftop.jpg")}
 
 /* ---- 活動橫幅 ---- */
 #astra-main-home .mh-event{position:relative;width:100%;margin-top:.55rem;cursor:pointer;
@@ -13469,7 +13471,7 @@ body.mh-open .ly-nav button.ly-on:not([data-cat="main"])::after{display:none}
   padding:.95rem 3.4rem .95rem 1.15rem;border:1px solid var(--mh-line);border-radius:.9rem;
   color:var(--mh-silver);font:inherit;overflow:hidden;
   background:linear-gradient(90deg,rgba(7,6,12,.94),rgba(16,14,26,.82) 55%,rgba(7,6,12,.6)),
-    url("https://liangillian.github.io/astra-ink-game/assets/group/scene-concert-four-dz8bc1d5.webp") 82% 30%/cover no-repeat #100e18;
+    url("assets/group/scene-concert-four.webp") 82% 30%/cover no-repeat #100e18;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.13),0 18px 40px rgba(0,0,0,.5);
   transition:border-color .18s ease,transform .18s ease}
 #astra-main-home .mh-event-left,#astra-main-home .mh-event-right{
@@ -13841,11 +13843,11 @@ else init();
   background:radial-gradient(circle at 50% 40%,#7a63c4 0%,#3a2a6e 52%,#17102e 100%)}
 #astra-chat .ac-listview{position:relative;
   background:linear-gradient(180deg,rgba(9,7,17,.90),rgba(9,7,17,.80) 42%,rgba(9,7,17,.66) 78%,rgba(9,7,17,.82)),
-    url("https://liangillian.github.io/astra-ink-game/assets/group/ui-bg-city-star.jpg") 50% 100%/cover no-repeat #0b0914}
+    url("assets/ui/ui-bg-city-star.jpg") 50% 100%/cover no-repeat #0b0914}
 #astra-chat .ac-topbar{position:relative;flex:none;display:flex;align-items:center;gap:.6rem;
   padding:.8rem .9rem .75rem;border-bottom:1px solid rgba(214,209,232,.24);
   background:linear-gradient(180deg,rgba(8,6,16,.18),rgba(8,6,16,.74)),
-    url("https://liangillian.github.io/astra-ink-game/assets/group/ui-bg-star-orbit.jpg") 50% 36%/cover no-repeat #0d0a18}
+    url("assets/ui/ui-bg-star-orbit.jpg") 50% 36%/cover no-repeat #0d0a18}
 #astra-chat .ac-round-btn{flex:none;width:3rem;height:3rem;padding:0;cursor:pointer;
   border:1px solid rgba(214,209,232,.4);border-radius:50%;overflow:hidden;background:#17132a;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 8px 22px rgba(0,0,0,.5)}
@@ -14005,7 +14007,7 @@ body.mg-interact .mg-interact-root{background:#0b0914}
 body.mg-interact .mg-interact-root>header{position:relative;z-index:2;gap:.7rem;
   padding:.85rem 1rem .8rem;border-bottom:1px solid rgba(214,209,232,.24);
   background:linear-gradient(180deg,rgba(8,6,16,.22),rgba(8,6,16,.78)),
-    url("https://liangillian.github.io/astra-ink-game/assets/group/ui-bg-star-orbit.jpg") 50% 34%/cover no-repeat #0d0a18}
+    url("assets/ui/ui-bg-star-orbit.jpg") 50% 34%/cover no-repeat #0d0a18}
 body.mg-interact .mg-interact-root>header>div:first-child>p:first-child{
   font-family:Georgia,"Songti TC","PMingLiU","Noto Serif TC",serif;
   font-size:1.28rem;font-weight:600;letter-spacing:.05em;color:#f6f3ff;
@@ -14016,12 +14018,12 @@ body.mg-interact .mg-interact-root>header>div:first-child>p:last-child{
 body.mg-interact header button[aria-label^="背景音設定"]{
   width:3rem;height:3rem;flex:none;border-radius:50%;overflow:hidden;
   border:1px solid rgba(214,209,232,.45);color:transparent;
-  background:url("https://liangillian.github.io/astra-ink-game/assets/group/ui-icon-music.jpg") 50% 50%/cover no-repeat #17132a;
+  background:url("assets/ui/ui-icon-music.jpg") 50% 50%/cover no-repeat #17132a;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 8px 22px rgba(0,0,0,.5)}
 body.mg-interact header button[aria-label^="背景音設定"] svg{opacity:0}
 body.mg-interact .mg-interact-main{
   background:linear-gradient(180deg,rgba(9,7,17,.72),rgba(9,7,17,.86) 55%,rgba(9,7,17,.94)),
-    url("https://liangillian.github.io/astra-ink-game/assets/group/ui-bg-star-orbit.jpg") 50% 0%/cover no-repeat #0b0914}
+    url("assets/ui/ui-bg-star-orbit.jpg") 50% 0%/cover no-repeat #0b0914}
 body.mg-interact .free-raise{padding:.9rem 1rem
   calc(5.4rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 body.mg-interact .mg-gate{gap:1rem}
@@ -14054,20 +14056,20 @@ body.mg-interact nav[aria-label="主要分頁"]{
 /* ---------- 主線頁 ---------- */
 .pg-story{padding-top:.9rem;
   background:linear-gradient(180deg,rgba(9,7,17,.42),rgba(9,7,17,.86) 34%,rgba(11,9,20,.97) 62%),
-    url("https://liangillian.github.io/astra-ink-game/assets/group/ui-bg-film-room.jpg") 50% 0/cover no-repeat #0b0914}
+    url("assets/ui/ui-bg-film-room.jpg") 50% 0/cover no-repeat #0b0914}
 .pg-story section[aria-label="你的存檔狀態"]{
   border:1px solid rgba(214,209,232,.38);border-radius:1.1rem;color:#ece9f6;
   background:linear-gradient(180deg,rgba(10,8,18,.55),rgba(10,8,18,.78)),
-    url("https://liangillian.github.io/astra-ink-game/assets/group/ui-panel-film.jpg") 50% 50%/cover no-repeat #141020;
+    url("assets/ui/ui-panel-film.jpg") 50% 50%/cover no-repeat #141020;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 14px 34px rgba(0,0,0,.5)}
 .pg-story section[aria-label="你的存檔狀態"] h2{color:#f6f3ff;letter-spacing:.08em}
 .pg-story section[aria-label="你的存檔狀態"] button{
-  background:url("https://liangillian.github.io/astra-ink-game/assets/group/ui-bar-slim.jpg") 50% 50%/100% 100% no-repeat #1a1626;
+  background:url("assets/ui/ui-bar-slim.jpg") 50% 50%/100% 100% no-repeat #1a1626;
   color:#f2f0f8;border:0;border-radius:.7rem}
 .pg-story-hero{position:relative;height:16.8rem;border-radius:1.15rem;overflow:hidden;
   border:1px solid rgba(214,209,232,.45);
   background:linear-gradient(180deg,rgba(9,7,17,.04),rgba(9,7,17,.24) 52%,rgba(9,7,17,.9)),
-    url("https://liangillian.github.io/astra-ink-game/assets/group/ui-stage-clapper.jpg") 50% 62%/cover no-repeat #100c1e;
+    url("assets/ui/ui-stage-clapper.jpg") 50% 62%/cover no-repeat #100c1e;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 20px 44px rgba(0,0,0,.58)}
 .pg-story-hero>img{position:absolute;right:.8rem;top:.8rem;width:50%;height:50%;
   object-fit:cover;object-position:50% 22%;transform:rotate(2deg);
@@ -14080,11 +14082,11 @@ body.mg-interact nav[aria-label="主要分頁"]{
 .pg-story-hero>span>span:last-child{color:#d5cfe6;font-weight:600;line-height:1.55}
 .pg-story-card{border:1px solid rgba(214,209,232,.4);border-radius:1.15rem;
   background:linear-gradient(180deg,rgba(10,8,18,.5),rgba(10,8,18,.76)),
-    url("https://liangillian.github.io/astra-ink-game/assets/group/ui-panel-star.jpg") 50% 62%/114% 138% no-repeat #141020;
+    url("assets/ui/ui-panel-star.jpg") 50% 62%/114% 138% no-repeat #141020;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 18px 40px rgba(0,0,0,.55)}
 .pg-story-card>p,.pg-story-card>div>p{color:#f2f0f8}
 .pg-story-card .pg-progress{height:.95rem;border-radius:.45rem;overflow:hidden;
-  background:url("https://liangillian.github.io/astra-ink-game/assets/group/ui-bar-progress.jpg") 50% 50%/104% 190% no-repeat #17132a;
+  background:url("assets/ui/ui-bar-progress.jpg") 50% 50%/104% 190% no-repeat #17132a;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
 .pg-story-card .pg-progress>div{height:100%;border-radius:.45rem;
   background:linear-gradient(90deg,#8f8aa8,#e9e6f4 70%,#fff);
@@ -14092,7 +14094,7 @@ body.mg-interact nav[aria-label="主要分頁"]{
 .pg-story-card .pg-continue{height:3.65rem;border:0;border-radius:.55rem;color:#f6f3ff;
   clip-path:polygon(2.6% 0,97.4% 0,100% 50%,97.4% 100%,2.6% 100%,0 50%);
   font-size:1.16rem;letter-spacing:.1em;
-  background:url("https://liangillian.github.io/astra-ink-game/assets/group/ui-btn-arrow.jpg") 50% 50%/102% 235% no-repeat #1a1626 !important;
+  background:url("assets/ui/ui-btn-arrow.jpg") 50% 50%/102% 235% no-repeat #1a1626 !important;
   color:#f6f3ff !important;border-radius:.55rem !important;
   text-shadow:0 2px 12px rgba(0,0,0,.75);
   box-shadow:0 14px 32px rgba(0,0,0,.5)}
@@ -14124,7 +14126,7 @@ body.mg-interact nav[aria-label="主要分頁"]{
 /* ---------- 任務頁 ---------- */
 .pg-missions{padding-top:.9rem;
   background:linear-gradient(180deg,rgba(9,7,17,.5),rgba(9,7,17,.88) 36%,rgba(11,9,20,.97) 60%),
-    url("https://liangillian.github.io/astra-ink-game/assets/group/ui-bg-film-room.jpg") 50% 0/cover no-repeat #0b0914}
+    url("assets/ui/ui-bg-film-room.jpg") 50% 0/cover no-repeat #0b0914}
 .pg-mission-hero{height:8.4rem;margin-bottom:.75rem;border-radius:1.15rem;
   border:1px solid rgba(214,209,232,.45);
   background:linear-gradient(180deg,rgba(9,7,17,.05),rgba(9,7,17,.42)),
@@ -14159,7 +14161,7 @@ body.mg-interact nav[aria-label="主要分頁"]{
 .pg-missions article[aria-label^="任務《"]{
   border:1px solid rgba(214,209,232,.36);border-radius:1.1rem;color:#f2f0f8;
   background:linear-gradient(180deg,rgba(10,8,18,.42),rgba(10,8,18,.72)),
-    url("https://liangillian.github.io/astra-ink-game/assets/group/ui-bar-black.jpg") 50% 50%/cover no-repeat #141020;
+    url("assets/ui/ui-bar-black.jpg") 50% 50%/cover no-repeat #141020;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 14px 32px rgba(0,0,0,.48)}
 .pg-missions article[aria-label^="任務《"] h3{color:#f6f3ff}
 .pg-missions article[aria-label^="任務《"] h3 span{color:#e9e6f4}
@@ -14172,7 +14174,7 @@ body.mg-interact nav[aria-label="主要分頁"]{
   border:1px solid rgba(230,226,244,.55);border-radius:999px;color:#ece9f6;
   background:rgba(16,12,30,.6)}
 .pg-missions article[aria-label^="任務《"] [role="progressbar"]{height:.62rem;
-  background:url("https://liangillian.github.io/astra-ink-game/assets/group/ui-bar-progress.jpg") 50% 50%/100% 100% no-repeat #17132a}
+  background:url("assets/ui/ui-bar-progress.jpg") 50% 50%/100% 100% no-repeat #17132a}
 .pg-missions article[aria-label^="任務《"] [role="progressbar"]>div{
   background:linear-gradient(90deg,#8f8aa8,#e9e6f4 70%,#fff)}
 .pg-missions section[aria-label="星墨紀錄"]>div{
@@ -14186,7 +14188,7 @@ body.mg-interact nav[aria-label="主要分頁"]{
 /* ---------- 抽卡頁 ---------- */
 .pg-gacha{padding-top:.4rem;
   background:linear-gradient(180deg,rgba(9,7,17,.58),rgba(9,7,17,.9) 42%,rgba(11,9,20,.97)),
-    url("https://liangillian.github.io/astra-ink-game/assets/group/ui-frame-film.jpg") 50% 0/cover no-repeat #0b0914}
+    url("assets/ui/ui-frame-film.jpg") 50% 0/cover no-repeat #0b0914}
 .pg-gacha .gacha-tabbar{background:linear-gradient(to bottom,rgba(11,9,20,.97) 78%,rgba(11,9,20,0))}
 .pg-gacha .gacha-tab{border:1px solid rgba(214,209,232,.36);border-radius:999px;color:#d5cfe6;
   background:var(--ai-4aff6a94be04) 50% 50%/100% 100% no-repeat #1d1830;
@@ -14195,7 +14197,7 @@ body.mg-interact nav[aria-label="主要分頁"]{
   background:var(--ai-0de4364eee9a) 50% 50%/100% 100% no-repeat #cfc9de}
 .pg-gacha-hero{position:relative;height:15.9rem;border:1px solid rgba(230,226,244,.55);border-radius:1.2rem;
   background:linear-gradient(180deg,rgba(9,7,17,.02),rgba(9,7,17,.2) 55%,rgba(9,7,17,.72)),
-    url("https://liangillian.github.io/astra-ink-game/assets/group/ui-stage-card.jpg") 50% 45%/cover no-repeat #141020;
+    url("assets/ui/ui-stage-card.jpg") 50% 45%/cover no-repeat #141020;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 22px 48px rgba(0,0,0,.6),
     0 0 30px rgba(170,150,230,.22)}
 .pg-gacha-hero .gacha-hero-img{position:absolute;z-index:1;right:5.4%;top:6.8%;width:42.2%;height:78.4%;
@@ -14209,7 +14211,7 @@ body.mg-interact nav[aria-label="主要分頁"]{
 .pg-gacha-hero>span>span:last-child{color:#d8d2ea;font-weight:600;line-height:1.6}
 .pg-gacha-hero::after{content:"";position:absolute;right:2.6%;top:2.4%;width:47.8%;height:87.2%;
   pointer-events:none;z-index:0;border-radius:.8rem;
-  background:url("https://liangillian.github.io/astra-ink-game/assets/group/ui-frame-card-purple.jpg") 50% 50%/108% 105% no-repeat}
+  background:url("assets/ui/ui-frame-card-purple.jpg") 50% 50%/108% 105% no-repeat}
 .pg-gacha .gacha-poolchip{flex:1 1 44%;text-align:center;
   border:1px solid rgba(214,209,232,.4);border-radius:.85rem;
   padding:.72rem .45rem;color:#ece9f6;font-size:.86rem;white-space:nowrap;
@@ -14224,13 +14226,13 @@ body.mg-interact nav[aria-label="主要分頁"]{
 .pg-gacha section[aria-label="星墨與保底進度"]{
   border:1px solid rgba(214,209,232,.4);border-radius:1.15rem;
   background:linear-gradient(180deg,rgba(10,8,18,.42),rgba(10,8,18,.72)),
-    url("https://liangillian.github.io/astra-ink-game/assets/group/ui-panel-orbit.jpg") 50% 62%/114% 138% no-repeat #141020;
+    url("assets/ui/ui-panel-orbit.jpg") 50% 62%/114% 138% no-repeat #141020;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 16px 38px rgba(0,0,0,.52)}
 .pg-gacha section[aria-label="星墨與保底進度"] button[aria-label^="星墨餘額"]{
   border:1px solid rgba(230,226,244,.6);color:#f6f3ff;background:rgba(16,12,30,.66)}
 .pg-gacha section[aria-label="星墨與保底進度"] span{color:#d5cfe6}
 .pg-gacha section[aria-label="星墨與保底進度"] [role="progressbar"]{height:1.05rem;
-  border-radius:.4rem;background:url("https://liangillian.github.io/astra-ink-game/assets/group/ui-bar-progress.jpg") 50% 50%/100% 100% no-repeat #17132a}
+  border-radius:.4rem;background:url("assets/ui/ui-bar-progress.jpg") 50% 50%/100% 100% no-repeat #17132a}
 .pg-gacha section[aria-label="星墨與保底進度"] [role="progressbar"]>div{
   background:linear-gradient(90deg,#8f8aa8,#e9e6f4 70%,#fff);
   box-shadow:0 0 14px rgba(233,230,244,.5)}
@@ -14251,18 +14253,18 @@ body.mg-interact nav[aria-label="主要分頁"]{
 .pg-gacha section[aria-label="卡牌收藏冊"]>h2{color:#f6f3ff;letter-spacing:.08em}
 /* 卡背：翻卡前整張星軌卡背，稀有度光芒標籤留在底部 */
 .pg-gacha .gacha-cardback,.gacha-cardback{
-  background:url("https://liangillian.github.io/astra-ink-game/assets/group/ui-card-back.jpg") 50% 50%/cover no-repeat #141020;
+  background:url("assets/ui/ui-card-back.jpg") 50% 50%/cover no-repeat #141020;
   justify-content:flex-end;padding-bottom:.7rem;border-radius:.9rem}
 .gacha-cardback>span:first-child,.gacha-cardback>span:nth-child(2){display:none}
 .gacha-cardback>span:last-child{background:rgba(10,8,18,.78);border:1px solid rgba(230,226,244,.5);
   border-radius:999px;padding:.22rem .7rem}
-.gacha-orb{background:url("https://liangillian.github.io/astra-ink-game/assets/group/ui-card-back.jpg") 50% 50%/cover no-repeat #141020 !important;
+.gacha-orb{background:url("assets/ui/ui-card-back.jpg") 50% 50%/cover no-repeat #141020 !important;
   justify-content:flex-end;padding-bottom:1rem}
 .gacha-orb>span:first-child,.gacha-orb>span:nth-child(2){display:none}
 .gacha-orb>span:last-child{background:rgba(10,8,18,.78);border:1px solid rgba(230,226,244,.5);
   border-radius:999px;padding:.3rem .9rem}
 .pg-gacha .gacha-hidden-card{
-  background:url("https://liangillian.github.io/astra-ink-game/assets/group/ui-card-back.jpg") 50% 50%/cover no-repeat #141020}
+  background:url("assets/ui/ui-card-back.jpg") 50% 50%/cover no-repeat #141020}
 /* 稀有度卡框：透明 PNG 疊在卡圖邊框，黑／白底已去背，中心透明露出卡圖。
    SSR：收藏冊（與詳情、連連看）用橢圓框，抽卡結果用 ASTRA:INK 華麗框。 */
 .pg-card-ssr::after,.pg-card-sr::after,.pg-card-r::after{content:"";position:absolute;inset:0;
@@ -14277,7 +14279,7 @@ body.mg-interact nav[aria-label="主要分頁"]{
 .ly-sheet.pg-collect{max-height:94dvh;overflow-y:auto;
   border-top:1px solid rgba(230,226,244,.55);
   background:linear-gradient(180deg,rgba(9,7,17,.62),rgba(9,7,17,.9) 46%,rgba(11,9,20,.97)),
-    url("https://liangillian.github.io/astra-ink-game/assets/group/ui-sheet-grid4.jpg") 50% 64%/175% auto no-repeat #0d0a18;
+    url("assets/ui/ui-sheet-grid4.jpg") 50% 64%/175% auto no-repeat #0d0a18;
   box-shadow:0 -22px 56px rgba(0,0,0,.65)}
 .ly-sheet.pg-collect .pg-collect-hero{position:relative;height:10.2rem;
   margin:-1rem -1rem .85rem;padding:1rem;display:flex;flex-direction:column;justify-content:flex-end;
@@ -14364,7 +14366,7 @@ div[role="dialog"][aria-label="先告訴他們，你的名字"]{
 div[role="dialog"][aria-label="先告訴他們，你的名字"] form{
   color:#f4f1ff;border:1px solid rgba(214,209,232,.55);border-radius:1.6rem;
   background:linear-gradient(180deg,rgba(30,18,58,.80),rgba(15,9,34,.90) 62%,rgba(11,7,26,.94)),
-    url("https://liangillian.github.io/astra-ink-game/assets/group/ui-bg-star-orbit.jpg") 50% 28%/cover no-repeat #1a1132;
+    url("assets/ui/ui-bg-star-orbit.jpg") 50% 28%/cover no-repeat #1a1132;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 24px 60px rgba(4,2,12,.65),
     0 0 34px rgba(143,123,216,.35)}
 div[role="dialog"][aria-label="先告訴他們，你的名字"] form>p:first-child{color:#d9ccff}
@@ -14412,7 +14414,7 @@ div[role="dialog"][aria-label="先告訴他們，你的名字"] form button[type
 .pg-member{padding-top:.7rem;
   background:linear-gradient(180deg,rgba(9,7,17,.5),rgba(9,7,17,.86) 34%,rgba(11,9,20,.96)),
     var(--ai-285ac2a56ef5) 50% 100%/100% auto no-repeat,
-    url("https://liangillian.github.io/astra-ink-game/assets/group/ui-bg-star-orbit.jpg") 50% 0/cover no-repeat #0b0914}
+    url("assets/ui/ui-bg-star-orbit.jpg") 50% 0/cover no-repeat #0b0914}
 .pg-member-switch{gap:.5rem}
 .pg-member-switch>button{display:flex;align-items:stretch;height:3.65rem;border-radius:.85rem;
   border:1px solid rgba(214,209,232,.42);opacity:.84 !important;
@@ -14527,7 +14529,7 @@ function decorateMissions(){
   var ach=root.querySelector('section[aria-label="成就任務"]>h2');
   if(ach&&!ach.querySelector(".pg-badge")){
     var badge=document.createElement("img");
-    badge.className="pg-badge";badge.src="https://liangillian.github.io/astra-ink-game/assets/group/ui-badge-task.jpg";badge.alt="";
+    badge.className="pg-badge";badge.src="assets/ui/ui-badge-task.jpg";badge.alt="";
     ach.insertBefore(badge,ach.firstChild);
   }
 }
@@ -14578,13 +14580,13 @@ function decorateCollect(){
   });
 }
 var MEMBER_SIGN={"陸燼":"Lu Jin","白予澈":"Bai Yuche","夏曜安":"Xia Yaoan","沈律衡":"Shen Luheng"};
-var MEMBER_IMG={"陸燼":"https://liangillian.github.io/astra-ink-game/assets/lujin/viren-main-crdmb4cf.jpg","白予澈":"https://liangillian.github.io/astra-ink-game/assets/baiyuche/silas-main-mwdaab3k.jpg",
-  "夏曜安":"https://liangillian.github.io/astra-ink-game/assets/xiayaoan/nova-main-9sqs47n1.jpg","沈律衡":"https://liangillian.github.io/astra-ink-game/assets/shenluheng/noir-main-6xfn8j4j.jpg"};
+var MEMBER_IMG={"陸燼":"assets/promo/astra-lujin.jpg","白予澈":"assets/promo/astra-baiyuche.jpg",
+  "夏曜安":"assets/promo/astra-xiayaoan.jpg","沈律衡":"assets/promo/astra-shenluheng.jpg"};
 /* 成員頁大圖用 member-profile 四圖（圖裡已有名字、定位與基本資料） */
-var MEMBER_PROFILE={"陸燼":"https://liangillian.github.io/astra-ink-game/assets/group/member-profile-lujin.jpg",
-  "白予澈":"https://liangillian.github.io/astra-ink-game/assets/group/member-profile-baiyuche.jpg",
-  "夏曜安":"https://liangillian.github.io/astra-ink-game/assets/group/member-profile-xiayaoan.jpg",
-  "沈律衡":"https://liangillian.github.io/astra-ink-game/assets/group/member-profile-shenluheng.jpg"};
+var MEMBER_PROFILE={"陸燼":"assets/promo/astra-lujin.jpg",
+  "白予澈":"assets/promo/astra-baiyuche.jpg",
+  "夏曜安":"assets/promo/astra-xiayaoan.jpg",
+  "沈律衡":"assets/promo/astra-shenluheng.jpg"};
 function decorateMember(){
   var sw=document.querySelector('[role="tablist"][aria-label="選擇成員"]');
   if(!sw||!sw.parentElement)return;
@@ -14695,7 +14697,7 @@ button[class*="bg-[#f5c04e]"]:disabled,button[class*="bg-[#c4a7ff]"]:disabled{fi
 
 /* 三顆特殊大按鍵明文非金色：主線箭頭鍵、抽卡單抽紫／十連銀、任務一鍵領銀 */
 body .pg-story-card button.pg-continue{
-  background:url("https://liangillian.github.io/astra-ink-game/assets/group/ui-btn-arrow.jpg") 50% 50%/102% 235% no-repeat #1a1626 !important;
+  background:url("assets/ui/ui-btn-arrow.jpg") 50% 50%/102% 235% no-repeat #1a1626 !important;
   color:#f6f3ff !important;border:0 !important;border-radius:.55rem !important;
   box-shadow:0 14px 32px rgba(0,0,0,.5) !important}
 body .pg-gacha .grid>button.gacha-bigbtn:first-child{
@@ -14716,7 +14718,7 @@ section[aria-label="卡牌收藏冊"]>div.grid-cols-2:first-of-type>button{
   position:relative;overflow:hidden;color:#f4f1ff;
   border:1px solid rgba(214,209,232,.55) !important;border-radius:1.15rem;
   background:linear-gradient(180deg,rgba(30,18,58,.72),rgba(15,9,34,.88) 62%,rgba(11,7,26,.93)),
-    url("https://liangillian.github.io/astra-ink-game/assets/group/ui-bg-star-orbit.jpg") 50% 30%/cover no-repeat #1a1132 !important;
+    url("assets/ui/ui-bg-star-orbit.jpg") 50% 30%/cover no-repeat #1a1132 !important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 16px 38px rgba(4,2,12,.55),
     0 0 24px rgba(143,123,216,.28)}
 section[aria-label="卡牌收藏冊"]>div.grid-cols-2:first-of-type>button:active{filter:brightness(1.22)}
@@ -14730,13 +14732,13 @@ section[aria-label="卡牌收藏冊"]>div.grid-cols-2:first-of-type>button>span:
 section[aria-label="卡牌收藏冊"]>p{
   color:#d8d2ea;border:1px solid rgba(196,167,255,.34);border-radius:1rem;
   background:linear-gradient(180deg,rgba(30,18,58,.66),rgba(15,9,34,.86)),
-    url("https://liangillian.github.io/astra-ink-game/assets/group/ui-bg-star-orbit.jpg") 50% 62%/cover no-repeat #17102c}
+    url("assets/ui/ui-bg-star-orbit.jpg") 50% 62%/cover no-repeat #17102c}
 
 /* ---------- 收藏羈絆面板＋領羈絆寶石按鍵 ---------- */
 section[aria-label="收藏羈絆"]{
   border:1px solid rgba(214,209,232,.55) !important;border-radius:1.25rem;
   background:linear-gradient(180deg,rgba(30,18,58,.76),rgba(15,9,34,.9) 60%,rgba(11,7,26,.94)),
-    url("https://liangillian.github.io/astra-ink-game/assets/group/ui-bg-star-orbit.jpg") 50% 24%/cover no-repeat #1a1132 !important;
+    url("assets/ui/ui-bg-star-orbit.jpg") 50% 24%/cover no-repeat #1a1132 !important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 18px 42px rgba(4,2,12,.58),
     0 0 28px rgba(143,123,216,.3)}
 section[aria-label="收藏羈絆"] h3{color:#ffffff !important;letter-spacing:.1em;
@@ -14755,7 +14757,7 @@ section[aria-label="收藏羈絆"] button:not([class*="bg-[#f5c04e]"]):not([clas
 button[class*="bg-[#0f241c]"],button[class*="border-[#8fe3c0]"]{
   color:#f4f1ff;border-color:rgba(214,209,232,.55) !important;
   background:linear-gradient(180deg,rgba(30,18,58,.74),rgba(15,9,34,.9)),
-    url("https://liangillian.github.io/astra-ink-game/assets/group/ui-bg-star-orbit.jpg") 50% 34%/cover no-repeat #1a1132 !important;
+    url("assets/ui/ui-bg-star-orbit.jpg") 50% 34%/cover no-repeat #1a1132 !important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 14px 34px rgba(4,2,12,.5),
     0 0 22px rgba(143,123,216,.26)}
 button[class*="bg-[#0f241c]"] span,button[class*="border-[#8fe3c0]"] span{color:#e9e2ff !important}
@@ -14765,7 +14767,7 @@ button[class*="bg-[#0f241c]"] span:last-child{color:#c9c2da !important}
 section[aria-label="養卡"]>p:first-of-type,section[aria-label="換卡"]>p{
   color:#d8d2ea !important;border:1px solid rgba(196,167,255,.36);border-radius:1rem;
   background:linear-gradient(180deg,rgba(30,18,58,.7),rgba(15,9,34,.88)),
-    url("https://liangillian.github.io/astra-ink-game/assets/group/ui-bg-star-orbit.jpg") 50% 40%/cover no-repeat #17102c !important}
+    url("assets/ui/ui-bg-star-orbit.jpg") 50% 40%/cover no-repeat #17102c !important}
 section[aria-label="換卡"]>p:first-of-type{color:#f0eaff !important;
   border-color:rgba(214,209,232,.55)}
 section[aria-label="養卡"] article,section[aria-label="換卡"] article{
@@ -14877,14 +14879,14 @@ nav[aria-label="主要分頁"] button>span:not([class]){width:19px !important;he
    卡片與文字框維持原本底色，字照樣讀得清。 */
 html,body{background:#17102c}
 body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
-  background:url("https://liangillian.github.io/astra-ink-game/assets/group/ui-bg-star-orbit-v2.jpg") 50% 50%/cover no-repeat #17102c;
+  background:url("assets/ui/ui-bg-star-orbit-v2.jpg") 50% 50%/cover no-repeat #17102c;
   filter:brightness(1.30) saturate(1.20)}
 [data-game-root]{position:relative;z-index:1;background:transparent}
 .bg-\[var\(--bg\)\]{background:linear-gradient(180deg,rgba(22,14,44,.30),rgba(14,9,32,.52))}
 
 /* 主頁：星軌 v2 全頁，遮罩只輕罩，頂欄與底欄半透明透出星軌；
    容器本身鋪星軌實底，切頁時底下的舊頁完全透不出來 */
-#astra-main-home{background:url("https://liangillian.github.io/astra-ink-game/assets/group/ui-bg-star-orbit-v2.jpg") 50% 50%/cover no-repeat #17102c}
+#astra-main-home{background:url("assets/ui/ui-bg-star-orbit-v2.jpg") 50% 50%/cover no-repeat #17102c}
 #astra-main-home .mh-backdrop{background-position:50% 50%;background-size:cover;
   filter:brightness(1.30) saturate(1.20);transform:none}
 #astra-main-home .mh-shade{background:linear-gradient(to bottom,
@@ -14900,7 +14902,7 @@ nav[aria-label="主要分頁"]{
 .pg-story,.pg-missions,.pg-gacha,.ly-sheet.pg-collect,.pg-member{
   background:linear-gradient(180deg,rgba(22,14,44,.24),rgba(14,9,32,.46))!important}
 .gacha-overlay{background:linear-gradient(180deg,rgba(22,14,44,.42),rgba(12,7,28,.66)),
-  url("https://liangillian.github.io/astra-ink-game/assets/group/ui-bg-star-orbit-v2.jpg") 50% 50%/cover no-repeat #17102c!important}
+  url("assets/ui/ui-bg-star-orbit-v2.jpg") 50% 50%/cover no-repeat #17102c!important}
 .pg-gacha .gacha-tabbar,.pg-gacha .gacha-drawbar,.gacha-actionbar{
   background:rgba(16,10,36,.78)!important;
   backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
@@ -14908,7 +14910,7 @@ nav[aria-label="主要分頁"]{
 /* 聊天：星軌圖鋪實底，列表與對話的半透明罩透出星軌，
    不再透出底下的主線／主頁（切頁不疊頁） */
 #astra-chat{background:linear-gradient(180deg,rgba(22,14,44,.30),rgba(14,9,32,.52)),
-  url("https://liangillian.github.io/astra-ink-game/assets/group/ui-bg-star-orbit-v2.jpg") 50% 50%/cover no-repeat #17102c}
+  url("assets/ui/ui-bg-star-orbit-v2.jpg") 50% 50%/cover no-repeat #17102c}
 #astra-chat .ac-listview{background:linear-gradient(180deg,
   rgba(20,13,42,.20),rgba(16,10,36,.34) 55%,rgba(12,7,28,.48))}
 #astra-chat .ac-msgs{background:linear-gradient(180deg,
@@ -14926,7 +14928,7 @@ body.mg-interact .mg-interact-root>header{background:linear-gradient(180deg,
 /* 彈窗／面板：星軌 v2 打底＋半透明紫罩 */
 .ly-sheet,.mh-picker-panel,.mb-panel,.mg-shop-panel{
   background:linear-gradient(180deg,rgba(28,19,56,.80),rgba(15,9,34,.92) 62%),
-    url("https://liangillian.github.io/astra-ink-game/assets/group/ui-bg-star-orbit-v2.jpg") 50% 22%/cover no-repeat #17102c}
+    url("assets/ui/ui-bg-star-orbit-v2.jpg") 50% 22%/cover no-repeat #17102c}
 
 /* 標題圖：無邊框裁切版全螢幕滿版，放大貼齊四邊、無邊 */
 #astra-login-splash{background:#120b26}
@@ -15024,7 +15026,7 @@ body.astra-onboarding #kb-hint{display:none!important}
 .pg-music section[aria-label="現在播放"]{position:relative;isolation:isolate;
   border:1px solid rgba(214,209,232,.55) !important;border-radius:1.6rem;
   background:linear-gradient(180deg,rgba(34,21,68,.66),rgba(16,10,38,.88) 58%,rgba(11,7,26,.94)),
-    url("https://liangillian.github.io/astra-ink-game/assets/group/ui-bg-star-orbit-v2.jpg") 50% 36%/cover no-repeat #17102c !important;
+    url("assets/ui/ui-bg-star-orbit-v2.jpg") 50% 36%/cover no-repeat #17102c !important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.24),inset 0 0 0 1px rgba(196,167,255,.14),
     0 22px 52px rgba(4,2,12,.62),0 0 34px rgba(143,123,216,.34) !important}
 .pg-music section[aria-label="現在播放"]::before{content:"";position:absolute;z-index:0;
@@ -15043,7 +15045,7 @@ body.astra-onboarding #kb-hint{display:none!important}
 .pg-music section[aria-label="現在播放"]>div:first-child>div[class*="text-[#f5c04e]"]{
   color:#d9ccff !important;border:1px solid rgba(196,167,255,.42);
   background:radial-gradient(circle at 50% 38%,rgba(167,139,250,.34),rgba(24,15,52,.72) 68%),
-    url("https://liangillian.github.io/astra-ink-game/assets/group/ui-bg-star-orbit-v2.jpg") 50% 42%/cover no-repeat #1a1132 !important;
+    url("assets/ui/ui-bg-star-orbit-v2.jpg") 50% 42%/cover no-repeat #1a1132 !important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 14px 34px rgba(4,2,12,.55),
     0 0 22px rgba(143,123,216,.32);text-shadow:0 0 16px rgba(196,167,255,.9)}
 .pg-music section[aria-label="現在播放"] p.font-display{color:#ffffff;letter-spacing:.05em;
@@ -15129,7 +15131,7 @@ div[role="dialog"][aria-label="背景音設定"] input[type="range"]:focus-visib
 .pg-music section[aria-label$="的歌單"]>p{color:#c9c2da !important;
   border:1px dashed rgba(196,167,255,.42) !important;border-radius:1.3rem;
   background:linear-gradient(180deg,rgba(30,18,58,.58),rgba(15,9,34,.8)),
-    url("https://liangillian.github.io/astra-ink-game/assets/group/ui-bg-star-orbit-v2.jpg") 50% 60%/cover no-repeat #17102c !important}
+    url("assets/ui/ui-bg-star-orbit-v2.jpg") 50% 60%/cover no-repeat #17102c !important}
 .pg-music section[aria-label$="的歌單"]>button{border-radius:999px !important;letter-spacing:.08em}
 .pg-music section[aria-label$="的歌單"] li{
   border:1px solid rgba(196,167,255,.30) !important;border-radius:1.15rem;
@@ -15138,7 +15140,7 @@ div[role="dialog"][aria-label="背景音設定"] input[type="range"]:focus-visib
 .pg-music section[aria-label$="的歌單"] li[class*="border-[#f5c04e]"]{
   border-color:rgba(214,209,232,.65) !important;
   background:linear-gradient(180deg,rgba(72,50,140,.55),rgba(24,15,52,.9)),
-    url("https://liangillian.github.io/astra-ink-game/assets/group/ui-bg-star-orbit-v2.jpg") 50% 40%/cover no-repeat #1a1132 !important;
+    url("assets/ui/ui-bg-star-orbit-v2.jpg") 50% 40%/cover no-repeat #1a1132 !important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 14px 32px rgba(4,2,12,.55),
     0 0 24px rgba(143,123,216,.4)}
 .pg-music section[aria-label$="的歌單"] li img{border:1px solid rgba(214,209,232,.4)}
@@ -15173,7 +15175,7 @@ body:not(.mg-interact) button[aria-label^="背景音設定"]{
 div[role="dialog"][aria-label="背景音設定"]{
   border:1px solid rgba(214,209,232,.5) !important;border-radius:1.4rem;
   background:linear-gradient(180deg,rgba(34,21,68,.82),rgba(14,9,32,.95)),
-    url("https://liangillian.github.io/astra-ink-game/assets/group/ui-bg-star-orbit-v2.jpg") 50% 30%/cover no-repeat #17102c !important;
+    url("assets/ui/ui-bg-star-orbit-v2.jpg") 50% 30%/cover no-repeat #17102c !important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 22px 52px rgba(4,2,12,.62),
     0 0 30px rgba(143,123,216,.35)}
 div[role="dialog"][aria-label="背景音設定"]>p:first-child{color:#e9e2ff !important;letter-spacing:.08em}
@@ -15364,7 +15366,7 @@ div:has(> section[aria-label="星墨餘額"]) *::after{
 .mg-story-root{
   background:linear-gradient(180deg,rgba(34,21,68,.34),rgba(20,13,42,.46) 55%,
       rgba(14,9,32,.58)),
-    url("https://liangillian.github.io/astra-ink-game/assets/group/ui-bg-star-orbit-v2.jpg") 50% 50%/cover no-repeat #17102c !important}
+    url("assets/ui/ui-bg-star-orbit-v2.jpg") 50% 50%/cover no-repeat #17102c !important}
 .mg-story-root>div[aria-hidden="true"]:first-child>img{
   opacity:.08 !important;filter:blur(3px) brightness(.85) saturate(.9)}
 .mg-story-root>div[aria-hidden="true"]:nth-child(2){
@@ -15386,7 +15388,7 @@ div[role="dialog"][aria-label="演唱會開場序章：觀眾視角《群星為�
   background:#14101f !important}
 div[role="dialog"][aria-label="演唱會開場序章：觀眾視角《群星為此刻而亮》"]::before{
   content:"";position:absolute;inset:0;pointer-events:none;
-  background:url("https://liangillian.github.io/astra-ink-game/assets/group/ui-bg-opening-stage.jpg") 50% 42%/cover no-repeat #14101f;
+  background:url("assets/promo/astra-stage.jpg") 50% 42%/cover no-repeat #14101f;
   filter:brightness(1.18) saturate(1.05)}
 div[role="dialog"][aria-label="演唱會開場序章：觀眾視角《群星為此刻而亮》"] .scene-crossfade{
   display:none}
@@ -15720,7 +15722,7 @@ div[role="dialog"][aria-label="演唱會開場序章：觀眾視角《群星為�
   border:1px solid rgba(214,198,255,.55);
   background:
     linear-gradient(180deg,rgba(24,17,48,.82),rgba(13,9,30,.93) 46%,rgba(10,7,24,.96)),
-    url(https://liangillian.github.io/astra-ink-game/assets/group/ui-bg-star-orbit-v2.jpg) center/cover no-repeat;
+    url(assets/ui/ui-bg-star-orbit-v2.jpg) center/cover no-repeat;
   box-shadow:0 28px 70px rgba(0,0,0,.72),
     inset 0 0 0 1px rgba(8,5,18,.85),inset 0 0 0 2px rgba(232,196,118,.2),
     inset 0 1px 0 rgba(255,255,255,.28);
@@ -15805,11 +15807,11 @@ div[role="dialog"][aria-label="演唱會開場序章：觀眾視角《群星為�
     var(--as-art) right center/cover no-repeat;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 10px 24px rgba(0,0,0,.38);
   font:inherit}
-#astra-settings .as-btn[data-as="account"]{--as-art:url(https://liangillian.github.io/astra-ink-game/assets/group/ui-panel-star.jpg)}
+#astra-settings .as-btn[data-as="account"]{--as-art:url(assets/ui/ui-panel-star.jpg)}
 #astra-settings .as-btn[data-as="note"]{--as-art:var(--ai-06e255e3c148)}
 #astra-settings .as-btn[data-as="help"]{--as-art:var(--ai-c7541593776c)}
 #astra-settings .as-btn[data-as="name"]{--as-art:var(--ai-323679d68854)}
-#astra-settings .as-btn[data-as="background"]{--as-art:url(https://liangillian.github.io/astra-ink-game/assets/group/ui-bg-city-star.jpg)}
+#astra-settings .as-btn[data-as="background"]{--as-art:url(assets/ui/ui-bg-city-star.jpg)}
 #astra-settings .as-btn[data-as="ink"]{--as-art:var(--ai-9aa1c51c582f)}
 #astra-settings .as-btn[data-as="bgm"]{--as-art:var(--ai-0aa2c96a1a75)}
 #astra-settings .as-btn:active{filter:brightness(1.22)}
@@ -16531,7 +16533,7 @@ function atlasCatPresence(store){
   }catch(e){return [];}
 }
 function atlasLogoHtml(){
-  return '<img class="mgx-logo" src="https://liangillian.github.io/astra-ink-game/assets/group/astral-atlas-logo.jpg" '+
+  return '<img class="mgx-logo" src="assets/group/astral-atlas-logo.jpg" '+
     'alt="ASTRAL ATLAS 星軌紀行標誌" '+
     'onerror="this.outerHTML=\'<div class=&quot;mgx-logo-fallback&quot;><b>ASTRAL ATLAS</b>'+
     '<span>星軌紀行</span><small>每一顆星辰，都記錄著一段相遇。</small></div>\'">';
@@ -17049,9 +17051,9 @@ var EXTRA_GAMES=[
   line:"這個企劃有畫面，可以往下做。"}
 ];
 function avatarFor(id){
-  var main={viren:"https://liangillian.github.io/astra-ink-game/assets/lujin/viren-main-crdmb4cf.jpg",silas:"https://liangillian.github.io/astra-ink-game/assets/baiyuche/silas-main-mwdaab3k.jpg",
-    nova:"https://liangillian.github.io/astra-ink-game/assets/xiayaoan/nova-main-9sqs47n1.jpg",noir:"https://liangillian.github.io/astra-ink-game/assets/shenluheng/noir-main-6xfn8j4j.jpg"};
-  return main[id]||("https://liangillian.github.io/astra-ink-game/assets/avatar-"+id+".jpg");
+  var main={viren:"assets/promo/astra-lujin.jpg",silas:"assets/promo/astra-baiyuche.jpg",
+    nova:"assets/promo/astra-xiayaoan.jpg",noir:"assets/promo/astra-shenluheng.jpg"};
+  return main[id]||("assets/group/avatar-"+id+".jpg");
 }
 var NAME_OF={viren:"陸燼",silas:"白予澈",nova:"夏曜安",noir:"沈律衡",
   aquila1:"江春佐",aquila2:"韓翔真",aquila3:"顧蓮司",aquila4:"程燦",
@@ -17544,17 +17546,17 @@ var PAWS_CATS={
     followText:"墨墨小跑步跟上你，邊走邊東張西望。探索官跟隨中，隨時可能發現新秘密。"}
 };
 var PAWS_SCENES=[
-  ["practice","練習室","https://liangillian.github.io/astra-ink-game/assets/group/scene-practice.jpg","鏡子牆與木地板，音樂聲斷斷續續。"],
-  ["studio","錄音室","https://liangillian.github.io/astra-ink-game/assets/group/scene-studio.jpg","隔音門後很安靜，只有耳機裡的節拍。"],
+  ["practice","練習室","assets/scene/comp-006-dance-practice.jpg","鏡子牆與木地板，音樂聲斷斷續續。"],
+  ["studio","錄音室","assets/scene/comp-009-studio.jpg","隔音門後很安靜，只有耳機裡的節拍。"],
   ["backstage","舞台後台",__astraImg["825f39b7ba8a"],"服裝架與化妝台排成一列，忙碌但有序。"],
-  ["meeting","會議室","https://liangillian.github.io/astra-ink-game/assets/group/scene-meeting.jpg","長桌、白板和還沒喝完的咖啡。"],
-  ["stage","舞台","https://liangillian.github.io/astra-ink-game/assets/group/scene-stage.jpg","燈還沒全開，舞台安靜得像在等誰。"],
-  ["dorm","宿舍","https://liangillian.github.io/astra-ink-game/assets/group/scene-dorm-day.jpg","沙發上堆著毯子，有人剛休息過。"],
-  ["restaurant","餐廳","https://liangillian.github.io/astra-ink-game/assets/group/scene-restaurant.jpg","飯菜香還沒散，桌邊留著幾杯飲料。"],
-  ["cafe","ARK CAFÉ 方舟咖啡館","https://liangillian.github.io/astra-ink-game/assets/group/scene-cafe-jejgqtaj.jpg","窗邊的光剛剛好，適合發呆。"],
-  ["photo","ARK STUDIO 方舟攝影棚","","背景布與燈架之間，有很多可以躲的角落。"],
-  ["observatory","頂樓觀測室","","望遠鏡對著天空，星圖攤在桌上。"],
-  ["rooftop","天台","https://liangillian.github.io/astra-ink-game/assets/group/group-daily-rooftop-x3zf03fr.jpg","風有點大，城市的聲音從下面傳上來。"],
+  ["meeting","會議室","assets/scene/comp-002-management-office.jpg","長桌、白板和還沒喝完的咖啡。"],
+  ["stage","舞台","assets/cg/cg-005-debut-stage.jpg","燈還沒全開，舞台安靜得像在等誰。"],
+  ["dorm","宿舍","assets/scene/dorm-003-living-room.jpg","沙發上堆著毯子，有人剛休息過。"],
+  ["restaurant","餐廳","assets/scene/dorm-004-kitchen-dining.jpg","飯菜香還沒散，桌邊留著幾杯飲料。"],
+  ["cafe","ARK CAFÉ 方舟咖啡館","assets/scene/city-007-celoria-cafe-street-day.jpg","窗邊的光剛剛好，適合發呆。"],
+  ["photo","ARK STUDIO 方舟攝影棚","assets/scene/comp-009-studio.jpg","背景布與燈架之間，有很多可以躲的角落。"],
+  ["observatory","頂樓觀測室","assets/scene/dorm-020b-terrace-telescope-night.jpg","望遠鏡對著天空，星圖攤在桌上。"],
+  ["rooftop","天台","assets/daily/group-daily-rooftop.jpg","風有點大，城市的聲音從下面傳上來。"],
   ["backdoor","公司後門","","安靜的小巷，偶爾有工作人員出來透氣。"]
 ];
 /* 23 位偶像各自的貓咪互動事件：[偶像 id, 貓, 事件名, 內容] */
@@ -18398,7 +18400,7 @@ function playPhotoStudio(){
       memberName:NAME_OF[subject],line:"這張拍得很好，留下來。"};
     settle(game,score,(Date.now()-startAt)/1000,6,function(res){
       body.querySelector(".mgx-out").innerHTML=resultHtml(game,score,res,
-        '<img src="https://liangillian.github.io/astra-ink-game/assets/'+subject+'-main.jpg" alt="'+esc(NAME_OF[subject])+
+        '<img src="'+({viren:'assets/promo/astra-lujin.jpg',silas:'assets/promo/astra-baiyuche.jpg',nova:'assets/promo/astra-xiayaoan.jpg',noir:'assets/promo/astra-shenluheng.jpg'}[subject]||'assets/promo/astra-stage.jpg')+'" alt="'+esc(NAME_OF[subject])+
         '攝影棚成品（既有素材）" style="width:100%;max-height:240px;object-fit:contain;border-radius:.9rem;background:#0a0814" onerror="this.style.display=\'none\'">'+
         "<p>評分 "+total100+" / 100：服裝主題 "+outfitScore+"/30・背景 "+
         bgScore+"/25・燈光 "+lightScore+"/25・風格 "+styleScore+
@@ -19383,7 +19385,7 @@ function gameCardHtml(game,owner){
 function atlasEntryHtml(){
   return '<button type="button" class="mgx-atlas-entry" data-mgx-atlas="1" '+
     'style="grid-column:1/-1">'+
-    '<img src="https://liangillian.github.io/astra-ink-game/assets/group/astral-atlas-logo.jpg" '+
+    '<img src="assets/group/astral-atlas-logo.jpg" '+
     'alt="ASTRAL ATLAS 星軌紀行標誌" '+
     'onerror="this.style.display=\'none\'">'+
     "<span><b>ASTRAL ATLAS 星軌紀行</b>"+
@@ -19438,13 +19440,13 @@ function injectMiniGames(){
 }
 function hubHtml(context){
   var all=[
-    ["ark","ARK LIVE","生活動態","https://liangillian.github.io/astra-ink-game/assets/group/stage-four.jpg"],
-    ["social","SOCIAL","跨團社交","https://liangillian.github.io/astra-ink-game/assets/group/daily-dinner-four.jpg"],
-    ["network","NETWORK","興趣社交網","https://liangillian.github.io/astra-ink-game/assets/group/meeting-four.jpg"],
-    ["cat","ARK PAWS","星爪部","https://liangillian.github.io/astra-ink-game/assets/lujin/viren-daily-09-sofa-cat-15a043e2.jpg"],
-    ["casebook","CASEBOOK","星蝕事件簿","https://liangillian.github.io/astra-ink-game/assets/group/backstage-flow.jpg"],
-    ["atlas","ASTRAL ATLAS","星軌紀行","https://liangillian.github.io/astra-ink-game/assets/group/astral-atlas-logo.jpg"],
-    ["collection","COLLECTION","收藏中心","https://liangillian.github.io/astra-ink-game/assets/group/ui-collection.jpg"]];
+    ["ark","ARK LIVE","生活動態","assets/group/stage-four.jpg"],
+    ["social","SOCIAL","跨團社交","assets/group/daily-dinner-four.jpg"],
+    ["network","NETWORK","興趣社交網","assets/group/meeting-four.jpg"],
+    ["cat","ARK PAWS","星爪部","assets/daily/lujin-daily-sofa-cat.jpg"],
+    ["casebook","CASEBOOK","星蝕事件簿","assets/group/backstage-flow.jpg"],
+    ["atlas","ASTRAL ATLAS","星軌紀行","assets/group/astral-atlas-logo.jpg"],
+    ["collection","COLLECTION","收藏中心","assets/ui/ui-collection.jpg"]];
   var items=context==="collection"
     ?all.filter(function(it){return it[0]==="collection"||it[0]==="atlas";})
     :all.filter(function(it){return it[0]!=="collection";});
@@ -20045,48 +20047,48 @@ function chState(c){
 
 /* ---------- 卡片綁定：卡池 ID <-> 劇情 ---------- */
 var CARD_BIND={
-"夜裡還沒睡":["sr-viren-selfie-still-awake","https://liangillian.github.io/astra-ink-game/assets/lujin/card-selfie-still-awake-at-night.jpg"],
-"煙火還沒放完":["sr-viren-selfie-fireworks","https://liangillian.github.io/astra-ink-game/assets/lujin/card-selfie-fireworks.png"],
-"頭髮都濕了":["sr-viren-selfie-wet-hair","https://liangillian.github.io/astra-ink-game/assets/lujin/card-selfie-wet-hair.png"],
-"還沒醒":["sr-viren-selfie-not-awake","https://liangillian.github.io/astra-ink-game/assets/lujin/card-selfie-not-awake.png"],
-"剛洗完":["sr-viren-selfie-after-shower","https://liangillian.github.io/astra-ink-game/assets/lujin/card-selfie-after-shower.png"],
-"練完了":["sr-viren-selfie-after-workout","https://liangillian.github.io/astra-ink-game/assets/lujin/card-selfie-after-workout.png"],
-"窗邊的位置":["sr-viren-selfie-window-seat","https://liangillian.github.io/astra-ink-game/assets/lujin/card-selfie-window-seat.png"],
-"錄音室偷懶":["sr-viren-selfie-studio-break","https://liangillian.github.io/astra-ink-game/assets/lujin/card-selfie-studio-break.png"],
-"牠先睡了":["sr-viren-selfie-cat-asleep","https://liangillian.github.io/astra-ink-game/assets/lujin/card-selfie-cat-asleep.png"],
-"出門前":["sr-silas-selfie-before-going-out","https://liangillian.github.io/astra-ink-game/assets/baiyuche/card-selfie-before-going-out.jpg"],
-"這本還不錯":["sr-silas-selfie-this-book","https://liangillian.github.io/astra-ink-game/assets/baiyuche/card-selfie-this-book-is-good.jpg"],
-"海邊的風":["sr-silas-selfie-seaside-wind","https://liangillian.github.io/astra-ink-game/assets/baiyuche/card-selfie-seaside-wind.jpg"],
-"坐一會兒":["sr-silas-selfie-sit-a-while","https://liangillian.github.io/astra-ink-game/assets/baiyuche/card-selfie-sit-a-while.jpg"],
-"鏡子前":["sr-silas-selfie-mirror","https://liangillian.github.io/astra-ink-game/assets/baiyuche/card-selfie-mirror-piano-room.png"],
-"燈亮之前":["sr-silas-selfie-backstage","https://liangillian.github.io/astra-ink-game/assets/baiyuche/card-selfie-backstage-ear-monitor.png"],
-"難得配合":["sr-silas-selfie-practice-peace","https://liangillian.github.io/astra-ink-game/assets/baiyuche/card-selfie-practice-room-peace.png"],
-"風把頭髮吹亂了":["sr-silas-selfie-night-city","https://liangillian.github.io/astra-ink-game/assets/baiyuche/card-selfie-night-city.png"],
-"窗邊的光":["sr-silas-selfie-cafe-afternoon","https://liangillian.github.io/astra-ink-game/assets/baiyuche/card-selfie-cafe-afternoon.jpg"],
-"雪落下來的時候":["sr-silas-selfie-snow-coffee","https://liangillian.github.io/astra-ink-game/assets/baiyuche/card-selfie-snow-coffee.jpg"],
-"今天也很好":["sr-nova-selfie-today-is-good","https://liangillian.github.io/astra-ink-game/assets/xiayaoan/card-selfie-today-is-good.jpg"],
-"曬一下太陽":["sr-nova-selfie-sunbathing","https://liangillian.github.io/astra-ink-game/assets/xiayaoan/card-selfie-sunbathing.jpg"],
-"分你一口":["sr-nova-selfie-share-a-sip","https://liangillian.github.io/astra-ink-game/assets/xiayaoan/card-selfie-share-a-sip.jpg"],
-"冰塊快化了":["sr-nova-selfie-ice-melting","https://liangillian.github.io/astra-ink-game/assets/xiayaoan/card-selfie-ice-melting.jpg"],
-"過來，我拉你":["sr-nova-selfie-come-pull","https://liangillian.github.io/astra-ink-game/assets/xiayaoan/card-selfie-come-ill-pull-you.jpg"],
-"贏了":["sr-nova-selfie-won","https://liangillian.github.io/astra-ink-game/assets/xiayaoan/card-selfie-won.png"],
-"海邊的最後一道光":["sr-nova-selfie-beach-sunset","https://liangillian.github.io/astra-ink-game/assets/xiayaoan/card-selfie-beach-sunset.jpg"],
-"咖啡還沒涼":["sr-noir-selfie-coffee-warm","https://liangillian.github.io/astra-ink-game/assets/shenluheng/card-selfie-coffee-still-warm.jpg"],
-"難得比一次":["sr-noir-selfie-peace-once","https://liangillian.github.io/astra-ink-game/assets/shenluheng/card-selfie-peace-sign-once.jpg"],
-"路上先睡一下":["sr-noir-selfie-nap","https://liangillian.github.io/astra-ink-game/assets/shenluheng/card-selfie-nap-on-the-way.jpg"],
-"頭髮有點亂":["sr-noir-selfie-messy-hair","https://liangillian.github.io/astra-ink-game/assets/shenluheng/card-selfie-messy-hair.jpg"],
-"等你一下":["sr-noir-selfie-wait-for-you","https://liangillian.github.io/astra-ink-game/assets/shenluheng/card-selfie-wait-for-you.jpg"],
-"還沒休息":["sr-noir-selfie-still-working","https://liangillian.github.io/astra-ink-game/assets/shenluheng/card-selfie-still-working.png"],
-"楓下夜酌":["ssr-viren-gufeng-maple-night","https://liangillian.github.io/astra-ink-game/assets/lujin/viren-daily-06-red-maple-hanfu-9f41231b.jpg"],
-"燈下舉杯":["sr-viren-gufeng-lamp-cup","https://liangillian.github.io/astra-ink-game/assets/lujin/viren-daily-04-red-plum-hanfu-ad0ed383.jpg"],
-"月下回眸":["sr-viren-gufeng-moon-glance","https://liangillian.github.io/astra-ink-game/assets/lujin/viren-daily-05-plum-window-1f6e7656.jpg"],
-"紫藤茶香":["ssr-silas-gufeng-wisteria-tea","https://liangillian.github.io/astra-ink-game/assets/baiyuche/silas-daily-01-white-plum-hanfu-0abe2f5c.jpg"],
-"月下撫琴":["sr-silas-gufeng-moon-qin","https://liangillian.github.io/astra-ink-game/assets/baiyuche/silas-watercolor-purple-flower-d4df6876.jpg"],
-"橋邊折扇":["sr-silas-gufeng-bridge-fan","https://liangillian.github.io/astra-ink-game/assets/baiyuche/silas-daily-04-moon-phase-robe-5cd29e6a.jpg"],
-"提燈來找你":["sr-nova-gufeng-lantern","https://liangillian.github.io/astra-ink-game/assets/xiayaoan/nova-daily-01-sakura-hanfu-a74a7c0d.jpg"],
-"湖邊的春天":["sr-nova-gufeng-lake-spring","https://liangillian.github.io/astra-ink-game/assets/xiayaoan/nova-watercolor-osmanthus-b05ff306.jpg"],
-"雪竹執劍":["sr-noir-gufeng-snow-bamboo","https://liangillian.github.io/astra-ink-game/assets/shenluheng/noir-watercolor-lily-d0dae09b.jpg"],
-"雪夜劍穗":["sr-noir-gufeng-snow-tassel","https://liangillian.github.io/astra-ink-game/assets/shenluheng/noir-cuff-dfgcy0pw.jpg"]};
+"夜裡還沒睡":["sr-viren-selfie-still-awake","assets/selfie/lujin/card-selfie-still-awake-at-night.jpg"],
+"煙火還沒放完":["sr-viren-selfie-fireworks","assets/selfie/lujin/card-selfie-fireworks.jpg"],
+"頭髮都濕了":["sr-viren-selfie-wet-hair","assets/selfie/lujin/card-selfie-wet-hair.jpg"],
+"還沒醒":["sr-viren-selfie-not-awake","assets/selfie/lujin/card-selfie-not-awake.jpg"],
+"剛洗完":["sr-viren-selfie-after-shower","assets/selfie/lujin/card-selfie-after-shower.jpg"],
+"練完了":["sr-viren-selfie-after-workout","assets/selfie/lujin/card-selfie-after-workout.jpg"],
+"窗邊的位置":["sr-viren-selfie-window-seat","assets/selfie/lujin/card-selfie-window-seat.jpg"],
+"錄音室偷懶":["sr-viren-selfie-studio-break","assets/selfie/lujin/card-selfie-studio-break.jpg"],
+"牠先睡了":["sr-viren-selfie-cat-asleep","assets/selfie/lujin/card-selfie-cat-asleep.jpg"],
+"出門前":["sr-silas-selfie-before-going-out","assets/selfie/baiyuche/card-selfie-before-going-out.jpg"],
+"這本還不錯":["sr-silas-selfie-this-book","assets/selfie/baiyuche/card-selfie-this-book-is-good.jpg"],
+"海邊的風":["sr-silas-selfie-seaside-wind","assets/selfie/baiyuche/card-selfie-seaside-wind.jpg"],
+"坐一會兒":["sr-silas-selfie-sit-a-while","assets/selfie/baiyuche/card-selfie-sit-a-while.jpg"],
+"鏡子前":["sr-silas-selfie-mirror","assets/selfie/baiyuche/card-selfie-mirror-piano-room.jpg"],
+"燈亮之前":["sr-silas-selfie-backstage","assets/selfie/baiyuche/card-selfie-backstage-ear-monitor.jpg"],
+"難得配合":["sr-silas-selfie-practice-peace","assets/selfie/baiyuche/card-selfie-practice-room-peace.jpg"],
+"風把頭髮吹亂了":["sr-silas-selfie-night-city","assets/selfie/baiyuche/card-selfie-night-city.jpg"],
+"窗邊的光":["sr-silas-selfie-cafe-afternoon","assets/selfie/baiyuche/card-selfie-cafe-afternoon.jpg"],
+"雪落下來的時候":["sr-silas-selfie-snow-coffee","assets/selfie/baiyuche/card-selfie-snow-coffee.jpg"],
+"今天也很好":["sr-nova-selfie-today-is-good","assets/selfie/xiayaoan/card-selfie-today-is-good.jpg"],
+"曬一下太陽":["sr-nova-selfie-sunbathing","assets/selfie/xiayaoan/card-selfie-sunbathing.jpg"],
+"分你一口":["sr-nova-selfie-share-a-sip","assets/selfie/xiayaoan/card-selfie-share-a-sip.jpg"],
+"冰塊快化了":["sr-nova-selfie-ice-melting","assets/selfie/xiayaoan/card-selfie-ice-melting.jpg"],
+"過來，我拉你":["sr-nova-selfie-come-pull","assets/selfie/xiayaoan/card-selfie-come-ill-pull-you.jpg"],
+"贏了":["sr-nova-selfie-won","assets/selfie/xiayaoan/card-selfie-won.jpg"],
+"海邊的最後一道光":["sr-nova-selfie-beach-sunset","assets/selfie/xiayaoan/card-selfie-beach-sunset.jpg"],
+"咖啡還沒涼":["sr-noir-selfie-coffee-warm","assets/selfie/shenluheng/card-selfie-coffee-still-warm.jpg"],
+"難得比一次":["sr-noir-selfie-peace-once","assets/selfie/shenluheng/card-selfie-peace-sign-once.jpg"],
+"路上先睡一下":["sr-noir-selfie-nap","assets/selfie/shenluheng/card-selfie-nap-on-the-way.jpg"],
+"頭髮有點亂":["sr-noir-selfie-messy-hair","assets/selfie/shenluheng/card-selfie-messy-hair.jpg"],
+"等你一下":["sr-noir-selfie-wait-for-you","assets/selfie/shenluheng/card-selfie-wait-for-you.jpg"],
+"還沒休息":["sr-noir-selfie-still-working","assets/selfie/shenluheng/card-selfie-still-working.jpg"],
+"楓下夜酌":["ssr-viren-gufeng-maple-night","assets/daily/lujin-hanfu-maple.jpg"],
+"燈下舉杯":["sr-viren-gufeng-lamp-cup","assets/daily/lujin-hanfu-plum.jpg"],
+"月下回眸":["sr-viren-gufeng-moon-glance","assets/daily/lujin-hanfu-window.jpg"],
+"紫藤茶香":["ssr-silas-gufeng-wisteria-tea","assets/daily/baiyuche-hanfu-blossom.jpg"],
+"月下撫琴":["sr-silas-gufeng-moon-qin","assets/daily/baiyuche-watercolor-violet.jpg"],
+"橋邊折扇":["sr-silas-gufeng-bridge-fan","assets/daily/baiyuche-moon-full.jpg"],
+"提燈來找你":["sr-nova-gufeng-lantern","assets/daily/xiayaoan-sakura-hanfu.jpg"],
+"湖邊的春天":["sr-nova-gufeng-lake-spring","assets/daily/xiayaoan-watercolor-osmanthus.jpg"],
+"雪竹執劍":["sr-noir-gufeng-snow-bamboo","assets/daily/shenluheng-watercolor-lily.jpg"],
+"雪夜劍穗":["sr-noir-gufeng-snow-tassel","assets/daily/shenluheng-cuff.jpg"]};
 function ownedCount(cardId){
   var m=mainSave();
   try{return (m.gacha.cards||{})[cardId]||0}catch(e){return 0}
@@ -20330,7 +20332,7 @@ function readBeats(title,beats,choice,memId,memText,onDone,participants,cover,en
     /* 每章結束先停在完成頁：場景圖完整不裁＋成就獎勵圖示，
        玩家按了才離開，不無預警跳走 */
     var eo=endOpts||{};
-    var img=eo.img||cover||"https://liangillian.github.io/astra-ink-game/assets/group/scene-concert-four-dz8bc1d5.webp";
+    var img=eo.img||cover||"assets/group/scene-concert-four.webp";
     var p=panel("<div class='fo-done' role='status' aria-label='章節完成'>"+
       "<p class='fo-tag'>CHAPTER CLEAR</p>"+
       '<img class="fo-done-img" src="'+esc(img)+'" alt="'+esc(eo.imgAlt||(title+"場景圖，四人完整入鏡"))+'">'+
@@ -20431,7 +20433,7 @@ function readChapter(c){
           ["viren","silas","nova","noir"]);
         var p2=panel("<div class='fo-done' role='status' aria-label='章節完成'>"+
           "<p class='fo-tag'>CHAPTER CLEAR</p>"+
-          '<img class="fo-done-img" src="https://liangillian.github.io/astra-ink-game/assets/group/scene-concert-four-dz8bc1d5.webp" alt="序章演唱會舞台，陸燼、白予澈、夏曜安、沈律衡四人完整入鏡">'+
+          '<img class="fo-done-img" src="assets/group/scene-concert-four.webp" alt="序章演唱會舞台，陸燼、白予澈、夏曜安、沈律衡四人完整入鏡">'+
           "<div class='fo-done-medal'>"+foIcon("medal")+"</div>"+
           "<h2>序章《群星為此刻而亮》・完成</h2>"+
           "<p class='fo-sub'>黑幕落下，時間回到三十天前。先停在這裡，你按了，才進第一章。</p>"+
@@ -20461,7 +20463,7 @@ function readChapter(c){
     c.memory||(c.no+"《"+c.title+"》讀完了。"),function(){
       st.read[c.id]=true;save(st);
     },["viren","silas","nova","noir"],null,{
-      img:c.id==="ch1"?"https://liangillian.github.io/astra-ink-game/assets/group/group-meeting-day-zfz35c4p.jpg":"https://liangillian.github.io/astra-ink-game/assets/group/scene-concert-four-dz8bc1d5.webp",
+      img:c.id==="ch1"?"assets/cg/cg-010-group-name-meeting.jpg":"assets/group/scene-concert-four.webp",
       imgAlt:c.title+"場景圖，四人完整入鏡",
       nextLabel:nextC?("下一章："+nextC.no+"《"+nextC.title+"》"):null,
       nextHint:nextC?nextC.title:"主線完成",
@@ -20489,7 +20491,7 @@ function readUnspoken(){
       st.branch.unspoken=true;save(st);
       if(first){
         var p=panel("<p class='fo-tag'>解鎖</p><h2>《UNSPOKEN》</h2>"+
-          '<img class="fo-cover" src="https://liangillian.github.io/astra-ink-game/assets/music/unspoken-cover.jpg" alt="《UNSPOKEN》封面：白予澈與沈律衡">'+
+          '<img class="fo-cover" src="assets/music/unspoken-cover.jpg" alt="《UNSPOKEN》封面：白予澈與沈律衡">'+
           "<p class='fo-sub'>白予澈、沈律衡</p>"+
           "<button type='button' class='fo-btn' data-close>好</button>");
         p.querySelector("[data-close]").addEventListener("click",close);
@@ -21083,7 +21085,7 @@ window.addEventListener("resize",syncNav);
 div[class*="bg-[#2a2110]"]{
   border:1px solid rgba(214,209,232,.55) !important;border-radius:1.15rem;
   background:linear-gradient(180deg,rgba(46,28,86,.82),rgba(20,12,44,.92)),
-    url("https://liangillian.github.io/astra-ink-game/assets/group/ui-bg-star-orbit-v2.jpg") 50% 30%/cover no-repeat #1a1132 !important;
+    url("assets/ui/ui-bg-star-orbit-v2.jpg") 50% 30%/cover no-repeat #1a1132 !important;
   color:#f2edff !important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 14px 34px rgba(4,2,12,.5),
     0 0 22px rgba(143,123,216,.32)}
@@ -21095,7 +21097,7 @@ div[class*="bg-[#2a2110]"] button{color:#cdbcf5 !important}
   border:1px solid rgba(214,209,232,.58) !important;
   border-radius:1.35rem !important;
   background:linear-gradient(180deg,rgba(40,24,78,.78),rgba(16,9,38,.92) 62%,rgba(11,7,26,.95)),
-    url("https://liangillian.github.io/astra-ink-game/assets/group/ui-bg-star-orbit-v2.jpg") 50% 34%/cover no-repeat #1a1132 !important;
+    url("assets/ui/ui-bg-star-orbit-v2.jpg") 50% 34%/cover no-repeat #1a1132 !important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.24),inset 0 0 0 1px rgba(196,167,255,.16),
     0 18px 40px rgba(4,2,12,.55),0 0 26px rgba(143,123,216,.34) !important}
 .pg-missions .pg-balance::before{color:#e9e2ff;text-shadow:0 0 12px rgba(196,167,255,.95)}
@@ -21124,7 +21126,7 @@ body .pg-missions .pg-balance button.pg-claimall{
 .pg-missions article[aria-label^="任務《"]{
   border:1px solid rgba(196,167,255,.38) !important;border-radius:1.15rem;
   background:linear-gradient(180deg,rgba(40,24,78,.72),rgba(15,9,34,.92)),
-    url("https://liangillian.github.io/astra-ink-game/assets/group/ui-bg-star-orbit-v2.jpg") 50% 20%/cover no-repeat #17102c !important;
+    url("assets/ui/ui-bg-star-orbit-v2.jpg") 50% 20%/cover no-repeat #17102c !important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 14px 32px rgba(4,2,12,.48),
     0 0 18px rgba(143,123,216,.18)}
 .pg-missions article[aria-label^="任務《"][class*="border-[#f5c04e]"]{
@@ -21411,7 +21413,7 @@ window.setInterval(sync,150);
 #astra-mailbox .mb-panel{
   border:1px solid rgba(214,209,232,.5) !important;
   background:linear-gradient(180deg,rgba(34,22,72,.88),rgba(14,9,32,.96) 62%),
-    url("https://liangillian.github.io/astra-ink-game/assets/group/ui-bg-star-orbit-v2.jpg") 50% 18%/cover no-repeat #17102c !important;
+    url("assets/ui/ui-bg-star-orbit-v2.jpg") 50% 18%/cover no-repeat #17102c !important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 -24px 60px rgba(4,2,12,.65) !important}
 #astra-mailbox .mb-head{border-bottom:1px solid rgba(196,167,255,.28) !important}
 #astra-mailbox .mb-head h2{color:#f6f3ff !important;
@@ -21430,7 +21432,7 @@ window.setInterval(sync,150);
 #astra-mailbox .mb-letter,#astra-mailbox .mb-letter.reply{
   border:1px solid rgba(196,167,255,.42) !important;
   background:linear-gradient(180deg,rgba(40,24,78,.72),rgba(15,9,34,.92)),
-    url("https://liangillian.github.io/astra-ink-game/assets/group/ui-bg-star-orbit-v2.jpg") 50% 20%/cover no-repeat #17102c !important;
+    url("assets/ui/ui-bg-star-orbit-v2.jpg") 50% 20%/cover no-repeat #17102c !important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 14px 32px rgba(4,2,12,.48) !important}
 #astra-mailbox .mb-gift{
   border:1px solid rgba(214,209,232,.55) !important;
@@ -21475,7 +21477,7 @@ window.setInterval(sync,150);
     repeating-linear-gradient(180deg,transparent 0,transparent calc(1.95rem - 1px),
       rgba(196,167,255,.13) calc(1.95rem - 1px),rgba(196,167,255,.13) 1.95rem),
     linear-gradient(180deg,rgba(40,24,78,.78),rgba(15,9,34,.94)),
-    url("https://liangillian.github.io/astra-ink-game/assets/group/ui-bg-star-orbit-v2.jpg") 50% 16%/cover no-repeat #17102c !important;
+    url("assets/ui/ui-bg-star-orbit-v2.jpg") 50% 16%/cover no-repeat #17102c !important;
   box-shadow:inset 0 0 0 1px rgba(214,209,232,.16),
     inset 0 1px 0 rgba(255,255,255,.18),0 16px 36px rgba(4,2,12,.52) !important}
 #astra-mailbox .mb-letter::before{
@@ -21527,7 +21529,7 @@ window.setInterval(sync,150);
   box-sizing:border-box;writing-mode:horizontal-tb !important;
   border:1px solid rgba(214,209,232,.55) !important;
   background:linear-gradient(180deg,rgba(34,22,72,.9),rgba(13,9,30,.96) 55%),
-    url("https://liangillian.github.io/astra-ink-game/assets/group/ui-bg-star-orbit-v2.jpg") 50% 14%/cover no-repeat #17102c !important;
+    url("assets/ui/ui-bg-star-orbit-v2.jpg") 50% 14%/cover no-repeat #17102c !important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 24px 60px rgba(4,2,12,.65) !important}
 #astra-settings .as-card *{writing-mode:horizontal-tb !important;
   word-break:normal;overflow-wrap:break-word}
@@ -21567,7 +21569,7 @@ window.setInterval(sync,150);
   padding:1rem 1rem calc(1.2rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))) !important;
   border:0 !important;
   background:linear-gradient(180deg,rgba(26,16,58,.94),rgba(11,7,26,.98) 55%),
-    url("https://liangillian.github.io/astra-ink-game/assets/group/ui-bg-star-orbit-v2.jpg") 50% 12%/cover no-repeat #0d0919 !important;
+    url("assets/ui/ui-bg-star-orbit-v2.jpg") 50% 12%/cover no-repeat #0d0919 !important;
   box-shadow:none !important;animation:none !important;box-sizing:border-box}
 .ly-sheet-wrap .ly-sub{display:none !important}
 .ly-sheet-wrap .ly-sheet h2{color:#f6f3ff !important}
@@ -22188,7 +22190,7 @@ css2.textContent=
 "#astra-onboard{background:rgba(5,4,12,.78);backdrop-filter:blur(3px)}"+
 ".ob-card{padding:0;overflow:hidden;border:1px solid rgba(220,212,240,.5);border-radius:1.2rem;"+
 "background:linear-gradient(180deg,rgba(16,12,30,.88),rgba(13,10,26,.96)),"+
-"url(\"https://liangillian.github.io/astra-ink-game/assets/group/ui-panel-orbit.jpg\") 50% 0/cover no-repeat #141021;"+
+"url(\"assets/ui/ui-panel-orbit.jpg\") 50% 0/cover no-repeat #141021;"+
 "box-shadow:0 24px 60px rgba(0,0,0,.65),inset 0 0 0 1px rgba(255,255,255,.06)}"+
 ".ob-clip{display:block;width:100%;height:7.2rem;object-fit:cover;object-position:50% 12%}"+
 ".ob-body{padding:.4rem 1.05rem 1.05rem}"+
@@ -22203,9 +22205,9 @@ css2.textContent=
 ".ob-photo img{width:100%;height:100%;object-fit:cover;object-position:50% 42%;display:block}"+
 ".ob-div{display:block;width:78%;height:.9rem;margin:.15rem auto .55rem;object-fit:contain;opacity:.9}"+
 ".ob-prog{height:.85rem;border-radius:999px;overflow:hidden;border:1px solid rgba(220,212,240,.4);"+
-"background:url(\"https://liangillian.github.io/astra-ink-game/assets/group/ui-bar-black.jpg\") 50% 50%/100% 100% no-repeat #141021;margin:.35rem 0 .8rem}"+
+"background:url(\"assets/ui/ui-bar-black.jpg\") 50% 50%/100% 100% no-repeat #141021;margin:.35rem 0 .8rem}"+
 ".ob-prog i{display:block;height:100%;border-radius:999px;"+
-"background:url(\"https://liangillian.github.io/astra-ink-game/assets/group/ui-bar-progress.jpg\") 0 50%/auto 100% repeat-x,"+
+"background:url(\"assets/ui/ui-bar-progress.jpg\") 0 50%/auto 100% repeat-x,"+
 "linear-gradient(90deg,#8f7bd8,#d9c8ff);transition:width .4s ease}"+
 ".ob-m{gap:.65rem;padding:.6rem .65rem;margin-bottom:.5rem;border:1px solid rgba(196,167,255,.22);"+
 "border-radius:.85rem;background:linear-gradient(160deg,rgba(44,34,76,.72),rgba(24,19,44,.82))}"+
@@ -22231,7 +22233,7 @@ css2.textContent=
 "#astra-onboard-entry .ob-entry-n{font-variant-numeric:tabular-nums;color:#ffd98a}"+
 "#astra-ach-toast{border:1px solid rgba(220,212,240,.5);"+
 "background:linear-gradient(160deg,rgba(38,30,64,.96),rgba(18,14,36,.97)),"+
-"url(\"https://liangillian.github.io/astra-ink-game/assets/group/ui-panel-star.jpg\") 50% 40%/cover no-repeat #17112a}";
+"url(\"assets/ui/ui-panel-star.jpg\") 50% 40%/cover no-repeat #17112a}";
 document.head.appendChild(css2);
 
 function badgeHtml(s,sv){
@@ -22265,7 +22267,7 @@ function openPanel(){
       '<small>'+m.hint+'・獎勵 <span style="color:#ffd98a;font-weight:900">'+m.reward+' 星墨</span></small></div>'+btn+'</div>';
   }).join("");
   root.innerHTML='<div class="ob-card">'+
-    '<img class="ob-clip" src="https://liangillian.github.io/astra-ink-game/assets/group/ui-sheet-clipboard.jpg" alt="">'+
+    '<img class="ob-clip" src="assets/ui/ui-sheet-clipboard.jpg" alt="">'+
     '<div class="ob-body">'+badgeHtml(s,sv)+
     '<h2 style="margin:.2rem 0 .4rem">新人入職任務</h2>'+
     '<p style="color:#cfc6e8;margin:0 0 .4rem">六項都完成，工作就上手了。每項獎勵 120–250 星墨，依任務不同。</p>'+
@@ -22318,14 +22320,14 @@ function injectEntry(){
   if(existing){
     if(existing.getAttribute("data-label")!==label){
       existing.setAttribute("data-label",label);
-      existing.innerHTML="<span class=\"ob-entry-l\"><img src=\"https://liangillian.github.io/astra-ink-game/assets/group/ui-badge-task.jpg\" alt=\"\">新人入職任務</span><span class=\"ob-entry-n\">"+progressCount(s,sv)+" / "+MISSIONS.length+"</span>";
+      existing.innerHTML="<span class=\"ob-entry-l\"><img src=\"assets/ui/ui-badge-task.jpg\" alt=\"\">新人入職任務</span><span class=\"ob-entry-n\">"+progressCount(s,sv)+" / "+MISSIONS.length+"</span>";
     }
     return;
   }
   var btn=document.createElement("button");
   btn.type="button";btn.id="astra-onboard-entry";
   btn.setAttribute("data-label",label);
-  btn.innerHTML="<span class=\"ob-entry-l\"><img src=\"https://liangillian.github.io/astra-ink-game/assets/group/ui-badge-task.jpg\" alt=\"\">新人入職任務</span><span class=\"ob-entry-n\">"+progressCount(s,sv)+" / "+MISSIONS.length+"</span>";
+  btn.innerHTML="<span class=\"ob-entry-l\"><img src=\"assets/ui/ui-badge-task.jpg\" alt=\"\">新人入職任務</span><span class=\"ob-entry-n\">"+progressCount(s,sv)+" / "+MISSIONS.length+"</span>";
   btn.addEventListener("click",openPanel);
   grid.parentNode.insertBefore(btn,grid.nextSibling);
 }
@@ -22596,7 +22598,7 @@ setInterval(function(){
 /* 章節完成頁：讀完先停在完成頁，按了才回主頁/下一章，不無預警跳 */
 var CHNAMES={1:"星光尚未抵達",2:"不同的軌道",3:"笑容之外",4:"黑夜的聲音",5:"休止符",6:"沉默的重量",7:"星群交會",8:"聚光燈之外",9:"偏離軌道",10:"我們的軌道",11:"燈光亮起之前",12:"此刻群星閃耀"};
 function saveStory(){try{var s=JSON.parse(localStorage.getItem("astra-ink-share-save-v1")||"{}");return s.story||{}}catch(e){return{}}}
-var CHIMG={1:"https://liangillian.github.io/astra-ink-game/assets/group/group-meeting-day-zfz35c4p.jpg",2:"https://liangillian.github.io/astra-ink-game/assets/group/scene-practice.jpg",3:"https://liangillian.github.io/astra-ink-game/assets/xiayaoan/nova-main-9sqs47n1.jpg",4:"https://liangillian.github.io/astra-ink-game/assets/lujin/viren-main-crdmb4cf.jpg",5:"https://liangillian.github.io/astra-ink-game/assets/baiyuche/silas-main-mwdaab3k.jpg",6:"https://liangillian.github.io/astra-ink-game/assets/shenluheng/noir-main-6xfn8j4j.jpg",7:"https://liangillian.github.io/astra-ink-game/assets/group/group-night-city.jpg",8:"https://liangillian.github.io/astra-ink-game/assets/group/scene-rooftop-four-mzns986b.webp"};
+var CHIMG={1:"assets/cg/cg-010-group-name-meeting.jpg",2:"assets/scene/comp-006-dance-practice.jpg",3:"assets/promo/astra-xiayaoan.jpg",4:"assets/promo/astra-lujin.jpg",5:"assets/promo/astra-baiyuche.jpg",6:"assets/promo/astra-shenluheng.jpg",7:"assets/group/group-night-city.jpg",8:"assets/group/scene-rooftop-four.webp"};
 function cdIcon(name){
   var paths={
     medal:'<circle cx="12" cy="10" r="5.2" fill="none" stroke="#ffd98a" stroke-width="1.7"/><path d="M12 6.4l1.15 2.35 2.6.38-1.88 1.83.44 2.58L12 12.32l-2.31 1.22.44-2.58L8.25 9.13l2.6-.38z" fill="#f5c04e"/><path d="M8.6 14.4L6.8 20l3-1.7M15.4 14.4L17.2 20l-3-1.7" fill="none" stroke="#c4a7ff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
@@ -22630,7 +22632,7 @@ setInterval(function(){
   var w=document.createElement("div");w.id="astra-chapter-done";
   w.setAttribute("role","dialog");w.setAttribute("aria-label","章節完成");
   w.innerHTML='<div class="cd-card"><div class="cd-tag">CHAPTER CLEAR</div>'+
-    '<img class="cd-img" src="https://liangillian.github.io/astra-ink-game/assets/group/scene-concert-four-dz8bc1d5.webp" alt="序章演唱會舞台，陸燼、白予澈、夏曜安、沈律衡四人完整入鏡">'+
+    '<img class="cd-img" src="assets/group/scene-concert-four.webp" alt="序章演唱會舞台，陸燼、白予澈、夏曜安、沈律衡四人完整入鏡">'+
     '<div class="cd-medal">'+cdIcon("medal")+'</div>'+
     '<h2>序章《群星為此刻而亮》完成</h2>'+
     '<p>黑幕落下，時間回到三十天前。先停在這裡，你按了，才往下走。</p>'+
@@ -22660,7 +22662,7 @@ document.addEventListener("click",function(e){
   var w=document.createElement("div");w.id="astra-chapter-done";
   w.setAttribute("role","dialog");w.setAttribute("aria-label","章節完成");
   w.innerHTML='<div class="cd-card"><div class="cd-tag">CHAPTER CLEAR</div>'+
-    '<img class="cd-img" src="'+(CHIMG[ch]||"https://liangillian.github.io/astra-ink-game/assets/group/scene-concert-four-dz8bc1d5.webp")+'" alt="第 '+ch+' 章《'+(CHNAMES[ch]||"")+'》場景圖，完整不裁切">'+
+    '<img class="cd-img" src="'+(CHIMG[ch]||"assets/group/scene-concert-four.webp")+'" alt="第 '+ch+' 章《'+(CHNAMES[ch]||"")+'》場景圖，完整不裁切">'+
     '<div class="cd-medal">'+cdIcon("medal")+'</div>'+
     '<h2>第 '+ch+' 章《'+(CHNAMES[ch]||"")+'》完成</h2>'+
     '<p>這一章讀完了。先停在這裡，不會自己跳走——你按了，才回主頁或進下一章。</p>'+
@@ -23193,8 +23195,8 @@ function fixGateCards(){
   document.body.classList.toggle("astra-map-open",!!(back&&visible(back)));
   /* 主頁想去哪裡格換成舞台照，背景看得見、不疊舊字 */
   var mapImg=document.querySelector('#astra-main-home [data-mh="map"] .mh-card-img');
-  if(mapImg&&!mapImg.dataset.uiFallback&&mapImg.getAttribute("src")!=="https://liangillian.github.io/astra-ink-game/assets/group/stage-four.jpg")
-    mapImg.setAttribute("src","https://liangillian.github.io/astra-ink-game/assets/group/stage-four.jpg");
+  if(mapImg&&!mapImg.dataset.uiFallback&&mapImg.getAttribute("src")!=="assets/group/stage-four.jpg")
+    mapImg.setAttribute("src","assets/group/stage-four.jpg");
 }
 var TABV={music:"music",gacha:"gacha",missions:"missions",collect:"group",
   map:"stage",story:"chapters"};
@@ -23862,7 +23864,7 @@ try{new MutationObserver(fix).observe(document.body,{childList:true,subtree:true
 function restore(){
  var btn=document.querySelector('#astra-main-home .mh-six .mh-entry[data-mh="music"]');
  if(btn&&!btn.querySelector(".mh-card-img")){
-  btn.innerHTML='<img class="mh-card-img" src="https://liangillian.github.io/astra-ink-game/assets/group/ui-music.jpg" alt="">'+
+  btn.innerHTML='<img class="mh-card-img" src="assets/ui/ui-music.jpg" alt="">'+
    '<span class="mh-badge" data-mh-badge="music" hidden></span>';
  }
 }
@@ -24686,7 +24688,7 @@ document.addEventListener('DOMContentLoaded',fix);setTimeout(fix,600);setInterva
 <script src="astra-entryfix.js?v=20261227t"></script><script src="astra-story-progress.js?v=20261227t"></script><script src="astra-bigpush.js?v=20261227t"></script>
 <script src="astra-qa3.js?v=20270101aj"></script><script src="astra-playable.js?v=20261227t"></script>
 <script src="astra-gap456.js?v=20261227t"></script>
-<script src="astra-storynew-flow.js?v=20261227t"></script>
+<script src="astra-storynew-flow.js?v=20270101bb"></script>
 <!-- ===== ASTRA:INK UI 融合層 2026-12-18（B 現代時尚星空舞台乙女 × A 精品墨軌）=====
      只做視覺與素材接入：不刪功能、不改劇情/存檔/數值。移除本段即回到上一版。
      P0 素材（U01–U08）放 assets/ui/ 後，把下方 registry 的 ready 改 true 即自動接入，
@@ -25261,7 +25263,7 @@ nav button[aria-pressed="true"]{box-shadow:inset 0 0 0 1px rgba(201,168,106,.65)
  pointer-events:auto!important;display:flex!important;align-items:center!important;justify-content:center!important;
  padding:1rem!important;box-sizing:border-box!important;margin:0!important;border:0!important;border-radius:0!important;
  background:radial-gradient(900px 520px at 85% -10%,rgba(232,167,191,.22),transparent 60%),radial-gradient(800px 600px at -10% 20%,rgba(154,140,255,.2),transparent 60%),linear-gradient(180deg,rgba(7,9,20,.18),rgba(7,9,20,.78) 58%,#070914),
- url("https://liangillian.github.io/astra-ink-game/assets/group/stage-four.jpg") 50% 12%/cover no-repeat #070914!important}
+ url("assets/promo/astra-stage.jpg") 50% 0%/cover no-repeat #070914!important}
 [role="dialog"][aria-label="登記經紀人資料"]>form{width:min(92vw,26rem)!important;
  max-height:calc(100dvh - 2rem)!important;overflow-y:auto!important;margin:auto!important;
  background:rgba(13,16,34,.93)!important;backdrop-filter:blur(14px);
@@ -25288,7 +25290,7 @@ setTimeout(sync,300);setTimeout(sync,1200);setInterval(sync,1500);
 window.__astraEntryFixJ={sync:sync};
 })();
 </script>
-<script src="astra-auditfix.js?v=20270101ay"></script>
+<script src="astra-auditfix.js?v=20270101be"></script>
 <script src="astra-art-assets.js?v=20261227t"></script>
 <script src="astra-annual-events.js?v=20261227t"></script>
 <script src="astra-deptops.js?v=20261227t"></script>
@@ -25342,6 +25344,6 @@ form[aria-label="玩家名字與經紀人藝名設定"] button[type="submit"]{po
 #astra-staff-guide{position:fixed!important;inset:0!important;width:100dvw!important;height:100dvh!important}
 html,body{margin:0!important;padding:0!important;background:#07040f!important}
 </style>
-<script src="astra-ui-kit.js?v=20270101ay"></script><script src="astra-starmap.js?v=20270101ay"></script><script src="astra-integrate-20261229.js?v=20270101aj"></script>
+<script src="astra-ui-kit.js?v=20270101be"></script><script src="astra-starmap.js?v=20270101be"></script><script src="astra-integrate-20261229.js?v=20270101be"></script><script src="astra-moments.js?v=20270101be"></script><script src="astra-daily-hud.js?v=20270101be"></script><script src="astra-login-visual.js?v=20270101az"></script><script src="astra-fix-20270101-night.js?v=20270101be"></script>
 </body>
 </html>

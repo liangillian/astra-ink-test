@@ -8,7 +8,7 @@
 "use strict";
 var F=window.AstraStoryNewFlow; if(!F)return;
 var POS_KEY="astra-story-player-v1";
-var VERSION="20270101ai"; /* 白予澈舞台3張依動作接入，版號更新避免快取；呈現層 only */
+var VERSION="20270101bd"; /* 白予澈舞台3張依動作接入，版號更新避免快取；呈現層 only */
 var MEMBERS=["陸燼","白予澈","夏曜安","沈律衡"];
 /* 去背人物圖：四人預設+表情(happy/angry/shy/tired)，NPC單張 */
 var CAST={"陸燼":"lujin","白予澈":"baiyuche","夏曜安":"xiayaoan","沈律衡":"shenluheng","裴靜嵐":"peijinglan","唐小葵":"tangxiaokui","米米":"mimi","阿光":"aguang","江春佐":"jiangchunzuo","韓翔真":"hanxiangzhen","顧蓮司":"guliansi","程燦":"chengcan","唐晴翔":"tangqingxiang","姜綾人":"jianglingren","羅予澈":"luoyuche","葉辰星":"yechenxing","許承陽":"xuchengyang","林知夏":"linzhixia","林夏生":"linxiasheng","白小栞":"baixiaoshan","沈蘭":"shenlan"};
@@ -31,8 +31,13 @@ var EXPR_MAP={"林夏生":{"default":"default","happy":"happy","serious":"seriou
 /* fixes-standee：四人只用蓮提供的 stage cutouts／訓練透明圖
    （MAIN-CUTOUTS.json），不再用舊半身 webp 表情套；情緒改以
    光影（說話亮/非說話暗）與鏡頭遠近表現，不刪改正文。 */
-var MEMBER_CUTOUT={"陸燼":"lujin-stage-cutout.png","白予澈":"baiyuche-stage-cutout.png",
-  "夏曜安":"xiayaoan-stage-cutout.png","沈律衡":"shenluheng-stage-cutout-right.png"};
+/* 2027-01-01 晚 蓮傳新版立繪兩包（11正式+1待核對，透明原圖）：
+   白予澈白紫/夏曜安白金/沈律衡黑銀A 為新舞台預設；舊舞台圖改走
+   livehouse 等主題實際使用不刪。陸燼本批無新圖，黑金預設不動。
+   桐天朗兩張已安裝登記（tongtianlang-stage-*），待 Pegasus 場景調度。
+   白予澈待核對備用站姿登記 pending，未調度。 */
+var MEMBER_CUTOUT={"陸燼":"lujin-stage-cutout.png","白予澈":"baiyuche-stage-whitepurple.png",
+  "夏曜安":"xiayaoan-stage-whitegold.png","沈律衡":"shenluheng-stage-blacksilver-a.png"};
 var MEMBER_TRAINING={"陸燼":"lujin-training.png","白予澈":"baiyuche-training.png",
   "夏曜安":"xiayaoan-training.png","沈律衡":"shenluheng-training.png"};
 /* 2027-01-01 蓮傳日常服全身（透明底原圖）：
@@ -54,7 +59,7 @@ var MEMBER_DAILY2={"陸燼":"lujin-full-daily2.png","白予澈":"baiyuche-full-d
 var MEMBER_HOME={"陸燼":"lujin-full-home.png","白予澈":"baiyuche-full-home.png",
   "夏曜安":"xiayaoan-full-home.png","沈律衡":"shenluheng-full-home.png"};
 var MEMBER_FORMAL={"陸燼":"lujin-full-formal.png","沈律衡":"shenluheng-full-formal.png","夏曜安":"xiayaoan-full-formal.png"};
-var HEIGHT_SCALE={"沈律衡":1,"陸燼":184/187,"白予澈":183/187,"夏曜安":176/187};
+var HEIGHT_SCALE={"沈律衡":1.085,"陸燼":1.01,"白予澈":0.94,"夏曜安":0.88}; /* fix-night 依187/184/183/176並補償髮髻/髮型造成的頭頂視覺序 */
 function standeeSrc(name,expr,bg){
   var c=CAST[name]; if(!c)return "";
   if(MEMBERS.indexOf(name)>=0){
@@ -71,6 +76,8 @@ function standeeSrc(name,expr,bg){
     /* 20270101ai 蓮審查：表情差分是舞台服特寫，日常/居家/訓練
        強情緒換上會破壞服裝連續——只在舞台/正式/公司(daily2)
        用差分；日常/居家/訓練保服裝主題全身，情緒以光影鏡頭呈現。 */
+    if(name==="陸燼"&&expr==="happy"&&(outfit==="stage"||outfit==="formal"||outfit==="daily2"))
+      return "assets/standee/lujin-stage-cutout.png?v="+VERSION; /* fix-night 特寫同套立繪推近，不用舊大頭 */
     if((expr==="angry"||expr==="shy"||expr==="tired"||expr==="happy")&&
        (outfit==="stage"||outfit==="formal"||outfit==="daily2"))
       return "assets/standee/"+c+"-"+expr+".webp?v="+VERSION;
@@ -84,7 +91,16 @@ function standeeSrc(name,expr,bg){
       /* 陸燼麥克風紅緞版＝livehouse/戶外音樂節現場演唱主題；
          黑金版＝正式舞台。沈律衡左向版＝戶外節慶舞台站位。 */
       if(name==="陸燼"&&/livehouse|outdoor-festival/.test(b))variant="lujin-stage-cutout-b.png";
-      if(name==="沈律衡"&&/outdoor-festival/.test(b))variant="shenluheng-stage-cutout-left.png";
+      /* 新版立繪依主題：沈黑銀B=頒獎/採訪正式舞台、白銀C=戶外節慶；
+         夏眨眼演出=電視綜藝觀眾互動、舊舞台=livehouse 現場。 */
+      if(name==="沈律衡"){
+        if(/award|press|tv-interview|variety/.test(b))variant="shenluheng-stage-blacksilver-b.png";
+        else if(/outdoor-festival/.test(b))variant="shenluheng-stage-whitesilver-c.png";
+      }
+      if(name==="夏曜安"){
+        if(/tv-interview|variety|livehouse-audience/.test(b))variant="xiayaoan-stage-wink.png";
+        else if(/livehouse|outdoor-festival/.test(b))variant="xiayaoan-stage-cutout.png";
+      }
       /* 白予澈舞台3張依動作（2027-01-01 蓮傳，透明原圖）：
          站姿紫銀長外套＝正式舞台預設（baiyuche-stage-cutout）；
          伸手邀請姿＝電視/綜藝/採訪/觀眾互動主題；
@@ -92,9 +108,12 @@ function standeeSrc(name,expr,bg){
          音樂節現場主題，全部實際用、不只備選。同場景同套，
          不一章換一套。強情緒仍走表情差分（上方優先）。 */
       if(name==="白予澈"){
-        if(/backstage/.test(b))variant="baiyuche-stage-sitting.png";
+        /* 新版：白紫長版=音樂廳/頒獎正式舞台、深紫=livehouse 現場、
+           坐姿禮服讀書=後台休息；舊站姿/伸手/坐高腳椅保留原主題。 */
+        if(/backstage/.test(b))variant="baiyuche-formal-sitting-book.png";
+        else if(/concert-hall|award|gala/.test(b))variant="baiyuche-stage-whitepurple-long.png";
         else if(/tv-interview|variety|press-interview|livehouse-audience/.test(b))variant="baiyuche-stage-reach.png";
-        else if(/livehouse|outdoor-festival/.test(b))variant="baiyuche-stage-cutout-b.png";
+        else if(/livehouse|outdoor-festival/.test(b))variant="baiyuche-stage-deeppurple.png";
       }
     }else if(outfit==="formal"){
       /* 沈律衡黑襯衫領帶＝董事長辦公室正式工作；黑西裝＝宴會/音樂廳。 */
@@ -173,6 +192,7 @@ var SCENES=[
  [/休息室|待機室|後台|化妝間|化妝室/,"assets/scene/comp-008b-backstage-makeup-lounge.jpg",3],
  [/舞台側邊|布幕後|布幕邊/,"assets/scene/comp-008b-backstage-makeup-lounge.jpg",2],
  [/側邊的工作區/,"assets/scene/comp-008b-backstage-makeup-lounge.jpg",3],
+ [/場館外|排隊|入口螢幕|入口處|進場的人|人潮往裡|驗票/,"assets/group/concert-1-poster.webp",4],
  [/走上台|站上台|上台|台上|舞台中央|舞台邊緣|舞台上|安可|燈海|升降台|演唱會場館|場館裡|結束隊形/,"assets/ui/ui-bg-stage-portrait.jpg",3],
  [/舞台|場館|應援聲/,"assets/ui/ui-bg-stage-portrait.jpg",1],
  [/Livehouse|樂團.*演出|演出場地/,"assets/scene/scene-004-livehouse.jpg",3],
@@ -206,7 +226,7 @@ var SCENES=[
  [/玄關|樓梯口|樓梯|走廊/,"assets/scene/dorm-009-staircase-hallway.jpg",2],
  [/酒店|飯店/,"assets/scene/hotel-002-jarden-lobby-main.jpg",2],
  [/公司/,"assets/scene/comp-002-management-office.jpg",2],
- [/巷子|後門/,"assets/scene/scene-004-livehouse.jpg",2],
+ [/巷子|後門|器材箱/,"assets/scene/city-002c-celoria-skyline-night.jpg",4], /* fix-night: 無真巷子素材，夜間戶外最接近，不用舞台內景冒充後門 */
  [/頒獎典禮|頒獎台|紅毯/,"assets/ui/ui-bg-stage-portrait.jpg",3],
  [/台下/,"assets/ui/ui-bg-stage-portrait.jpg",1],
  [/化妝/,"assets/scene/comp-008b-backstage-makeup-lounge.jpg",2],
@@ -219,7 +239,7 @@ var SCENES=[
  [/(^|[。；，、])(深夜|夜晚|晚上|夜色)|有天深夜|散場/,"assets/scene/city-002c-celoria-skyline-night.jpg",1]
 ];
 var CG_CH00="assets/cg/cg-001-prologue-reserved-seat.jpg"; /* CG-001序章留座：蓮傳入指定保留；主人公背影與「圖中不出現主人公」規則是否例外，待蓮裁示（第四輪註記，不擅自移除） */
-var CH_BG={ch00:CG_CH00,ch01:"assets/scene/scene-004-livehouse.jpg",ch02:"assets/scene/scene-005-baiyuche-living.jpg",ch03:"assets/scene/comp-006-dance-practice.jpg",ch04:"assets/scene/hotel-002-jarden-lobby-main.jpg",ch05:"assets/scene/dorm-003-living-room.jpg",ch06:"assets/scene/dorm-012-music-creation-room.jpg",ch07:"assets/scene/dorm-003-living-room.jpg",ch08:"assets/scene/comp-009-studio.jpg",ch09:"assets/scene/comp-002-management-office.jpg",ch10:"assets/scene/comp-006-dance-practice.jpg",ch11:"assets/ui/ui-bg-stage-portrait.jpg",ch12:"assets/scene/comp-008b-backstage-makeup-lounge.jpg"};
+var CH_BG={ch00:CG_CH00,ch01:"assets/scene/city-002c-celoria-skyline-night.jpg",ch02:"assets/scene/scene-005-baiyuche-living.jpg",ch03:"assets/scene/comp-006-dance-practice.jpg",ch04:"assets/scene/hotel-002-jarden-lobby-main.jpg",ch05:"assets/scene/dorm-003-living-room.jpg",ch06:"assets/scene/dorm-012-music-creation-room.jpg",ch07:"assets/scene/dorm-003-living-room.jpg",ch08:"assets/scene/comp-009-studio.jpg",ch09:"assets/scene/comp-002-management-office.jpg",ch10:"assets/scene/comp-006-dance-practice.jpg",ch11:"assets/ui/ui-bg-stage-portrait.jpg",ch12:"assets/scene/comp-008b-backstage-makeup-lounge.jpg"};
 /* 蓮2026-12-27晚傳入CG接入對應章節段落：[章,起段,訖段,觸發字,null=段落範圍] */
 var CG_RULES=[
  ["ch00",0,999,/坐在觀眾席|觀眾席正中間|座位卡|留給我的位置|特別留給我|被我們按在座位|觀眾席中間|多坐了一會兒|替我留了這個位置|我整個人僵住|周圍的人開始好奇|早就商量好了/,CG_CH00],
@@ -1127,6 +1147,11 @@ css.textContent=
 /* fixes-ab CG閱讀/標題卡/正文框收斂：品牌開場保留但壓縮，
    閱讀正文卡填滿下半（減268px裝飾露出），檢視模式純圖，
    正文框高依內容，標題卡以舞台圖層收下半黑留白（實底不透字） */
+/* fix-night CG留白：電影式星空襯底（非純黑、非模糊填充），圖寬滿、正文貼下緣 */
+css.textContent+="#sn-player-root img.snp-bg[src*='concert-1-poster']{object-fit:contain!important;object-position:center 30%!important;background:radial-gradient(90% 50% at 50% 34%,rgba(150,90,40,.35),transparent 72%),linear-gradient(180deg,#24162f,#0d0716)!important}"+
+".snp-stage[data-mode='cg']{justify-content:center!important;padding-top:9dvh;box-sizing:border-box;background:radial-gradient(2px 2px at 14% 12%,rgba(246,221,174,.8) 50%,transparent 51%),radial-gradient(1.5px 1.5px at 84% 20%,rgba(246,221,174,.6) 50%,transparent 51%),radial-gradient(2px 2px at 68% 86%,rgba(246,221,174,.55) 50%,transparent 51%),radial-gradient(90% 46% at 50% 64%,rgba(150,90,40,.34),transparent 72%),linear-gradient(180deg,#2b1a3a,#171021 42%,#0d0716)}"+
+"#sn-player-root .snp-stage[data-mode='cg'] img.snp-bg.cg{width:100%;max-height:52dvh}"+
+".snp-stage[data-mode='cg'] .snp-box{margin-top:0!important;border-top:0!important;border-radius:0 0 18px 18px!important}";
 css.textContent+=".snp-cg-head{padding:calc(54px + env(safe-area-inset-top,0px)) 26px 2px}.snp-cg-head .k{margin-bottom:4px}.snp-cg-head .t{font-size:20px}.snp-cg-head .line{margin-top:6px}"+
 "#sn-player-root .snp-stage[data-mode='cg'] img.snp-bg.cg{margin-top:10px}"+
 ".snp-stage[data-mode='cg'] .snp-box{flex:1 1 auto!important;justify-content:center!important;margin:12px 16px calc(14px + env(safe-area-inset-bottom,0px));min-height:0}"+
@@ -1269,7 +1294,10 @@ css.textContent+=
 ".snp-stage[data-mode='cg'] .snp-box{position:relative;left:auto;right:auto;bottom:auto;flex:0 1 auto;margin:16px 24px 0;padding:18px 2px 6px;background:none;min-height:0;max-height:38dvh}"+
 ".snp-stage[data-mode='cg'] .snp-choices{position:relative;left:auto;right:auto;bottom:auto;flex:0 1 auto;margin:16px 24px 0;padding:10px 2px 6px;background:none}"+
 ".snp-stage[data-mode='cg'] .snp-cg-folio{margin-top:auto}"+
-"@media (orientation:landscape){.snp-stage:not([data-mode='cg']) .snp-box{height:36dvh;min-height:36dvh;max-height:36dvh}}";
+"@media (orientation:landscape){.snp-stage:not([data-mode='cg']) .snp-box{height:36dvh;min-height:36dvh;max-height:36dvh}}"+
+/* fix-night CG最終覆寫：星空紫金襯底取代上下純黑，圖文一組置中 */
+".snp-stage[data-mode='cg']{justify-content:center!important;background:radial-gradient(2px 2px at 12% 10%,rgba(246,221,174,.9) 50%,transparent 51%),radial-gradient(1.5px 1.5px at 86% 16%,rgba(246,221,174,.7) 50%,transparent 51%),radial-gradient(2px 2px at 70% 88%,rgba(246,221,174,.6) 50%,transparent 51%),radial-gradient(100% 52% at 50% 42%,rgba(168,96,44,.42),transparent 74%),linear-gradient(180deg,#3a2148,#211331 46%,#120a20)!important}"+
+"#sn-player-root .snp-stage[data-mode='cg'] img.snp-bg.cg{box-shadow:0 22px 60px rgba(0,0,0,.6);border-top:1px solid rgba(232,200,122,.65)!important;border-bottom:1px solid rgba(232,200,122,.65)!important}";
 document.head.appendChild(css);
 var root=document.createElement("div");root.id="sn-player-root";
 document.body.appendChild(root);
@@ -1472,8 +1500,8 @@ function render(){
          對話框仍在人物前面遮下半身。 */
       var LAYOUT={wide:{h:57,b:4,lefts:{4:[-24.5,-1.5,21.5,44.5],3:[-30,2,34],2:[-24,28],1:[2]},w:{4:80,3:96,2:100,1:96}},
         pair:{h:78,b:3,lefts:{2:[-28,28],1:[-2]},w:{2:104,1:104}},
-        close:{h:84,b:2,lefts:{1:[-6]},w:{1:112}},
-        solo:{h:80,b:3,lefts:{1:[-4]},w:{1:108}},
+        close:{h:80,b:3,lefts:{1:[-4]},w:{1:108}},
+        solo:{h:80,b:3,lefts:{1:[-4]},w:{1:108}}, /* fix-night 同房間單人錨點統一不跳格 */
         est:{h:57,b:4,lefts:{4:[-24.5,-1.5,21.5,44.5],3:[-30,2,34],2:[-24,28],1:[2]},w:{4:80,3:96,2:100,1:96}},
         med:{h:61,b:3.5,lefts:{4:[-26.5,-3.5,19.5,42.5],3:[-32,0,32],2:[-26,26],1:[0]},w:{4:84,3:100,2:104,1:100}}};
       var lay=LAYOUT[shotKind]||LAYOUT.med;

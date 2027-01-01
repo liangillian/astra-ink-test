@@ -210,6 +210,9 @@
     "top:7%!important;width:42%!important;height:82%!important;object-fit:cover!important;",
     "border-radius:1rem!important;z-index:1}",
     ".pg-gacha-hero>span{width:min(52%,26rem)!important;z-index:2}",
+    /* 資產整合：卡框 ::after 不得蓋住卡面圖（同 z-index 後繪覆蓋） */
+    ".pg-gacha-hero::after{z-index:0!important}",
+    "html body .pg-gacha-hero img.gacha-hero-img{z-index:2!important;object-position:50% 14%!important}",
     "@media (max-width:640px){html body .pg-gacha-hero img.gacha-hero-img{width:44%!important;height:78%!important}",
     ".pg-gacha-hero>span{width:54%!important}}",
     /* 20261229j：任一 modal 開啟期間（JS 偵測加 html.astra-modal-open），
@@ -889,7 +892,7 @@
     m.id = "astra-lock-modal"; m.setAttribute("role", "dialog");
     m.setAttribute("aria-modal", "true");
     m.setAttribute("aria-label", name + "完成第一章後開放");
-    m.innerHTML = '<div class="alm-card"><div aria-hidden="true" style="font-size:1.6rem">🔒</div>' +
+    m.innerHTML = '<div class="alm-card"><img aria-hidden="true" src="assets/ui-astra/locked_blank.png" alt="" style="width:52px;height:52px;object-fit:contain;background:none!important">' +
       "<h2>完成第一章後開放</h2>" +
       "<p>「" + name + "」還沒打開。先去故事頁把第一章讀完，再回來看看。</p>" +
       /* 2027-01-01 蓮定案：「知道了」跳回主畫面，「去讀主線」直接跳目前章節 */
@@ -1207,8 +1210,7 @@
         return im.getBoundingClientRect().width > 200; });
     if (studio.length > 1 && !studio[1].dataset.aiSwap) {
       studio[1].dataset.aiSwap = "1";
-      studio[1].src = studio[1].src.replace("comp-009-studio.jpg",
-        "comp-009b-studio-day.jpg");
+      studio[1].src = "assets/daily/group-daily-amusement.jpg";
     }
     /* Velvet Eclipse 封面：紅彼岸花金月亮（既有登記用途） */
     document.querySelectorAll("button,article,div").forEach(function (el) {

@@ -33,7 +33,7 @@
   /* 終章接入預備（2026-12-21 A線）：草稿 v3 未經獨立複審與最終
      批准，維持未接入、未發布——不在 CHAPTERS／目錄／計數／hash
      路由出現，玩家端不顯示任何終章存在訊息（不提前曝光）。
-     登記表（deploy/finale-v3/finale-registry.json）為 ch13–ch15
+     登記表（後端模組）為 ch13–ch15
      三章；接入時只需把已批准章節依序加入 CHAPTERS／CH_TITLES
      並在 story-new.html 加 section，導覽／計數／續讀／下一章／
      完成判定全部由 CHAPTERS 推導自動跟上（無論最終以一章或
@@ -160,14 +160,22 @@
     "side.duo05":{songId:"unspoken",people:["silas","noir"],branchKey:"unspoken"},
     "side.duo06":{songId:"perfect-plan",people:["nova","noir"],doneKey:"perfect-plan-chapter-done"}
   };
-  /* 既有封面圖（僅三首有定案封面；其餘雙人 CG/背景 ART PENDING，不勉強用圖）。
+  /* 雙人封面圖六首齊全（2027-01-01 資產修復：ECLIPSE/SUNDAY/
+     CHECKMATE 專屬封面原圖在庫，親眼核對身分與歌名後以 webp
+     衍生接入 assets/music/，與音樂頁封面同源；原圖保留。
      完整顯示不裁切、圖中無主人公；載入失敗整塊移除不留破圖。 */
   var DUO_COVERS = {
-    "side.duo02":{src:MUSIC_ASSET_BASE+"overheat-cover-v2.png",
+    "side.duo01":{src:"assets/music/eclipse-cover.webp",
+      alt:"《ECLIPSE》封面：陸燼與白予澈背靠背，日蝕光環"},
+    "side.duo02":{src:"assets/music/overheat-cover-v2.webp",
       alt:"《OVERHEAT》封面：陸燼與夏曜安踩著滑板衝過夜晚霓虹街道"},
-    "side.duo05":{src:MUSIC_ASSET_BASE+"unspoken-cover.jpg",
+    "side.duo03":{src:"assets/music/checkmate-cover.webp",
+      alt:"《CHECKMATE》封面：陸燼與沈律衡棋盤對弈"},
+    "side.duo04":{src:"assets/music/sunday-cover.webp",
+      alt:"《SUNDAY》封面：白予澈與夏曜安午後街道"},
+    "side.duo05":{src:"assets/music/unspoken-cover.webp",
       alt:"《UNSPOKEN》封面：白予澈與沈律衡"},
-    "side.duo06":{src:MUSIC_ASSET_BASE+"perfect-plan-cover-v1.png",
+    "side.duo06":{src:"assets/music/perfect-plan-cover-v1.webp",
       alt:"《PERFECT PLAN》封面：夕陽街道的便利商店門口，沈律衡與夏曜安"}
   };
   /* 章節→星墨紀事（astra-core-v2 ARCHIVE 索引）：只接名稱與章節
@@ -177,134 +185,46 @@
   var CORE_KEY = "astra-core-v2";
   var CHAPTER_ARCHIVE = {"ch00":[10],"ch04":[0],"ch05":[1],"ch07":[2],
     "ch08":[3],"ch09":[4],"ch10":[6],"ch11":[5,7],"ch12":[8,9]};
-  /* 選項好感（2026-12-21 蓮批准）：普通 +2／貼合性格或需求 +5／
-     重要時刻 +8／不喜歡或中性 0／觸碰界線 -2。逐項標記主線 13 章
-     與支線 19 篇全部 98 組、230 個選項（依 story-new-v2.json
-     choiceGroups 順序，gid＝sectionId#組序，與閱讀頁 DOM 分組一致）；
-     雙人選項兩人各自獨立計分、不平分。無每日上限、無終身 50 上限；
-     首次計分後重讀改答案不重算（applyChoiceAffinity 防刷）。
-     數值不顯示在對話/toast。side.duo05 D「先回去」2026-12-21
-     已補 choice 按鈕、branch 與標記（尊重離開、白予澈不留人但
-     提醒路上小心、沈律衡遞傘並等一句「到了」，兩人各 +2 普通
-     檔；不懲罰非戀愛/離開方向，也不等同留下來陪伴的 +5）；
-     story-new.html 以外（舊版封存、聊天快捷選項）不在本表範圍。
-     戀愛支線入口仍須先達好感資格，其內選項好感不回頭解鎖自己
-     （無循環依賴）；告白暫緩/拒絕一律 0，不因非戀愛選擇扣分。
-     B-lite 重標記（2026-12-21 蓮批准，見好感整體預算報告）：
-     群像選項只給分支文本裡實際反應的主要反應者、不全員計分；
-     成長篇只留轉折＋收尾兩組、生活篇每篇每人期望封頂、
-     life05 雙人歌段與 duo 篇重複不重複計分、戀愛篇只留
-     告白組＋一組；雙人篇（含 duo05 D +2 認可）不動。
-     告白前隨機選答期望：陸燼48.8／白予澈50.5／夏曜安54.0／
-     沈律衡54.5（目標45–60、四人差距5.7）；+8 只留重要時刻
-     （招募承諾與告白接受）、-2 只留觸碰界線3格；拒絕/離開/
-     非戀愛方向一律 0 或正分，不懲罰。已計分玩家不回收、
-     不倒扣（首次計分 claim 機制不變）。章節預算為設計工具，
-     招募聚焦章（ch01/ch02 陸燼）可略超，不以扣後章補回。 */
-  var CHOICE_EFFECTS = {status:"APPROVED_2026-12-21",
-    scale:{normal:2,fit:5,important:8,zero:0,boundary:-2},
-    dailyCap:null,lifetimeCap:null,firstScoreOnly:true,
-    unmarked:[]};
-  var CHOICE_AFFINITY = {
-    "ch00#0":{A:{nova:0},B:{nova:5}},
-    "ch00#1":{A:{viren:2},B:{noir:2}},
-    "ch01#0":{A:{viren:2},B:{viren:5},C:{viren:2}},
-    "ch01#1":{A:{viren:2},B:{viren:8},C:{viren:-2}},
-    "ch02#0":{A:{viren:8},B:{viren:2}},
-    "ch02#1":{A:{silas:2},B:{silas:5}},
-    "ch03#0":{A:{noir:2},B:{noir:2},C:{noir:0}},
-    "ch03#1":{A:{nova:2},B:{nova:5},C:{nova:2}},
-    "ch03#2":{A:{noir:2},B:{noir:5},C:{noir:2}},
-    "ch04#0":{A:{silas:5,viren:2},B:{viren:5,nova:2}},
-    "ch04#1":{A:{nova:5},B:{noir:5}},
-    "ch05#0":{A:{nova:2},B:{noir:2}},
-    "ch05#1":{A:{nova:2},B:{silas:5}},
-    "ch06#0":{A:{nova:5},B:{noir:5}},
-    "ch06#1":{A:{silas:5},B:{noir:5}},
-    "ch07#0":{A:{nova:2},B:{silas:5}},
-    "ch07#1":{A:{nova:2},B:{noir:5}},
-    "ch08#0":{A:{noir:5},B:{nova:2}},
-    "ch08#1":{A:{nova:2},B:{silas:5}},
-    "ch09#0":{A:{viren:5},B:{nova:2}},
-    "ch09#1":{A:{viren:5},B:{nova:2}},
-    "ch10#0":{A:{nova:2},B:{noir:2}},
-    "ch10#1":{A:{nova:2},B:{nova:5}},
-    "ch11#0":{A:{noir:2,viren:2},B:{silas:5},C:{nova:2}},
-    "ch12#0":{A:{noir:5,viren:2},B:{silas:5},C:{nova:2}},
-    "side.growth01#0":{A:{viren:0},B:{viren:0},C:{viren:0}},
-    "side.growth01#1":{A:{viren:5},B:{viren:0},C:{viren:2}},
-    "side.growth01#2":{A:{viren:0},B:{viren:0},C:{viren:0}},
-    "side.growth01#3":{A:{viren:2},B:{viren:5},C:{viren:2}},
-    "side.growth02#0":{A:{silas:0},B:{silas:0},C:{silas:0}},
-    "side.growth02#1":{A:{silas:5},B:{silas:2},C:{silas:-2}},
-    "side.growth02#2":{A:{silas:0},B:{silas:0},C:{silas:0}},
-    "side.growth02#3":{A:{silas:2},B:{silas:5},C:{silas:2}},
-    "side.growth03#0":{A:{nova:0},B:{nova:0},C:{nova:0}},
-    "side.growth03#1":{A:{nova:5},B:{nova:2},C:{nova:2}},
-    "side.growth03#2":{A:{nova:0},B:{nova:0},C:{nova:0}},
-    "side.growth03#3":{A:{nova:5},B:{nova:2},C:{nova:0}},
-    "side.growth04#0":{A:{noir:0},B:{noir:0},C:{noir:0}},
-    "side.growth04#1":{A:{noir:5},B:{noir:2},C:{noir:0}},
-    "side.growth04#2":{A:{noir:0},B:{noir:0},C:{noir:0}},
-    "side.growth04#3":{A:{noir:5},B:{noir:0},C:{noir:2}},
-    "side.duo01#0":{A:{viren:5,silas:5},B:{viren:2,silas:2},C:{viren:5,silas:5}},
-    "side.duo02#0":{A:{viren:2,nova:2},B:{viren:2,nova:0},C:{viren:5,nova:5}},
-    "side.duo03#0":{A:{viren:2,noir:5},B:{viren:2,noir:-2},C:{viren:2,noir:5}},
-    "side.duo04#0":{A:{silas:2,nova:2},B:{silas:5,nova:5},C:{silas:5,nova:2}},
-    "side.duo05#0":{A:{silas:5,noir:5},B:{silas:5,noir:5},C:{silas:0,noir:0},D:{silas:2,noir:2}},
-    "side.duo06#0":{A:{nova:5,noir:5},B:{nova:2,noir:5},C:{nova:2,noir:2}},
-    "side.romance01#0":{A:{viren:5},B:{viren:2}},
-    "side.romance01#1":{A:{viren:8},B:{viren:0},C:{viren:0}},
-    "side.romance01#2":{A:{viren:0},B:{viren:0}},
-    "side.romance01#3":{A:{viren:0},B:{viren:0}},
-    "side.romance02#0":{A:{silas:2},B:{silas:5}},
-    "side.romance02#1":{A:{silas:0},B:{silas:0}},
-    "side.romance02#2":{A:{silas:8},B:{silas:0},C:{silas:0}},
-    "side.romance02#3":{A:{silas:0},B:{silas:0}},
-    "side.romance02#4":{A:{silas:0},B:{silas:0}},
-    "side.romance03#0":{A:{nova:5},B:{nova:2}},
-    "side.romance03#1":{A:{nova:8},B:{nova:0},C:{nova:0}},
-    "side.romance03#2":{A:{nova:0},B:{nova:0}},
-    "side.romance03#3":{A:{nova:0},B:{nova:0}},
-    "side.romance04#0":{A:{noir:2},B:{noir:5}},
-    "side.romance04#1":{A:{noir:8},B:{noir:0},C:{noir:0}},
-    "side.romance04#2":{A:{noir:0},B:{noir:0}},
-    "side.romance04#3":{A:{noir:0},B:{noir:0}},
-    "side.life01#0":{A:{noir:2},B:{nova:2}},
-    "side.life01#1":{A:{nova:2},B:{silas:0}},
-    "side.life01#2":{A:{viren:2},B:{noir:2}},
-    "side.life01#3":{A:{nova:0},B:{silas:2}},
-    "side.life02#0":{A:{noir:2},B:{nova:2}},
-    "side.life02#1":{A:{noir:2},B:{noir:2}},
-    "side.life02#2":{A:{silas:2},B:{silas:2}},
-    "side.life02#3":{A:{nova:2},B:{viren:2}},
-    "side.life03#0":{A:{nova:2},B:{noir:2}},
-    "side.life03#1":{A:{silas:5},B:{viren:0}},
-    "side.life03#2":{A:{nova:2},B:{silas:2,noir:2}},
-    "side.life03#3":{A:{viren:2},B:{nova:0}},
-    "side.life03#4":{A:{noir:2},B:{viren:2}},
-    "side.life04#0":{A:{silas:2},B:{silas:5}},
-    "side.life04#1":{A:{nova:2},B:{nova:5}},
-    "side.life04#2":{A:{noir:5},B:{noir:2}},
-    "side.life04#3":{A:{viren:5},B:{viren:2}},
-    "side.life04#4":{A:{nova:2},B:{viren:0}},
-    "side.life04#5":{A:{viren:0},B:{silas:2}},
-    "side.life04#6":{A:{noir:2},B:{silas:0}},
-    "side.life04#7":{A:{nova:0},B:{noir:2}},
-    "side.life04#8":{A:{viren:2},B:{nova:0}},
-    "side.life05#0":{A:{nova:2},B:{silas:2}},
-    "side.life05#1":{A:{viren:2},B:{noir:2}},
-    "side.life05#2":{A:{viren:5},B:{viren:2}},
-    "side.life05#3":{A:{silas:5},B:{silas:2}},
-    "side.life05#4":{A:{nova:5},B:{nova:2}},
-    "side.life05#5":{A:{noir:5},B:{noir:2}},
-    "side.life05#6":{A:{viren:0,silas:0},B:{viren:0,silas:0}},
-    "side.life05#7":{A:{silas:0,nova:0},B:{silas:0,nova:0}},
-    "side.life05#8":{A:{viren:0,noir:0},B:{viren:0,noir:0}},
-    "side.life05#9":{A:{viren:0,nova:0},B:{viren:0,nova:0}},
-    "side.life05#10":{A:{nova:0,noir:0},B:{nova:0,noir:0}},
-    "side.life05#11":{A:{silas:0,noir:0},B:{silas:0,noir:0}}
-  };
+  /* 選項好感後端結算（2026-12-28 client 暴露後端化，本機、未部署）：
+     逐項數值表與尺度已移出公開 client，只存在後端
+     後端模組（Edge，未部署）；client 只保留
+     選項組清單（gid＝sectionId#組序 → 選項鍵，無成員、無數值），
+     用來擋未標記組與組延遲結算佇列。選了只排入存檔
+     choiceAffinityPending（中性延遲結算），不寫本機好感、不回
+     delta；訪客/離線照常閱讀與記錄，登入且後端啟用注入設定後
+     由 settlePendingChoiceAffinity 送 {gid,key} 結算，首次選擇
+     為準、重讀改答案不重排。舊存檔 choiceAffinityClaims／
+     reader.choicesScored 語意不變（已結算），不刪不改義。
+     後端與鏡像同步接通前單獨部署本改版，好感會延遲顯示——
+     部署順序見 後端模組。 */
+  var CHOICE_GROUPS = {
+    "ch00#0":"AB", "ch00#1":"AB", "ch01#0":"ABC", "ch01#1":"ABC",
+    "ch02#0":"AB", "ch02#1":"AB", "ch03#0":"ABC", "ch03#1":"ABC",
+    "ch03#2":"ABC", "ch04#0":"AB", "ch04#1":"AB", "ch05#0":"AB",
+    "ch05#1":"AB", "ch06#0":"AB", "ch06#1":"AB", "ch07#0":"AB",
+    "ch07#1":"AB", "ch08#0":"AB", "ch08#1":"AB", "ch09#0":"AB",
+    "ch09#1":"AB", "ch10#0":"AB", "ch10#1":"AB", "ch11#0":"ABC",
+    "ch12#0":"ABC", "side.growth01#0":"ABC", "side.growth01#1":"ABC", "side.growth01#2":"ABC",
+    "side.growth01#3":"ABC", "side.growth02#0":"ABC", "side.growth02#1":"ABC", "side.growth02#2":"ABC",
+    "side.growth02#3":"ABC", "side.growth03#0":"ABC", "side.growth03#1":"ABC", "side.growth03#2":"ABC",
+    "side.growth03#3":"ABC", "side.growth04#0":"ABC", "side.growth04#1":"ABC", "side.growth04#2":"ABC",
+    "side.growth04#3":"ABC", "side.duo01#0":"ABC", "side.duo02#0":"ABC", "side.duo03#0":"ABC",
+    "side.duo04#0":"ABC", "side.duo05#0":"ABCD", "side.duo06#0":"ABC", "side.romance01#0":"AB",
+    "side.romance01#1":"ABC", "side.romance01#2":"AB", "side.romance01#3":"AB", "side.romance02#0":"AB",
+    "side.romance02#1":"AB", "side.romance02#2":"ABC", "side.romance02#3":"AB", "side.romance02#4":"AB",
+    "side.romance03#0":"AB", "side.romance03#1":"ABC", "side.romance03#2":"AB", "side.romance03#3":"AB",
+    "side.romance04#0":"AB", "side.romance04#1":"ABC", "side.romance04#2":"AB", "side.romance04#3":"AB",
+    "side.life01#0":"AB", "side.life01#1":"AB", "side.life01#2":"AB", "side.life01#3":"AB",
+    "side.life02#0":"AB", "side.life02#1":"AB", "side.life02#2":"AB", "side.life02#3":"AB",
+    "side.life03#0":"AB", "side.life03#1":"AB", "side.life03#2":"AB", "side.life03#3":"AB",
+    "side.life03#4":"AB", "side.life04#0":"AB", "side.life04#1":"AB", "side.life04#2":"AB",
+    "side.life04#3":"AB", "side.life04#4":"AB", "side.life04#5":"AB", "side.life04#6":"AB",
+    "side.life04#7":"AB", "side.life04#8":"AB", "side.life05#0":"AB", "side.life05#1":"AB",
+    "side.life05#2":"AB", "side.life05#3":"AB", "side.life05#4":"AB", "side.life05#5":"AB",
+    "side.life05#6":"AB", "side.life05#7":"AB", "side.life05#8":"AB", "side.life05#9":"AB",
+    "side.life05#10":"AB", "side.life05#11":"AB"};
+  var CHOICE_SETTLEMENT = {mode:"server",firstScoreOnly:true,
+    pendingField:"choiceAffinityPending"};
   /* 戀愛支線告白組：首次選擇排入 reader.pendingConfessions，
      回主頁由 gap456 以同一告白規則（好感＋主線進度 fail-closed）
      處理；重讀改答案不重排、不翻轉已成立的交往。 */
@@ -323,17 +243,17 @@
       choice:CONFESS_CHOICE[key],at:Date.now()});
     return true;
   }
-  function choiceAffinityFor(gid,key){
-    var g=CHOICE_AFFINITY[gid];
-    return g&&isObj(g[key])?g[key]:null;
+  function isMarkedChoice(gid,key){
+    return typeof CHOICE_GROUPS[gid]==="string"&&
+      CHOICE_GROUPS[gid].indexOf(key)>=0;
   }
-  /* 舊玩家選項缺口診斷（2026-12-21 交付準備A線；只診斷不發放）：
-     ch05–ch12 共 14 組選項修復前為純文字，當時讀完的玩家該批
-     選擇未記錄、好感未計（已定案不補好感，見總表 D9；重讀後
-     現在選仍可首次計分）。本函式只算「已讀且未計分」的章／組
-     數，供星墨補償方案核定資格與金額時使用；不寫存檔、不發獎、
-     不改好感。scored 可傳 gid 陣列、reader.choicesScored 物件，
-     或主存檔 choiceAffinityClaims 陣列（choice-affinity:<gid>）。 */
+  /* 舊玩家選項缺口診斷（只診斷不發放）：ch05–ch12 共 14 組選項
+     修復前為純文字，當時讀完的玩家該批選擇未記錄（已定案不補
+     好感，見總表 D9；重讀後現在選仍可首次排入結算）。本函式只算
+     「已讀且未結算」的章／組數，供星墨補償方案核定資格與金額時
+     使用；不寫存檔、不發獎、不改好感。scored 可傳 gid 陣列、
+     reader.choicesScored 物件，或主存檔 choiceAffinityClaims
+     陣列（choice-affinity:<gid>）。 */
   var LEGACY_GAP_CHAPTERS = ["ch05","ch06","ch07","ch08","ch09",
     "ch10","ch11","ch12"];
   function legacyChoiceGap(read,scored){
@@ -345,7 +265,7 @@
     var chapters=[];
     LEGACY_GAP_CHAPTERS.forEach(function(sec){
       if((read||[]).indexOf(sec)<0)return;
-      var groups=Object.keys(CHOICE_AFFINITY).filter(function(g){
+      var groups=Object.keys(CHOICE_GROUPS).filter(function(g){
         return g.indexOf(sec+"#")===0&&!scoredSet[g];}).sort();
       if(groups.length)chapters.push({sectionId:sec,groups:groups});
     });
@@ -355,13 +275,18 @@
         return a+c.groups.length;},0),
       affinityBackfill:false};
   }
-  /* 首次計分：寫主存檔 members[].affinity（與戀愛入口同一來源），
-     claim 記在主存檔 choiceAffinityClaims＋reader.choicesScored 雙保險；
-     已計分（任一標記存在）改答案不重算、不倒扣。無主存檔回 pending
-     且不標記，待存檔建立後由閱讀頁初始化補計。夾 0..9999。 */
+  function pendingChoiceAffinity(save){
+    if(!isObj(save)||!Array.isArray(save.choiceAffinityPending))return [];
+    return save.choiceAffinityPending.filter(function(x){
+      return isObj(x)&&isMarkedChoice(x.gid,x.key);});
+  }
+  /* 首次選擇排入延遲結算：只記 {gid,key}，不計分、不回數值。
+     已結算（舊 claim／choicesScored）或已排隊者回 already，
+     重讀改答案不重排（首次選擇為準）。無主存檔回 pending 且
+     不標記，待存檔建立後由閱讀頁初始化依 reader.choices 補排
+     （訪客流程不壞：選擇本身已記在 reader.choices）。 */
   function applyChoiceAffinity(ls,gid,key,reader){
-    var deltas=choiceAffinityFor(gid,key);
-    if(!deltas)return {ok:false,error:"unmarked"};
+    if(!isMarkedChoice(gid,key))return {ok:false,error:"unmarked"};
     var claim="choice-affinity:"+gid;
     var save=readJSON(ls,SAVE_KEY);
     if(!isObj(save)||!isObj(save.members))
@@ -370,37 +295,92 @@
       save.choiceAffinityClaims=[];
     if(save.choiceAffinityClaims.indexOf(claim)>=0||
        (reader&&isObj(reader.choicesScored)&&reader.choicesScored[gid]))
-      return {ok:false,already:true,deltas:deltas};
-    /* 權威閘門（2026-12-22）：非 legacy 不直接寫舊存檔好感，
-       改進閘門佇列（authority 走 RPC、paused 等恢復、unknown 等判定；
-       之後判定 legacy 由閘門本機補計）。先標記已計分防重複排隊。 */
-    var gate=(typeof global!=="undefined")&&global.AstraAuthorityGate;
-    if(gate&&typeof gate.canUseLegacy==="function"&&!gate.canUseLegacy()){
-      Object.keys(deltas).forEach(function(id){
-        gate.queueChoiceAffinity(gid,id,deltas[id]);});
-      save.choiceAffinityClaims.push(claim);
-      save.lastSavedAt=new Date().toISOString();
-      if(!writeJSON(ls,SAVE_KEY,save))
-        return {ok:false,pending:true,error:"write-failed"};
-      if(reader){if(!isObj(reader.choicesScored))reader.choicesScored={};
-        reader.choicesScored[gid]=key;}
-      return {ok:true,queued:true,deltas:deltas,applied:{}};
-    }
-    var applied={};
-    Object.keys(deltas).forEach(function(id){
-      if(!isObj(save.members[id]))save.members[id]={};
-      var cur=Number(save.members[id].affinity)||0;
-      save.members[id].affinity=
-        Math.max(0,Math.min(9999,cur+deltas[id]));
-      applied[id]=save.members[id].affinity-cur;
-    });
-    save.choiceAffinityClaims.push(claim);
+      return {ok:false,already:true};
+    var pending=pendingChoiceAffinity(save);
+    if(pending.some(function(x){return x.gid===gid;})||
+       (reader&&isObj(reader.choicesPending)&&reader.choicesPending[gid]))
+      return {ok:false,already:true,pending:true};
+    pending.push({gid:gid,key:key,at:Date.now()});
+    save.choiceAffinityPending=pending;
     save.lastSavedAt=new Date().toISOString();
     if(!writeJSON(ls,SAVE_KEY,save))
       return {ok:false,pending:true,error:"write-failed"};
-    if(reader){if(!isObj(reader.choicesScored))reader.choicesScored={};
-      reader.choicesScored[gid]=key;}
-    return {ok:true,deltas:deltas,applied:applied};
+    if(reader){if(!isObj(reader.choicesPending))reader.choicesPending={};
+      reader.choicesPending[gid]=key;}
+    return {ok:true,pending:true,queued:true,applied:{}};
+  }
+  /* 延遲結算送出（後端啟用後）：只送 {gid,key}，後端查表計分，
+     回 settled/already/rejected 的 gid 清單（不回 delta）。
+     settled/already 移入舊 claim 欄位並標 choicesScored；
+     rejected（版本不一致的未標記組）與失敗一律保留 pending，
+     不丟玩家選擇。未登入/未注入設定回 pending 不發請求。
+     opts:{fetchFn,endpoint,apikey,getSession,reader}；
+     getSession 回 {access_token} 或 token 字串。 */
+  function settlePendingChoiceAffinity(ls,opts){
+    opts=opts||{};
+    var save=readJSON(ls,SAVE_KEY);
+    if(!isObj(save)||!isObj(save.members))
+      return Promise.resolve({ok:false,pending:true,error:"no-save"});
+    var pending=pendingChoiceAffinity(save);
+    if(!pending.length)
+      return Promise.resolve({ok:true,settled:[],already:[],rejected:[]});
+    var session=typeof opts.getSession==="function"?opts.getSession():null;
+    var token=typeof session==="string"?session:
+      (session&&(session.access_token||session.accessToken))||"";
+    var fetchFn=opts.fetchFn||
+      (typeof fetch!=="undefined"?fetch:null);
+    if(!token||!opts.endpoint||!fetchFn)
+      return Promise.resolve({ok:false,pending:true,
+        error:!token?"unauth":"unconfigured",queued:pending.length});
+    var headers={"Content-Type":"application/json",
+      Authorization:"Bearer "+token};
+    if(opts.apikey)headers.apikey=opts.apikey;
+    return fetchFn(opts.endpoint,{method:"POST",headers:headers,
+      body:JSON.stringify({choices:pending.map(function(x){
+        return {gid:x.gid,key:x.key};})})})
+    .then(function(r){
+      return r.json().catch(function(){return null;})
+        .then(function(body){return {status:r.status,ok:r.ok,body:body};});
+    })
+    .then(function(res){
+      var body=isObj(res.body)?res.body:{};
+      var done={};
+      (Array.isArray(body.settled)?body.settled:[]).forEach(function(g){
+        done[g]="settled";});
+      (Array.isArray(body.already)?body.already:[]).forEach(function(g){
+        done[g]="already";});
+      if(!res.ok&&!Object.keys(done).length)
+        return {ok:false,pending:true,error:"settle-failed",
+          status:res.status,queued:pending.length};
+      var fresh=readJSON(ls,SAVE_KEY);
+      if(!isObj(fresh)||!isObj(fresh.members))
+        return {ok:false,pending:true,error:"no-save"};
+      if(!Array.isArray(fresh.choiceAffinityClaims))
+        fresh.choiceAffinityClaims=[];
+      var reader=opts.reader;
+      pendingChoiceAffinity(fresh).forEach(function(x){
+        if(!done[x.gid])return;
+        var claim="choice-affinity:"+x.gid;
+        if(fresh.choiceAffinityClaims.indexOf(claim)<0)
+          fresh.choiceAffinityClaims.push(claim);
+        if(reader){if(!isObj(reader.choicesScored))reader.choicesScored={};
+          reader.choicesScored[x.gid]=x.key;
+          if(isObj(reader.choicesPending))
+            delete reader.choicesPending[x.gid];}
+      });
+      fresh.choiceAffinityPending=pendingChoiceAffinity(fresh)
+        .filter(function(x){return !done[x.gid];});
+      fresh.lastSavedAt=new Date().toISOString();
+      if(!writeJSON(ls,SAVE_KEY,fresh))
+        return {ok:false,pending:true,error:"write-failed"};
+      return {ok:res.ok,pending:!res.ok||fresh.choiceAffinityPending.length>0,
+        settled:body.settled||[],already:body.already||[],
+        rejected:body.rejected||[],
+        queued:fresh.choiceAffinityPending.length};
+    })
+    .catch(function(){
+      return {ok:false,pending:true,error:"network",
+        queued:pending.length};});
   }
   var MUSIC_PREF_KEY = "astra-storynew-music-v1";
 
@@ -513,14 +493,20 @@
      ch08（公開形象後）、duo06 休假路線 ch08；duo01/duo03 錄音
      與彩排 ch09（專輯期）；duo05 錄音後雨夜 ch10；life04 生日
      節日與 life05 卡面歌曲（出道舞台起）ch11。
-     D2（2026-12-22 蓮批准修 W1–W3、防提前揭露、已讀不收回）：
-     成長四篇入口維持 ch12，但篇內分段——SE129 段須讀完終章・中
-     （ch14）、SE130 段須讀完終章・下（ch15），終章未發布期間
-     後段不曝光、不計選項、不發完成獎勵；life01 拆分觸發：
+     D2（2026-12-22 蓮批准修 W1–W3、防提前揭露、已讀不收回；
+     成長分段 2026-12-27 蓮再定案，取代「全鎖終章」）：成長四篇
+     依正文年份分段開放，不堆後期——入口 ch09（專輯製作期，
+     SE126 段）、SE127.08.12 出道 Showcase 段須 ch11、SE128
+     新人獎後段須 ch12（新人獎年）、SE129 發展期特別舞台段
+     非終章事件，須 ch12＋讀完前段（requiresFront 前置）依序
+     展開、不等終章；僅 SE130 段含三週年演唱會當天後台與
+     演出，屬終章・下（ch15）／序章同一事件，才加終章條件
+     （finaleEvent 註明）。未解鎖段不曝光、不計選項、不發完成
+     獎勵；life01 拆分觸發：
      上篇（出道前）ch09 開放、下篇（出道後）須讀完 ch11，
      標題改中性不提前揭露。已讀（sideRead）全篇不收回。 */
-  var SIDE_REQ={"side.growth01":"ch12","side.growth02":"ch12",
-    "side.growth03":"ch12","side.growth04":"ch12",
+  var SIDE_REQ={"side.growth01":"ch09","side.growth02":"ch09",
+    "side.growth03":"ch09","side.growth04":"ch09",
     "side.duo01":"ch09","side.duo02":"ch07","side.duo03":"ch09",
     "side.duo04":"ch07","side.duo05":"ch10","side.duo06":"ch08",
     "side.romance01":"ch12","side.romance02":"ch12",
@@ -528,43 +514,65 @@
     "side.life01":"ch09","side.life02":"ch05","side.life03":"ch08",
     "side.life04":"ch11","side.life05":"ch11"};
   function sideRequiredChapter(sideId){return SIDE_REQ[sideId]||"ch12";}
-  /* D2 篇內分段門檻：marker 為閱讀頁段首辨識（年份段首／下篇標題），
-     requiredChapter 為須先讀完的主線（終章）單元；純函式供 DOM 與測試共用。 */
+  /* 篇內分段門檻（2026-12-27 成長分段定案）：marker 為閱讀頁段首
+     辨識（年份段首／下篇標題），requiredChapter 為須先讀完的主線
+     章節（以主線進度作時間／事業成就代理，storyYear 標正文年份）；
+     requiresFront＝另須讀完本篇前段才依序展開（SE129 發展期段，
+     非終章事件、不等終章）；finaleEvent＝正文確涉終章事件才加
+     終章條件（僅 SE130 三週年演唱會當天段）。與 story-new-v2.json
+     segmentGates 逐字一致（測試核對）；純函式供 DOM 與測試共用。
+     已讀全篇（sideRead）一律全開、不收回。 */
+  function growthGates(){
+    return [{marker:"SE127.08.12",requiredChapter:"ch11",storyYear:127},
+      {marker:"SE128",requiredChapter:"ch12",storyYear:128},
+      {marker:"SE129",requiredChapter:"ch12",storyYear:129,
+        requiresFront:true},
+      {marker:"SE130",requiredChapter:"ch15",storyYear:130,
+        finaleEvent:true}];
+  }
   var SIDE_SEGMENT_GATES={
-    "side.growth01":[{marker:"SE129",requiredChapter:"ch14"},
-                     {marker:"SE130",requiredChapter:"ch15"}],
-    "side.growth02":[{marker:"SE129",requiredChapter:"ch14"},
-                     {marker:"SE130",requiredChapter:"ch15"}],
-    "side.growth03":[{marker:"SE129",requiredChapter:"ch14"},
-                     {marker:"SE130",requiredChapter:"ch15"}],
-    "side.growth04":[{marker:"SE129",requiredChapter:"ch14"},
-                     {marker:"SE130",requiredChapter:"ch15"}],
+    "side.growth01":growthGates(),"side.growth02":growthGates(),
+    "side.growth03":growthGates(),"side.growth04":growthGates(),
     "side.life01":[{marker:"《宿舍門鈴》",requiredChapter:"ch11"}]};
-  function sideSegmentState(sideId,read,sideRead){
+  function sideSegmentState(sideId,read,sideRead,sideFront){
+    var done=!!(sideRead&&sideRead[sideId]);
     var gates=(SIDE_SEGMENT_GATES[sideId]||[]).map(function(g){
-      return {marker:g.marker,requiredChapter:g.requiredChapter,
-        unlocked:!!(sideRead&&sideRead[sideId])||
-          (read||[]).indexOf(g.requiredChapter)>=0};});
-    return {gates:gates,
-      grandfathered:!!(sideRead&&sideRead[sideId]),
+      var out={marker:g.marker,requiredChapter:g.requiredChapter,
+        unlocked:done||((read||[]).indexOf(g.requiredChapter)>=0&&
+          (!g.requiresFront||!!(sideFront&&sideFront[sideId])))};
+      if(g.storyYear)out.storyYear=g.storyYear;
+      if(g.requiresFront)out.requiresFront=true;
+      if(g.finaleEvent)out.finaleEvent=true;
+      return out;});
+    return {gates:gates,grandfathered:done,
       fullyUnlocked:gates.every(function(g){return g.unlocked;})};
   }
-  /* 成長支線前段回饋（2026-12-22 B線）：後段依 D2 延至終章，
-     前段讀完先給進度提示＋階段紀錄，不發星墨、不標整篇完成、
-     不寫共同記憶、不解歌；整篇獎勵（50）與完成記憶仍在全段
-     解鎖後 completeSide 一次結算。前段選項組＝SE129 段首之前
-     的 #0/#1（四篇一致，測試對 story-new.html 位置核對）。 */
+  /* 成長支線前段回饋（2026-12-22 B線；2026-12-27 分段定案後
+     前段＝SE126–SE128 段，讀完前段依序展開 SE129 發展期段，
+     SE130 三週年段待終章・下）：前段讀完先給進度提示＋階段
+     紀錄，不發星墨、不標整篇完成、不寫共同記憶、不解歌；整篇
+     獎勵（50）與完成記憶仍在全段解鎖後 completeSide 一次結算。
+     前段選項組＝SE129 段首之前的 #0/#1（四篇一致，測試對
+     story-new.html 位置核對）。 */
   var GROWTH_SIDES=["side.growth01","side.growth02",
     "side.growth03","side.growth04"];
   var SIDE_FRONT_GROUPS={"side.growth01":2,"side.growth02":2,
     "side.growth03":2,"side.growth04":2};
+  /* 前段（SE126–SE128）是否已全開：SE127.08.12／SE128 兩道門檻
+     皆解鎖才算；未全開時前段完成鈕只顯示中性等待文案，不要求
+     玩家回答還看不到的隱藏段選項。 */
+  function frontSegmentsOpen(sideId,read,sideRead){
+    return sideSegmentState(sideId,read,sideRead,{}).gates
+      .filter(function(g){return !g.requiresFront&&!g.finaleEvent;})
+      .every(function(g){return g.unlocked;});
+  }
   function frontChoiceGroupIds(sideId){
     var n=SIDE_FRONT_GROUPS[sideId]||0,out=[];
     for(var i=0;i<n;i++)out.push(sideId+"#"+i);
     return out;
   }
   function sideFrontState(sideId,read,sideRead,sideFront){
-    var seg=sideSegmentState(sideId,read,sideRead);
+    var seg=sideSegmentState(sideId,read,sideRead,sideFront);
     var complete=!!(sideRead&&sideRead[sideId]);
     var frontDone=complete||!!(sideFront&&sideFront[sideId]);
     return {isGrowth:GROWTH_SIDES.indexOf(sideId)>=0,
@@ -582,22 +590,137 @@
       title:String(title||"")+"（前段）"};
   }
   var FRONT_DONE_NOTE="前段讀完了。後面的故事，會隨著主線往前走，在合適的時候展開。";
-  /* 戀愛支線（2026-12-21 批准）：主線進度＋該成員好感資格
-     （門檻與告白同一來源，預設 100，可配置）才開放；已讀不收回。
-     ctx={affinity:{viren,silas,nova,noir},confessAffinity}。 */
+  /* 戀愛支線（2026-12-21 批准）：主線進度＋該成員後端資格
+     （門檻只在後端 後端模組，2026-12-28 後端化）
+     才開放；已讀不收回。ctx={romanceEligible:{viren,...}}，
+     無後端資格快取一律 fail-closed 鎖定。 */
   var ROMANCE_SIDE_MEMBER={"side.romance01":"viren","side.romance02":"silas",
     "side.romance03":"nova","side.romance04":"noir"};
-  var ROMANCE_GATE={requiredChapter:"ch12",affinityFrom:"confessAffinity",
-    defaultAffinity:100};
+  var ROMANCE_GATE={requiredChapter:"ch12",eligibility:"server"};
+  /* fixes-y 資格快取硬化讀取（與 astra-affinity-blite 同規格同步）：
+     驗 v/owner/at（缺失/未來>5min 不符）＋欄位型別消毒白名單，
+     任一不符 fail-closed 回空（入口鎖定），不退回竄改值。
+     maxAgeMs 為政策參數：預設經 ELIGIBILITY_MAX_AGE_MS
+     （5A 定案 30 天）傳入；未給 maxAgeMs 的底層讀取只回報
+     ageMs、不自行發明天數。
+     消毒白名單含 romanceEligible（edge-prep-x 準備版漏列，
+     照抄會使戀愛接線仍恆鎖）與後端雙鍵（viren…/lujin…）。 */
+  var ELIGIBILITY_KEY="astra-affinity-eligibility-v1";
+  /* fixes-z maxAge 單一政策位：5A 已定案 30 天；改政策只改
+     此常數（blite 同名常數須同步，測試鎖定兩處相等），
+     sideCtx/player 呼叫端一律經此傳入，不散落硬編天數。 */
+  var ELIGIBILITY_MAX_AGE_MS=30 * 24 * 60 * 60 * 1000;/*5A 30天*/
+  /* fixes-z 雙鍵契約：後端同 entry 同時發 main 鍵
+     （viren/silas/nova/noir）與 core 鍵（lujin/baiyuche/
+     xiayaoan/shenluheng），任一鍵可讀、與 core/gap 一致；
+     兩鍵同欄位布林值衝突時該欄位 fail-closed 為 false
+     （不取任一邊的 true），非布林欄位以 main 鍵優先。 */
+  var ELIGIBILITY_ALIAS={viren:"lujin",silas:"baiyuche",
+    nova:"xiayaoan",noir:"shenluheng",
+    lujin:"viren",baiyuche:"silas",xiayaoan:"nova",
+    shenluheng:"noir"};
+  function eligibilityMemberRow(members,id){
+    if(!isObj(members))return null;
+    var main=ELIGIBILITY_ALIAS[id]&&
+      ["viren","silas","nova","noir"].indexOf(id)<0?
+      ELIGIBILITY_ALIAS[id]:id;
+    var a=members[main],b=members[ELIGIBILITY_ALIAS[main]];
+    if(!isObj(a)&&!isObj(b))return null;
+    if(!isObj(a))return b;
+    if(!isObj(b))return a;
+    var out={};
+    Object.keys(b).forEach(function(k){out[k]=b[k];});
+    Object.keys(a).forEach(function(k){out[k]=a[k];});
+    ELIGIBILITY_BOOL.forEach(function(f){
+      if(typeof a[f]==="boolean"&&typeof b[f]==="boolean"&&
+         a[f]!==b[f])out[f]=false;});
+    return out;
+  }
+  var ELIGIBILITY_MEMBERS=ALL4.concat(
+    ["lujin","baiyuche","xiayaoan","shenluheng"]);
+  var ELIGIBILITY_BOOL=["routeEligible","deepEligible",
+    "confessEligible","romanceEligible"];
+  var ELIGIBILITY_STAGES=["初始關係","熟悉","信任","告白資格",
+    "只給你看的一面","軌道上的同行者","命定的星軌","深度羈絆"];
+  var ELIGIBILITY_CHAT_STAGES=["特別親近","親近，專屬暱稱已解鎖",
+    "漸漸熟悉，私人話題已解鎖","剛認識不久，保持客氣"];
+  function sanitizeEligibilityMembers(members){
+    var out={};
+    if(!isObj(members))return out;
+    ELIGIBILITY_MEMBERS.forEach(function(m){
+      var v=members[m]; if(!isObj(v))return;
+      var row={};
+      ELIGIBILITY_BOOL.forEach(function(f){
+        if(typeof v[f]==="boolean")row[f]=v[f];});
+      if(Number.isInteger(v.nicknameStage))
+        row.nicknameStage=Math.max(0,Math.min(2,v.nicknameStage));
+      if(Number.isInteger(v.stageIndex))
+        row.stageIndex=Math.max(0,Math.min(7,v.stageIndex));
+      if(Number.isInteger(v.bondLevel)&&v.bondLevel>=0)
+        row.bondLevel=Math.min(99,v.bondLevel);
+      if(typeof v.progressPct==="number"&&isFinite(v.progressPct))
+        row.progressPct=Math.max(0,Math.min(100,v.progressPct));
+      if(ELIGIBILITY_STAGES.indexOf(v.stage)>=0)row.stage=v.stage;
+      if(ELIGIBILITY_CHAT_STAGES.indexOf(v.chatStage)>=0)
+        row.chatStage=v.chatStage;
+      if(Object.keys(row).length)out[m]=row;
+    });
+    return out;
+  }
+  function readEligibilityCache(raw,opts){
+    opts=opts||{};
+    var v=raw;
+    if(typeof raw==="string"){
+      try{v=JSON.parse(raw);}catch(e){return eligFail("bad-json");}
+    }
+    if(!isObj(v))return eligFail("empty");
+    if(v.v!==1)return eligFail("bad-version");
+    if(typeof v.owner!=="string"||!v.owner)
+      return eligFail("owner-mismatch");
+    if(typeof opts.owner==="string"&&opts.owner&&v.owner!==opts.owner)
+      return eligFail("owner-mismatch");
+    var now=typeof opts.now==="number"?opts.now:Date.now();
+    if(typeof v.at!=="number"||!isFinite(v.at))
+      return eligFail("missing-at");
+    var ageMs=now-v.at;
+    if(ageMs<-5*60*1000)return eligFail("future-at",ageMs);
+    if(typeof opts.maxAgeMs==="number"&&ageMs>opts.maxAgeMs)
+      return eligFail("expired",ageMs);
+    var members=sanitizeEligibilityMembers(v.members);
+    if(!Object.keys(members).length)
+      return eligFail("no-valid-members",ageMs);
+    return {ok:true,members:members,ageMs:ageMs,owner:v.owner,at:v.at};
+    function eligFail(reason,age){
+      return {ok:false,reason:reason,members:{},
+        ageMs:age==null?null:age};
+    }
+  }
+  /* 戀愛入口 ctx：只認硬化讀取通過且 romanceEligible===true；
+     無快取/竄改/換 owner/型別不符一律 false（fail-closed）。 */
+  function romanceCtxFromCache(raw,opts){
+    var r=readEligibilityCache(raw,opts),out={};
+    ALL4.forEach(function(id){
+      var row=r.ok?eligibilityMemberRow(r.members,id):null;
+      out[id]=!!(row&&row.romanceEligible===true);});
+    return {romanceEligible:out};
+  }
+  function sideCtx(ls,opts){
+    opts=opts||{};
+    var raw=null;
+    try{raw=ls.getItem(ELIGIBILITY_KEY);}catch(e){}
+    return romanceCtxFromCache(raw,{
+      owner:opts.owner||playerKeyFor(savePlayerName(ls)),
+      now:opts.now,
+      maxAgeMs:typeof opts.maxAgeMs==="number"?opts.maxAgeMs:
+        ELIGIBILITY_MAX_AGE_MS});
+  }
   function sideUnlocked(sideId,read,sideRead,ctx){
     if(sideRead&&sideRead[sideId])return true;
     if((read||[]).indexOf(sideRequiredChapter(sideId))<0)return false;
     var member=ROMANCE_SIDE_MEMBER[sideId];
     if(member){
-      var need=ctx&&Number(ctx.confessAffinity)>0
-        ?Number(ctx.confessAffinity):ROMANCE_GATE.defaultAffinity;
-      var aff=ctx&&ctx.affinity?Number(ctx.affinity[member])||0:0;
-      if(aff<need)return false;
+      if(!(ctx&&ctx.romanceEligible&&
+        ctx.romanceEligible[member]===true))return false;
     }
     return true;
   }
@@ -891,7 +1014,7 @@
     {sec:"side.growth01",match:"音樂響起，他走進燈光裡",song:"velvet",kind:"personal",present:["viren","silas","nova","noir"],basis:"三週年舞台唱到《Velvet Eclipse》尾音（SE127 後已發行中心曲）"},
     {sec:"side.growth02",match:"《Lunar Code》的四拍安靜落下時",song:"lunar",kind:"personal",present:["viren","silas","nova","noir"],basis:"特別舞台《Lunar Code》四拍安靜（SE129 已發行曲重編）"},
     {sec:"side.growth02",match:"演出結束，四個人回到後台。白予澈接過毛巾",song:"bgm",kind:"bgm",basis:"演出結束回輕音樂"},
-    {sec:"side.growth03",match:"出道 Showcase。《Shine Brighter》的前奏響起",song:"shine",kind:"personal",present:["viren","silas","nova","noir"],basis:"出道 Showcase 前奏響起（SE127.08.12 後已發行）"},
+    {sec:"side.growth03",match:"出道 Showcase。《Ink the Stars》的前奏響起",song:"ink",kind:"performance",basis:"出道 Showcase《Ink the Stars》前奏響起（正文已改團歌；《Shine Brighter》留三週年演唱會錨點）"},
     {sec:"side.growth03",match:"SE128，新人獎之後，夏曜安接到一檔綜藝",song:"bgm",kind:"bgm",basis:"時間跳至 SE128 日常回輕音樂"},
     {sec:"side.growth03",match:"演唱會當天，《Shine Brighter》的前奏響起",song:"shine",kind:"personal",present:["viren","silas","nova","noir"],basis:"三週年演唱會前奏響起"},
     {sec:"side.growth03",match:"演出結束，後台。夏曜安抱著水瓶",song:"bgm",kind:"bgm",basis:"演出結束回輕音樂"},
@@ -1051,8 +1174,15 @@
     SIDE_SEGMENT_GATES:SIDE_SEGMENT_GATES,sideSegmentState:sideSegmentState,
     GROWTH_SIDES:GROWTH_SIDES,SIDE_FRONT_GROUPS:SIDE_FRONT_GROUPS,
     frontChoiceGroupIds:frontChoiceGroupIds,sideFrontState:sideFrontState,
+    frontSegmentsOpen:frontSegmentsOpen,
     frontStageRecord:frontStageRecord,FRONT_DONE_NOTE:FRONT_DONE_NOTE,
     SIDE_REQ:SIDE_REQ,ROMANCE_SIDE_MEMBER:ROMANCE_SIDE_MEMBER,ROMANCE_GATE:ROMANCE_GATE,
+    ELIGIBILITY_KEY:ELIGIBILITY_KEY,
+    ELIGIBILITY_MAX_AGE_MS:ELIGIBILITY_MAX_AGE_MS,
+    eligibilityMemberRow:eligibilityMemberRow,
+    sanitizeEligibilityMembers:sanitizeEligibilityMembers,
+    readEligibilityCache:readEligibilityCache,
+    romanceCtxFromCache:romanceCtxFromCache,sideCtx:sideCtx,
     affinityFromSave:affinityFromSave,duoSongIds:duoSongIds,
     nextUnread:nextUnread,navLabelFor:navLabelFor,
     resolveReaderHash:resolveReaderHash,parseOptionLine:parseOptionLine,
@@ -1065,9 +1195,11 @@
     queueMemory:queueMemory,memoryEvent:memoryEvent,
     MUSIC:MUSIC,MUSIC_ASSET_BASE:MUSIC_ASSET_BASE,
     DUO_SONGS:DUO_SONGS,DUO_COVERS:DUO_COVERS,
-    CHAPTER_ARCHIVE:CHAPTER_ARCHIVE,CHOICE_EFFECTS:CHOICE_EFFECTS,
-    CHOICE_AFFINITY:CHOICE_AFFINITY,choiceAffinityFor:choiceAffinityFor,
+    CHAPTER_ARCHIVE:CHAPTER_ARCHIVE,CHOICE_GROUPS:CHOICE_GROUPS,
+    CHOICE_SETTLEMENT:CHOICE_SETTLEMENT,isMarkedChoice:isMarkedChoice,
     applyChoiceAffinity:applyChoiceAffinity,
+    pendingChoiceAffinity:pendingChoiceAffinity,
+    settlePendingChoiceAffinity:settlePendingChoiceAffinity,
     LEGACY_GAP_CHAPTERS:LEGACY_GAP_CHAPTERS,legacyChoiceGap:legacyChoiceGap,
     ROMANCE_CONFESS_GROUPS:ROMANCE_CONFESS_GROUPS,
     queuePendingConfession:queuePendingConfession,
@@ -1089,14 +1221,24 @@
   var ls=localStorage;
 
   function toast(msg){
+    /* 播放器內分級：選項/完成/獎勵等系統話不壓劇情（靠選中態與結算頁）；
+       鎖定/載入失敗等需要玩家知道的訊息，改走播放器內通知，不吞沒。 */
+    if(document.getElementById("sn-player-root")){
+      if(/已記錄你的選擇|本章讀完|這篇讀完了|星墨|已入帳|已收藏|收進歌單/.test(msg))return;
+      document.dispatchEvent(new CustomEvent("astra-player-notice",
+        {detail:{message:msg}}));
+      return;
+    }
     var d=document.getElementById("sn-flow-toast");
     if(!d){d=document.createElement("div");d.id="sn-flow-toast";
       d.setAttribute("role","status");
       d.style.cssText="position:fixed;left:50%;bottom:calc(3.95rem + env(safe-area-inset-bottom,0px) + 12px);transform:translateX(-50%);"+
         "z-index:10000;background:#2c1e4d;color:#f4f1ff;border:1px solid #a78bfa;pointer-events:none;"+
-        "border-radius:999px;padding:10px 18px;font-weight:700;max-width:92vw;"+
+        "border-radius:16px;padding:10px 16px;font-weight:700;max-width:min(86vw,420px);font-size:14px;line-height:1.55;"+
         "text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.45)";
       document.body.appendChild(d);}
+    d.style.top="auto";
+    d.style.bottom="calc(3.95rem + env(safe-area-inset-bottom,0px) + 12px)";
     d.textContent=msg;d.style.display="block";
     clearTimeout(d._t);d._t=setTimeout(function(){d.style.display="none";},2400);
   }
@@ -1120,7 +1262,10 @@
         if(v&&Array.isArray(v.read))return v.read;}catch(e){}
     }
     var p=readJSON(ls,"astra-storynew-progress-v1");
-    return p&&Array.isArray(p.read)?p.read:[];
+    if(!p||!Array.isArray(p.read))return [];
+    var own=playerKeyFor(savePlayerName(ls));
+    if(p.owner&&p.owner!==own&&p.owner!=="guest")return [];
+    return p.read;
   }
 
   /* ================= story-new 閱讀頁 ================= */
@@ -1139,6 +1284,31 @@
         queuePendingConfession(st,gid,c.key);
     });
     saveReader(st);
+    /* 延遲結算送出：部署同批注入
+       __ASTRA_CHOICE_SETTLEMENT__={enabled:true,url,key} 才啟用
+       （url=Supabase base URL，程式接 /functions/v1/choice-affinity；
+       注入須在本檔 script 之前：index.html 與 story-new shell 兩處；
+       現況未注入，見 deploy/FLAGS-20261228.md）；
+       未注入/訪客不發請求，pending 保留不遺失。結算成功後存
+       reader 標記；好感顯示由權威鏡像同步（不在此寫本機好感）。 */
+    try{
+      var settleCfg=global.__ASTRA_CHOICE_SETTLEMENT__;
+      if(isObj(settleCfg)&&settleCfg.enabled===true&&settleCfg.url){
+        settlePendingChoiceAffinity(ls,{
+          endpoint:String(settleCfg.url).replace(/\/+$/,"")+
+            "/functions/v1/choice-affinity",
+          apikey:settleCfg.key||"",
+          reader:st,
+          getSession:function(){
+            try{
+              var v=JSON.parse(ls.getItem("astra-cloud-session-v1")||"null");
+              var sess=v&&(v.currentSession||v);
+              return sess&&sess.access_token?sess:null;
+            }catch(e){return null;}
+          }}).then(function(){saveReader(st);})
+          .catch(function(){});
+      }
+    }catch(e){}
     /* 今日已讀完主線但日常 story 未計：追溯補記（去重，只補一次） */
     backfillStoryMission(ls,st.archive);
 
@@ -1274,6 +1444,9 @@
         if(arr.indexOf(el)<0)arr.push(el);
       });
       el.classList.add("sn-branch");el.dataset.branchKey=key;
+      /* fixes-s 統一分支契約：播放器只認 data-sn-branch，
+         內嵌選項分支也要寫，否則兩分支全進播放器合併同頁 */
+      el.dataset.snBranch=gid+":"+key;
       var saved=st.choices[gid];
       el.hidden=!(saved&&keys.indexOf(saved.key)>=0);
     }
@@ -1496,6 +1669,11 @@
     try{musicOn=ls.getItem(MUSIC_PREF_KEY)!=="off";}catch(e){}
     var audio=new Audio();audio.loop=true;audio.preload="none";
     var curSecId="",curSongId="",curAnchorIdx=-1,curMusicKey="";
+    /* 播放器接線（2026-12-28 fixes-p）：播放器開啟時 main 被隱藏、
+       長頁捲動判定失效（rect 全 0，永遠停在序章 ink）。播放器翻頁
+       以 setMusicPosition 明確告知章節＋錨點序號後，捲動判定讓位，
+       不再被 resize/observer 的 eval 蓋回。secId=null=章節列表（輕音樂）。 */
+    var playerMusic=null;
     var fadeTimer=null,gestureArmed=false;
     /* 錨點段落定位：以正文子字串找段內第一個命中的直接子段落，
        不依賴段落序號（選項轉換會增刪段落）。找不到的錨點跳過不誤播，
@@ -1590,6 +1768,7 @@
     /* 以閱讀帶（視窗 42% 高）判定目前段落與已越過的最後錨點；
        鎖定段落不切歌（不劇透未解鎖內容），段落之間維持現況。 */
     function evalMusicPosition(force){
+      if(playerMusic){playPosition(playerMusic.sec,playerMusic.anchor,force);return;}
       var bandY=(window.innerHeight||0)*0.42;
       var all=secs.concat(sideSecs),cur=null;
       for(var i=0;i<all.length;i++){
@@ -1778,6 +1957,8 @@
     function completeSideFront(sec){
       var state=sideFrontState(sec.id,mainRead(),st.sideRead,st.sideFront);
       if(!state.isGrowth||state.complete||state.fullyUnlocked)return;
+      if(!frontSegmentsOpen(sec.id,mainRead(),st.sideRead)){
+        toast("後面的故事，會隨著主線往前走，在合適的時候展開。");return;}
       if(!frontChoicesAnswered(sec.id)){
         toast("先做出選擇，再讀完前段。");return;}
       if(!st.sideFront[sec.id]){
@@ -1794,7 +1975,7 @@
     function completeSide(sec){
       if(sec.dataset.snGatePlaceholder||sec.dataset.snGateError){
         toast("這一篇還沒載入好，稍後再試一次。");return;}
-      if(!sideSegmentState(sec.id,mainRead(),st.sideRead).fullyUnlocked){
+      if(!sideSegmentState(sec.id,mainRead(),st.sideRead,st.sideFront).fullyUnlocked){
         toast("後段會隨著主線往前走，在合適的時候展開。");return;}
       st.sideRead[sec.id]=Date.now();saveReader(st);
       var rw=sideReward(sec.id,titleOf(sec));
@@ -1860,15 +2041,17 @@
         var done=d.isSide?!!st.sideRead[id]:read.indexOf(id)>=0;
         var answered=choicesAnswered(id);
         var segOpen=!d.isSide||
-          sideSegmentState(id,read,st.sideRead).fullyUnlocked;
+          sideSegmentState(id,read,st.sideRead,st.sideFront).fullyUnlocked;
         var fs=d.isSide?sideFrontState(id,read,st.sideRead,st.sideFront)
           :null;
         if(fs&&fs.isGrowth&&!segOpen&&!done){
           var frontAnswered=frontChoicesAnswered(id);
-          d.btn.disabled=fs.frontDone||!frontAnswered;
+          var frontOpen=frontSegmentsOpen(id,read,st.sideRead);
+          d.btn.disabled=fs.frontDone||!frontOpen||!frontAnswered;
           d.btn.textContent=fs.frontDone?"✓ 前段已讀完"
+            :(!frontOpen?"後段會隨主線展開"
             :(!frontAnswered?"先做出選擇，再讀完前段"
-              :"讀完前段");
+              :"讀完前段"));
           d.tag.textContent=fs.frontDone?"前段已讀":"";
           return;
         }
@@ -1897,11 +2080,9 @@
         {passive:true});
     });
     function sideCtxNow(){
-      return {affinity:affinityFromSave(ls),
-        confessAffinity:(global.AstraCore&&
-          global.AstraCore.confessThreshold)
-          ?global.AstraCore.confessThreshold(
-             readJSON(ls,CORE_KEY)):ROMANCE_GATE.defaultAffinity};
+      /* fixes-y 資格讀後端結算快取（門檻不在公開包）經硬化讀取：
+         owner/at/型別不符 fail-closed；無快取同樣鎖定。 */
+      return sideCtx(ls);
     }
     function progLast(){
       if(global.AstraStoryProgress){
@@ -1909,6 +2090,8 @@
           if(v&&v.last)return v.last;}catch(e){}
       }
       var p=readJSON(ls,"astra-storynew-progress-v1");
+      if(p&&p.owner&&p.owner!==playerKeyFor(savePlayerName(ls))&&
+         p.owner!=="guest")return "";
       return p&&p.last?p.last:"";
     }
     function syncNav(){
@@ -2089,7 +2272,7 @@
       var gates=SIDE_SEGMENT_GATES[sec.id];
       var old=sec.querySelector(".sn-seg-note");if(old)old.remove();
       if(!gates)return;
-      var state=sideSegmentState(sec.id,read,st.sideRead);
+      var state=sideSegmentState(sec.id,read,st.sideRead,st.sideFront);
       var gateByMarker={};
       state.gates.forEach(function(g){gateByMarker[g.marker]=g;});
       var hiding=false,firstHidden=null;
@@ -2232,7 +2415,9 @@
         if(!open){
           if(h)h.textContent="🔒 故事尚未展開";
           sec.setAttribute("aria-label","故事尚未展開");
-          lockNote(sec,"這段故事尚未展開。先陪他們走完眼前的路吧。");
+          lockNote(sec,sec.dataset.snGateError
+            ?"故事載入失敗，請稍後再試。你的閱讀進度還在。"
+            :"這段故事尚未展開。先陪他們走完眼前的路吧。");
         }else{
           if(h&&h.dataset.snTitle)h.textContent=h.dataset.snTitle;
           sec.removeAttribute("aria-label");
@@ -2250,7 +2435,9 @@
           /* 未解鎖不顯示原標題，避免家世/戀愛等標題本身劇透 */
           if(h)h.textContent="🔒 故事尚未展開";
           sec.setAttribute("aria-label","故事尚未展開");
-          lockNote(sec,"這段故事尚未展開。隨著主線往前走，會在合適的時候遇見它。");
+          lockNote(sec,sec.dataset.snGateError
+            ?"故事載入失敗，請稍後再試。你的閱讀進度還在。"
+            :"這段故事尚未展開。隨著主線往前走，會在合適的時候遇見它。");
         }else{
           if(h&&h.dataset.snTitle)h.textContent=h.dataset.snTitle;
           sec.removeAttribute("aria-label");
@@ -2455,7 +2642,11 @@
       refresh:function(){refreshLocks();refreshDoneBars();syncNav();},
       music:function(){return {on:musicOn,section:curSecId,song:curSongId,
         anchor:curAnchorIdx,
-        paused:audio.paused,src:audio.currentSrc||audio.src||""};}};
+        paused:audio.paused,src:audio.currentSrc||audio.src||""};},
+      setMusicPosition:function(secId,anchorIdx){
+        playerMusic={sec:secId||"__list",
+          anchor:(anchorIdx==null?-1:anchorIdx)};
+        playPosition(playerMusic.sec,playerMusic.anchor,false);}};
     /* gate 模式：補寫本機已完成進度＋補抓已解鎖佔位章節 */
     syncGateProgress();ensureUnlockedPlaceholders();
     return true;
@@ -2552,7 +2743,7 @@
   }
   function storyNewHref(){
     var read=mainRead(),nx=nextUnread(read);
-    return "story-new.html?v=20261227q"+(nx?"#"+nx:"");
+    return "story-new.html?v=20261228ah"+(nx?"#"+nx:"");
   }
   function initIndex(){
     /* 新玩家：登記完成（有名字）且無舊進度 → 唯一預設進 story-new */
@@ -2573,7 +2764,7 @@
         /* 舊開場序章封存：只標已看過不再自動播，資料不刪、設定可重看 */
         ls.setItem("astra-opening-seen-v1","1");
       }catch(e){}
-      location.href="story-new.html?v=20261227q#ch00";
+      location.href="story-new.html?v=20261228ah#ch00";
     }
     checkNewPlayer();
     var tries=0;

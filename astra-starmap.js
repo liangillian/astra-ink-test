@@ -207,8 +207,8 @@
             '<span class="asm-badge" aria-hidden="true"><img src="' + A +
             'current-progress-btn.png" alt=""></span>' : "") +
         '<span class="asm-lab ' + n.side + (title.length >= 8 ? " asm-long" : "") +
-        '" style="width:' + labW + 'px"><span class="asm-k">' + n.k +
-        (locked ? " · 🔒" : "") + '</span><span class="asm-t">' + title +
+        '" style="width:' + labW + 'px">' + (n.k===title?"":'<span class="asm-k">' + n.k + "</span>") +
+        (locked ? '<img class="asm-lock" src="assets/ui-astra/locked_blank.png" alt="未解鎖">' : "") + '<span class="asm-t">' + title +
         "</span></span>";
       b.addEventListener("click", function () { openSheet(n, st, b); });
       mapEl.appendChild(b);
@@ -225,7 +225,7 @@
     btn.appendChild(rip);
     setTimeout(function () { rip.remove(); }, 980);
     var locked = st === "locked";
-    sheetEl.querySelector(".asm-s-k").textContent = n.k;
+    sheetEl.querySelector(".asm-s-k").textContent = (n.k===n.t&&!locked)?"":n.k;
     sheetEl.querySelector(".asm-s-t").textContent = locked ? "？？？" : n.t;
     sheetEl.querySelector(".asm-s-p").textContent = locked
       ? "完成前面的章節後，這顆星球會亮起來。"
@@ -372,7 +372,8 @@
       "pointer-events:none;background:radial-gradient(circle,transparent 60%,rgba(255,226,160,.16) 76%,transparent 86%);",
       "animation:asm-done-glow 7s ease-in-out infinite}",
       "@keyframes asm-done-glow{0%,100%{opacity:.55}50%{opacity:.9}}",
-      "#astra-starmap .asm-node.locked>img{filter:grayscale(.68) brightness(.42)}",
+      "#astra-starmap .asm-node.locked>img{filter:grayscale(.88) brightness(.30) saturate(.5)}",
+      "#astra-starmap .asm-lock{width:20px;height:20px;object-fit:contain;vertical-align:-4px;margin-right:4px;background:none!important}",
       "#astra-starmap .asm-node.locked .asm-t{color:#a99ac9}",
       "#astra-starmap .asm-node.current::before{content:'';position:absolute;left:50%;top:50%;",
       "width:118%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;",

@@ -1,12 +1,21 @@
+/* Typography（2027-01-01 蓮定案A）：姓名宋體Bold40直排+代表色線+直排英文+序號；全文規範 goals/files/ASTRA-INK-Typography-Design-System.md。字型須真嵌入子集WOFF2並fonts.check驗證，不得只寫名稱回退黑體。 */
 /* ASTRA:INK 紫金星象共用 UI 元件（2027-01-01 蓮素材包）
    _blank 原 PNG、文字程式渲染、原比例 contain 不拉伸。
    九宮格評估：panel/primary 兩端星芒裝飾不可切（README 亦註 panel 非 validated 9-slice），
    故固定寬高比等比縮放，不做 9-slice 拉伸。 */
+/* 素材安全區規範（2027-01-01 蓮定案，全遊戲適用）：
+   PNG 矩形邊界 != 文字可用範圍。依素材實際外框輪廓、星芒、角落裝飾、內部留白逐件定義內容安全區：
+   1) 文字內距以裝飾最內緣為基準再加 >=8px 間距，不得貼框/壓星芒/壓角飾；
+   2) 素材內建列裝飾（菱形/分隔線）須與對應文字列垂直置中對齊，欄位固定對齊；
+   3) 右下/左下角飾區（星軌/星芒）內不放數值與提示，底部安全內距 >=26px（390基準）；
+   4) 長文字自然換行（minmax(0,1fr)+overflow-wrap:anywhere），不得超出安全區、不得靠縮字塞框；
+   5) 返回/關閉用共用 aui-circle-back/close 置於畫面角落，不疊在對話/資訊框上；
+   6) 新頁面套素材前先量測裝飾範圍（alpha 輪廓+親眼截圖），在元件註解登記安全區數值。 */
 (function(){
 "use strict";
 var A="assets/ui-astra/";
 var css=[
-":root{--aui-gold:#f6e3b4;--aui-gold2:#e8c87e;--aui-ink:#fff;--aui-muted:#d9c9f2}",
+":root{--aui-gold:#f6e3b4;--aui-gold2:#e8c87e;--aui-ink:#fff;--aui-muted:#d9c9f2;--aui-safe-gap:8px;--aui-safe-bottom:26px}",
 ".aui-btn{position:relative;z-index:0;display:inline-flex;align-items:center;justify-content:center;",
 "border:0;background:transparent!important;box-shadow:none;cursor:pointer;padding:0;",
 "color:var(--aui-gold);font-family:inherit;font-weight:500;letter-spacing:.08em;text-indent:.08em;",
@@ -64,7 +73,7 @@ var css=[
 var s=document.createElement("style");s.id="astra-ui-kit";s.textContent=css;document.head.appendChild(s);
 
 /* 全遊戲通用自動套用：依文字/aria 分類，特殊定案頁排除 */
-var EXCLUDE="#astra-lock-modal,#astra-starmap,#astra-collect-orbit,nav[aria-label='主要分頁'],.film,.memory-film,#story-player,.rest-room,#loading,.astra-loading";
+var EXCLUDE="#astra-lock-modal,#astra-starmap,#astra-collect-orbit,#astra-daily-hud,#astra-login-visual,#astra-moments,nav[aria-label='主要分頁'],.film,.memory-film,#story-player,.rest-room,#loading,.astra-loading";
 function classify(el){
  if(el.dataset.auiDone||el.closest(EXCLUDE))return;
  var t=(el.textContent||"").replace(/\s+/g,"").trim();
@@ -75,7 +84,7 @@ function classify(el){
  if(!t&&/選單|菜單/.test(lab)){el.classList.add("aui-circle","aui-circle-menu");el.dataset.auiDone=1;return;}
  if(el.hasAttribute("aria-selected")||el.hasAttribute("aria-pressed")){
    el.classList.add("aui-btn","aui-tab");el.dataset.auiDone=1;return;}
- if(/^(確認|開始|繼續閱讀|繼續|領取|抽卡|單抽|十連|購買|兌換)$/.test(t)){
+ if(/^(確認|開始|繼續閱讀|繼續|購買|兌換)$/.test(t)){
    el.classList.add("aui-btn","aui-primary");el.dataset.auiDone=1;return;}
  if(/^(返回|取消|關閉|知道了|查看詳情|詳情)$/.test(t)){
    el.classList.add("aui-btn","aui-secondary",t==="查看詳情"||t==="詳情"?"aui-secondary-detail":t==="取消"?"aui-secondary-cancel":"aui-secondary-back");

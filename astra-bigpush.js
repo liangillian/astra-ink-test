@@ -22,7 +22,7 @@ css.textContent=
 '.ac-avatar.sm{width:2.35rem!important;height:2.35rem!important}'+
 /* 主視覺：四人完整露出不裁臉，contain＋星軌底填滿 */
 '.mh-hero{height:auto!important;aspect-ratio:16/9;max-height:36dvh;width:100%!important;margin-inline:auto!important;'+
-'background:url("https://liangillian.github.io/astra-ink-game/assets/group/ui-bg-star-orbit-v2.jpg") 50% 50%/cover no-repeat #17102c!important}'+
+'background:url("assets/ui/ui-bg-star-orbit-v2.jpg") 50% 50%/cover no-repeat #17102c!important}'+
 '.mh-hero img{width:100%!important;height:100%!important;object-fit:contain!important;object-position:50% 50%!important;background:transparent!important}'+
 '.mh-hero-blur{inset:0!important;width:100%}'+
 '@media(min-width:768px){.mh-hero{aspect-ratio:21/9;max-height:42dvh}}'+
@@ -102,7 +102,7 @@ function storyEntryState(prog,total){
   }
   var sub=doneN>=total?'全章讀完・可重看'
     :'已讀'+doneN+'/'+total+'章・續'+(CH_TITLES[nextIdx]||'序章');
-  var href='story-new.html?v=20261227q'+(nextIdx>=0?'#ch'+(nextIdx<10?'0':'')+nextIdx:'');
+  var href='story-new.html?v=20261228ah'+(nextIdx>=0?'#ch'+(nextIdx<10?'0':'')+nextIdx:'');
   return {doneN:doneN,nextIdx:nextIdx,sub:sub,href:href};
 }
 function addStoryEntry(){

@@ -173,7 +173,7 @@ function openLockModal(name){
   m.id="astra-lock-modal";m.setAttribute("role","dialog");
   m.setAttribute("aria-modal","true");
   m.setAttribute("aria-label",(name||"這個地方")+"完成第一章後開放");
-  m.innerHTML='<div class="alm-card"><div aria-hidden="true" style="font-size:1.6rem">🔒</div>'+
+  m.innerHTML='<div class="alm-card"><img aria-hidden="true" src="assets/ui-astra/locked_blank.png" alt="" style="width:52px;height:52px;object-fit:contain;background:none!important">'+
     "<h2>完成第一章後開放</h2>"+
     "<p>「"+(name||"這個地方")+"」還沒打開。先去故事頁把第一章讀完，再回來看看。</p>"+
     /* 2027-01-01 蓮定案：「知道了」跳回主畫面，「去讀主線」直接跳目前章節 */
