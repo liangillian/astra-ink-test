@@ -162,8 +162,8 @@
          不壓星球、不溢出 390 欄；長章名（≥8 字）縮字避免折行壓鄰節點 */
       var labCap = n.type === "small" ? 164 : 152;
       var labAvail = n.side === "right"
-        ? MAP_W - 10 - (n.x + n.size / 2 + 14)
-        : (n.x - n.size / 2 - 14) - 10;
+        ? MAP_W - 10 - (n.x + n.size / 2 + 28)
+        : (n.x - n.size / 2 - 28) - 10;
       var labW = Math.max(72, Math.min(labCap, Math.floor(labAvail)));
       b.innerHTML =
         '<img src="' + A + n.a + '" alt="" style="transform:rotate(' + n.tilt + 'deg)">' +
@@ -272,7 +272,7 @@
       "#astra-starmap .asm-wrap{position:relative;margin:0 auto;",
       "box-shadow:0 0 90px rgba(5,2,18,.65)}",
       "#astra-starmap .asm-map{position:absolute;left:0;top:0;width:390px;height:3850px;",
-      "transform-origin:top left;background:url(" + A + "bg-01-purple-orbit-s.webp)",
+      "transform-origin:top left;background:url(" + A + "bg-01-purple-orbit-s-mirror.webp)",
       "center top/390px auto repeat-y}",
       "#astra-starmap .asm-map::after{content:'';position:absolute;inset:0;",
       "background:linear-gradient(180deg,rgba(13,6,32,.25),rgba(13,6,32,.45));",
@@ -281,8 +281,8 @@
       /* 全域 main,header 桌面 width:100%!important/max-width 90rem 不得撐開星圖標題 */
       "left:50%;width:var(--asm-col,390px)!important;max-width:var(--asm-col,390px)!important;",
       "margin:0!important;transform:translateX(-50%);",
-      "padding:calc(54px + env(safe-area-inset-top)) 22px 34px;",
-      "background:linear-gradient(180deg,rgba(10,4,28,.92),transparent);",
+      "padding:calc(54px + env(safe-area-inset-top)) 22px 96px;",
+      "background:linear-gradient(180deg,rgba(10,4,28,.88) 0%,rgba(10,4,28,.52) 42%,rgba(10,4,28,.18) 72%,transparent 100%);",
       "pointer-events:none}",
       "#astra-starmap header small{letter-spacing:.35em;color:#d8b978;font-size:10px}",
       "#astra-starmap header h1{font-size:25px;margin:5px 0 0}",
@@ -307,8 +307,8 @@
       "#astra-starmap .asm-node.big .asm-t{font-size:18px}",
       "#astra-starmap .asm-node.small .asm-lab{width:164px}",
       "#astra-starmap .asm-node.small .asm-t{font-size:14px;font-weight:500;color:#efe4ff}",
-      "#astra-starmap .asm-lab.right{left:calc(100% + 14px)}",
-      "#astra-starmap .asm-lab.left{right:calc(100% + 14px);text-align:right}",
+      "#astra-starmap .asm-lab.right{left:calc(100% + 28px)}",
+      "#astra-starmap .asm-lab.left{right:calc(100% + 28px);text-align:right}",
       "#astra-starmap .asm-node.big .asm-lab.asm-long .asm-t{font-size:15.5px}",
       "#astra-starmap .asm-node.done .asm-k::after{content:' · 已完成';color:#b7f0c8}",
       "#astra-starmap .asm-node.locked>img{filter:grayscale(.5) brightness(.55)}",
@@ -321,20 +321,25 @@
       "@keyframes asm-breathe{0%,100%{opacity:.55;transform:translate(-50%,-50%) scale(.94)}",
       "50%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}}",
       /* 徽章在目前星球上方（不壓星球本體/章名），98x37 定案尺寸不變 */
-      "#astra-starmap .asm-badge{position:absolute;left:50%;bottom:calc(100% + 8px);",
-      "width:98px;height:37px;transform:translateX(-50%);pointer-events:none;z-index:4;",
+      "#astra-starmap .asm-badge{position:absolute;left:50%;bottom:calc(100% + 16px);",
+      "width:140px;height:55px;transform:translateX(-50%);pointer-events:none;z-index:4;",
       "animation:asm-badge 2.6s ease-in-out infinite}",
-      "#astra-starmap .asm-badge img{display:block;width:98px;height:37px;object-fit:contain}",
+      "#astra-starmap .asm-badge img{display:block;width:140px;height:55px;object-fit:contain}",
       "@keyframes asm-badge{0%,100%{filter:drop-shadow(0 2px 8px rgba(0,0,0,.5));",
       "transform:translateX(-50%) translateY(0)}",
       "50%{filter:drop-shadow(0 2px 16px rgba(232,200,126,.8));",
       "transform:translateX(-50%) translateY(-3px)}}",
-      "#astra-starmap .asm-locate{position:absolute;z-index:9;width:50px;height:50px;",
-      "right:calc(50% - var(--asm-col,390px)/2 + 14px);",
-      "bottom:calc(24px + env(safe-area-inset-bottom));padding:0;border:0;background:none;",
-      "cursor:pointer;line-height:0;transition:transform .2s;",
+      "#astra-starmap .asm-locate{position:absolute;z-index:9;width:64px;",
+      "display:flex;flex-direction:column;align-items:center;gap:3px;",
+      "right:calc(50% - var(--asm-col,390px)/2 + 8px);",
+      "bottom:calc(16px + env(safe-area-inset-bottom));padding:0;border:0;background:none;",
+      "cursor:pointer;line-height:1;transition:transform .2s;",
       "animation:asm-sync 2.6s ease-in-out infinite}",
-      "#astra-starmap .asm-locate img{display:block;width:100%;height:100%;pointer-events:none}",
+      "#astra-starmap .asm-locate img{display:block;width:50px;height:50px;pointer-events:none}",
+      "#astra-starmap .asm-locate .asm-locate-lab{font-size:10px;letter-spacing:.08em;",
+      "color:#ffe9b8;background:rgba(20,11,48,.78);border:1px solid rgba(216,185,120,.55);",
+      "border-radius:999px;padding:3px 7px;white-space:nowrap;pointer-events:none;",
+      "text-shadow:0 1px 6px #000}",
       "#astra-starmap .asm-locate:active{transform:scale(.94)}",
       "#astra-starmap .asm-locate.away{animation:asm-sync-away 2.6s ease-in-out infinite}",
       "@keyframes asm-sync{0%,100%{filter:drop-shadow(0 4px 12px rgba(0,0,0,.55))}",
@@ -374,7 +379,8 @@
       "<p>沿著星軌，走向他們的故事</p></header>" +
       '<button type="button" class="asm-back" aria-label="返回">✕</button>' +
       '<button type="button" class="asm-locate" aria-label="返回目前進度">' +
-      '<img src="' + A + 'current-progress-icon-transparent.gif" alt="目前進度定位圖示"></button>' +
+      '<img src="' + A + 'current-progress-icon-transparent.gif" alt="目前進度定位圖示">' +
+      '<span class="asm-locate-lab" aria-hidden="true">回到目前進度</span></button>' +
       '<div class="asm-sheet"><small class="asm-s-k"></small>' +
       '<h2 class="asm-s-t"></h2><p class="asm-s-p"></p>' +
       '<button type="button" class="asm-s-b">繼續閱讀</button></div>';
