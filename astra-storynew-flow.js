@@ -1562,6 +1562,26 @@
       }
     }
 
+    /* 正史只寫第一次。已讀章的分支回顧由全屏播放器暫存，不能走本結算入口。
+       本層只保護本機閱讀器；跨裝置首筆與結算仍需後端原子性保證。 */
+    function selectCanonicalChoice(secId,gid,o){
+      var sec=document.getElementById(secId);
+      if(!sec||sectionDone(sec))return false;
+      var latest=loadReader(ls,savePlayerName(ls));
+      var prior=latest.choices&&latest.choices[gid];
+      if(prior||st.choices[gid]){
+        if(prior)st.choices[gid]=prior;
+        return st.choices[gid].key===o.key;
+      }
+      st.choices[gid]={key:o.key,text:o.text,at:Date.now()};
+      if(!storeReader(ls,savePlayerName(ls),st)){
+        delete st.choices[gid];toast("選擇尚未儲存，請再試一次。");return false;
+      }
+      var scored=applyChoiceAffinity(ls,gid,o.key,st);
+      if(scored.ok)queuePendingConfession(st,gid,o.key);
+      saveReader(st);
+      return true;
+    }
     /* ---- 選項可點化 ---- */
     var groupsBySec={};
     function cleanChoiceLabel(label){
@@ -1589,10 +1609,7 @@
         b.setAttribute("aria-pressed",saved&&saved.key===o.key?"true":"false");
         b.addEventListener("click",function(){
           if(wrap.classList.contains("sn-seg-hidden"))return;
-          st.choices[gid]={key:o.key,text:o.text,at:Date.now()};
-          var scored=applyChoiceAffinity(ls,gid,o.key,st);
-          if(scored.ok)queuePendingConfession(st,gid,o.key);
-          saveReader(st);
+          if(!selectCanonicalChoice(secId,gid,o))return;
           wrap.querySelectorAll(".sn-choice-btn").forEach(function(x){
             x.setAttribute("aria-pressed",x===b?"true":"false");});
           toast("已記錄你的選擇："+o.text);
@@ -1614,10 +1631,7 @@
       b.setAttribute("aria-pressed",saved&&saved.key===o.key?"true":"false");
       b.addEventListener("click",function(){
         if(wrap.classList.contains("sn-seg-hidden"))return;
-        st.choices[gid]={key:o.key,text:o.text,at:Date.now()};
-        var scored=applyChoiceAffinity(ls,gid,o.key,st);
-        if(scored.ok)queuePendingConfession(st,gid,o.key);
-        saveReader(st);
+        if(!selectCanonicalChoice(secId,gid,o))return;
         document.querySelectorAll(
           '.sn-choices[data-choice-group="'+gid+'"] .sn-choice-btn')
           .forEach(function(x){
@@ -1957,6 +1971,7 @@
       return true;
     }
     function completeChapter(sec){
+      if(sectionDone(sec))return; /* 不准已讀回顧重複結算 */
       if(sec.dataset.snGatePlaceholder||sec.dataset.snGateError){
         toast("這一章還沒載入好，稍後再試一次。");return;}
       var secId=sec.id;
@@ -2016,6 +2031,7 @@
       refreshLocks();refreshDoneBars();renderMemories();
     }
     function completeSide(sec){
+      if(sectionDone(sec))return;
       if(sec.dataset.snGatePlaceholder||sec.dataset.snGateError){
         toast("這一篇還沒載入好，稍後再試一次。");return;}
       if(!sideSegmentState(sec.id,mainRead(),st.sideRead,st.sideFront).fullyUnlocked){
