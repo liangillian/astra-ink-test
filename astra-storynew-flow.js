@@ -2104,6 +2104,14 @@
       Object.keys(doneBars).forEach(function(id){
         var d=doneBars[id];
         var done=d.isSide?!!st.sideRead[id]:read.indexOf(id)>=0;
+        /* 未載入、鎖定或載入失敗不能提供可領獎的完成操作；保留已讀標記。 */
+        var gate=d.sec&&d.sec.dataset;
+        if(gate&&(gate.snGatePlaceholder||gate.snGateError||gate.snLocked)){
+          d.btn.disabled=true;
+          d.btn.textContent=gate.snGateError?"故事暫時無法載入":"故事尚未展開";
+          d.tag.textContent=done?"已讀":"";
+          return;
+        }
         var answered=choicesAnswered(id);
         var segOpen=!d.isSide||
           sideSegmentState(id,read,st.sideRead,st.sideFront).fullyUnlocked;
