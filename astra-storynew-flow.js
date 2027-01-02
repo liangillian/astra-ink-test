@@ -939,8 +939,16 @@
     q.push(ev);
     return writeJSON(ls,PENDING_EVENT_KEY,q.slice(-60));
   }
+  // Revised opening is activated only when the matching server-authored chapter is loaded.
+  // Preserve legacy concert behavior until the versioned chapter bundle is installed.
+  function revisedPrologue(secId){
+    if(secId!=="ch00"||typeof document==="undefined")return false;
+    var sec=document.getElementById("ch00");
+    return !!(sec&&sec.querySelector(".fo-v2-prologue"));
+  }
+  function archiveFor(secId){return revisedPrologue(secId)?null:CHAPTER_ARCHIVE[secId];}
   function memoryEvent(sec,title,choiceTexts){
-    var people=CHAPTER_PEOPLE[sec]||SIDE_PEOPLE[sec]||ALL4;
+    var people=revisedPrologue(sec)?["viren"]:(CHAPTER_PEOPLE[sec]||SIDE_PEOPLE[sec]||ALL4);
     var content="讀完《"+title+"》";
     if(choiceTexts&&choiceTexts.length)
       content+="；你的選擇："+choiceTexts.join("；");
@@ -965,7 +973,7 @@
       pair.every(function(p){return present.indexOf(p)>=0;});
   }
   function sceneMusicFor(secId,unlockedIds){
-    if(secId==="ch00")return "ink";
+    if(secId==="ch00")return revisedPrologue(secId)?"bgm":"ink";
     var duo=DUO_SONGS[secId];
     if(duo&&canPlayDuo(duo.songId,SIDE_PEOPLE[secId],unlockedIds))
       return duo.songId;
@@ -1084,7 +1092,7 @@
     if(!list.length)
       return sceneMusicFor(secId,(ctx||{}).unlockedIds);
     if(anchorIndex==null||anchorIndex<0)
-      return secId==="ch00"?"ink":"bgm";
+      return secId==="ch00"&&!revisedPrologue(secId)?"ink":"bgm";
     return musicAtAnchor(list[Math.min(anchorIndex,list.length-1)],ctx);
   }
   /* 雙人歌解鎖：寫 index 既有旗標鍵、冪等防重領；saveId 取主存檔
@@ -1870,7 +1878,7 @@
         }
       });
       mainRead().forEach(function(secId){
-        if(CHAPTER_ARCHIVE[secId])unlockArchive(ls,CHAPTER_ARCHIVE[secId]);
+        if(archiveFor(secId))unlockArchive(ls,archiveFor(secId));
       });
       if(changed)saveReader(st);
     })();
@@ -1930,8 +1938,8 @@
       recordMemory(secId,titleOf(sec));
       recordArchive(secId,titleOf(sec));
       var msg="本章讀完・"+awardMsg(r,rw.amount);
-      if(CHAPTER_ARCHIVE[secId]){
-        var ar=unlockArchive(ls,CHAPTER_ARCHIVE[secId]);
+      if(archiveFor(secId)){
+        var ar=unlockArchive(ls,archiveFor(secId));
         if(ar.ok&&ar.added.length)msg+="；星墨紀事已收藏";
       }
       if(completionState(mainRead()).complete){
