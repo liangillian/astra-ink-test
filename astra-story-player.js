@@ -324,8 +324,13 @@ var BOARDS={
    {kind:"flag",venue:"street",quad:[[81.8,17],[84.6,17],[84.6,32],[81.8,32]]},
    {kind:"flag",venue:"street",quad:[[85.2,17],[88,17],[88,32],[85.2,32]]}]}
 };
+function revisedPrologue(secId){
+  if(secId!=="ch00"||typeof document==="undefined")return false;
+  var sec=document.getElementById("ch00");
+  return !!(sec&&sec.querySelector(".fo-v2-prologue"));
+}
 function promoTier(secId){
-  if(secId==="ch00")return 2; /* 序章=三週年倒敘 */
+  if(secId==="ch00")return revisedPrologue(secId)?0:2; /* 序章=三週年倒敘 */
   /* 進度閘門：以玩家實際已讀為準，出道（讀完ch11）後才tier2公開曝光；
      章節本身再封頂，重讀早期章不提前出現出道宣傳 */
   var read=mainRead();
@@ -473,7 +478,7 @@ function placeMentionOnly(scope,at,matchText){
 }
 function sceneCandidate(secId,text,prev,idx,ignoreCg){
   text=String(text||"");
-  if(!ignoreCg){
+  if(!ignoreCg&&!revisedPrologue(secId)){
     for(var j=0;j<CG_RULES.length;j++){var r=CG_RULES[j];
       if((!r[0]||r[0]===secId)&&(idx==null||(idx>=r[1]&&idx<=r[2]))&&
          (!r[3]||r[3].test(text)))return{bg:r[4],strength:"cg",keyword:"cg-rule"};}
