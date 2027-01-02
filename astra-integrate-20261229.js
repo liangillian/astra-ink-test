@@ -399,7 +399,18 @@
     "body main{background-color:#0b0e17!important;background-image:linear-gradient(180deg,#101527,#0b0e17)!important}",
     "@media (min-width:1024px){html body div.ly-sheet-wrap.open>div.ly-sheet:not(#astra-main-home):not(#astra-chat):not(#astra-ach-card):not(#astra-onboard):not(#astra-staff-guide):not(#astra-chapter-done):not(#astra-badge-modal):not(#astra-report-modal):not(#astra-lock-modal):not(#astra-settings){width:min(1080px,calc(100vw - 11rem))!important;max-width:min(1080px,calc(100vw - 11rem))!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important}",
     "html body #astra-chat#astra-chat#astra-chat div.ac-wrap.ac-listview:not(#astra-main-home):not(#astra-chat):not(#astra-ach-card):not(#astra-onboard):not(#astra-staff-guide):not(#astra-chapter-done):not(#astra-badge-modal):not(#astra-report-modal):not(#astra-lock-modal):not(#astra-settings){width:min(1080px,calc(100vw - 11rem))!important;max-width:min(1080px,calc(100vw - 11rem))!important;margin-left:auto!important;margin-right:auto!important}",
-    "body .ac-list{width:100%!important;max-width:none!important}}"
+    "body .ac-list{width:100%!important;max-width:none!important}}",
+    /* 20270102 主頁美術修正（蓮8項）：底欄去紫色方形底——圖示 PNG 內含深紫方底，
+       screen 混色讓深紫底透出導覽深底、金徽保留；統一 28px 尺寸/留白/對齊。
+       選中態改深紫金髮絲線＋香檳字，不再整塊金色。fx-frame 星芒弧線降噪。 */
+    "html body nav[aria-label='主要分頁'] .ly-nav button .fx-nav-icon{width:28px!important;height:28px!important;object-fit:contain!important;background:none!important;background-color:transparent!important;filter:saturate(.95) brightness(1.05);margin:0 auto}",
+    "html body nav[aria-label='主要分頁'] .ly-nav button{gap:2px!important;align-items:center!important;justify-content:center!important;background:none!important;background-image:none!important;box-shadow:none!important;border-radius:14px!important}",
+    "html body nav[aria-label='主要分頁'] .ly-nav button[aria-pressed='true']{background:linear-gradient(180deg,rgba(88,62,150,.5),rgba(46,32,86,.55))!important;box-shadow:inset 0 0 0 1px rgba(233,207,156,.55),0 0 14px rgba(150,110,255,.22)!important;color:#fff6e3!important}",
+    "html body nav[aria-label='主要分頁'] .ly-nav button[aria-pressed='true'] .ly-zh{color:#ffe9bd!important}",
+    "html body nav[aria-label='主要分頁'] .ly-nav button[aria-pressed='true'] .ly-en{color:rgba(255,233,189,.8)!important;opacity:1!important}",
+    "html body nav[aria-label='主要分頁'] .ly-nav button[aria-pressed='true'] .fx-nav-icon{filter:saturate(1) brightness(1.1) drop-shadow(0 0 6px rgba(233,207,156,.45))}",
+    "html body nav[aria-label='主要分頁'] .ly-nav button[data-cat='main']{background:linear-gradient(180deg,rgba(88,62,150,.5),rgba(46,32,86,.55))!important;border:1px solid rgba(233,207,156,.55)!important;color:#ffe9bd!important;box-shadow:0 0 14px rgba(150,110,255,.22)!important}",
+    "html body #fx-frame{opacity:.1!important}"
 
   ].join("\n");
   var style = document.createElement("style");
@@ -1113,8 +1124,8 @@
      starmap-decor/01 星圖＋收藏星軌裝飾；08 日蝕白底進
      宣傳池（story-player PROMO）；higanbana-main 作
      《Velvet Eclipse》封面呈現（既有登記用途，授權 UNKNOWN
-     不擴大使用）。白予澈無透明正式圖，正式場合退日常1
-     如實保留，不假裝已接入。 */
+     不擴大使用）。白予澈正式站姿2027-01-02蓮確認zip待核對
+     白紫備用站姿接入（MEMBER_FORMAL），不再退日常1。 */
   var aiCss = document.createElement("style");
   aiCss.id = "astra-ai-20270101";
   aiCss.textContent = [

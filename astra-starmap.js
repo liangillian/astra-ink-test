@@ -64,7 +64,7 @@
   window.__astraStarmap20261229w = true;
   var A = "assets/starmap/";
   var NODES = [
-    {id:"ch00",type:"big",k:"序章",t:"序章",x:120,y:300,size:128,tilt:-6,a:"p2-blue.png",side:"right"},
+    {id:"ch00",type:"big",k:"序章",t:"簽字畫押",x:120,y:300,size:128,tilt:-6,a:"p2-blue.png",side:"right"},
     {id:"ch01",type:"big",k:"第一章",t:"陸燼",x:252,y:520,size:140,tilt:5,a:"06-lava-planet.png",side:"left"},
     {id:"ch02",type:"big",k:"第二章",t:"白予澈",x:112,y:745,size:134,tilt:-8,a:"05-ice-crystal-planet.png",side:"right"},
     {id:"ch03",type:"big",k:"第三章",t:"理性與夢想",x:250,y:965,size:142,tilt:7,a:"p6-galaxy.png",side:"left"},
@@ -108,6 +108,8 @@
     nodeState = {}; currentId = null;
     MAIN.forEach(function (id, i) {
       if (set[id]) { nodeState[id] = "done"; return; }
+      /* fo-v2：新版 ch01 未交付，未讀者待續鎖定（已讀者上方 done） */
+      if (id === "ch01") { nodeState[id] = "locked"; return; }
       var prevOk = i === 0 || set[MAIN[i - 1]];
       if (prevOk && !currentId) { nodeState[id] = "current"; currentId = id; }
       else nodeState[id] = "locked";

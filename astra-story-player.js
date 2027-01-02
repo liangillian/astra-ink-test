@@ -8,7 +8,7 @@
 "use strict";
 var F=window.AstraStoryNewFlow; if(!F)return;
 var POS_KEY="astra-story-player-v1";
-var VERSION="20270101bd"; /* 白予澈舞台3張依動作接入，版號更新避免快取；呈現層 only */
+var VERSION="20261229bi"; /* 白予澈舞台3張依動作接入，版號更新避免快取；呈現層 only */
 var MEMBERS=["陸燼","白予澈","夏曜安","沈律衡"];
 /* 去背人物圖：四人預設+表情(happy/angry/shy/tired)，NPC單張 */
 var CAST={"陸燼":"lujin","白予澈":"baiyuche","夏曜安":"xiayaoan","沈律衡":"shenluheng","裴靜嵐":"peijinglan","唐小葵":"tangxiaokui","米米":"mimi","阿光":"aguang","江春佐":"jiangchunzuo","韓翔真":"hanxiangzhen","顧蓮司":"guliansi","程燦":"chengcan","唐晴翔":"tangqingxiang","姜綾人":"jianglingren","羅予澈":"luoyuche","葉辰星":"yechenxing","許承陽":"xuchengyang","林知夏":"linzhixia","林夏生":"linxiasheng","白小栞":"baixiaoshan","沈蘭":"shenlan"};
@@ -58,14 +58,14 @@ var MEMBER_DAILY2={"陸燼":"lujin-full-daily2.png","白予澈":"baiyuche-full-d
    時退回日常服，不疊白底圖、不自行去背。 */
 var MEMBER_HOME={"陸燼":"lujin-full-home.png","白予澈":"baiyuche-full-home.png",
   "夏曜安":"xiayaoan-full-home.png","沈律衡":"shenluheng-full-home.png"};
-var MEMBER_FORMAL={"陸燼":"lujin-full-formal.png","沈律衡":"shenluheng-full-formal.png","夏曜安":"xiayaoan-full-formal.png"};
+var MEMBER_FORMAL={"陸燼":"lujin-full-formal.png","白予澈":"baiyuche-stage-whitepurple.png","沈律衡":"shenluheng-full-formal.png","夏曜安":"xiayaoan-full-formal.png"}; /* 白予澈正式分工2027-01-02：宴會/酒店等正式社交優先無麥克風版（zip白予澈/01_白紫舞台服）；拿麥克風版baiyuche-full-formal.png（ASTRA-1402）用於正式演出/舞台相關正式場合，見下方formal variant；坐姿禮服保留後台原用途 */
 var HEIGHT_SCALE={"沈律衡":1.085,"陸燼":1.01,"白予澈":0.94,"夏曜安":0.88}; /* fix-night 依187/184/183/176並補償髮髻/髮型造成的頭頂視覺序 */
 function standeeSrc(name,expr,bg){
   var c=CAST[name]; if(!c)return "";
   if(MEMBERS.indexOf(name)>=0){
     /* 服裝依故事場景（storyboard outfitFor 共用判定）：宿舍室內
-       居家、外出日常1、公司工作日常2、正式場合正式（白予澈/
-       夏曜安缺透明正式圖退日常1）、舞台/訓練定案不動。 */
+       居家、外出日常1、公司工作日常2、正式場合正式（四人皆有
+       透明正式圖）、舞台/訓練定案不動。 */
     var SB0=window.AstraStoryboard;
     var outfit=SB0&&SB0.outfitFor?SB0.outfitFor(bg):"daily";
     /* 2027-01-01 蓮：能用哪張是哪張，依主題/情緒/表情/動作選圖，
@@ -118,6 +118,11 @@ function standeeSrc(name,expr,bg){
     }else if(outfit==="formal"){
       /* 沈律衡黑襯衫領帶＝董事長辦公室正式工作；黑西裝＝宴會/音樂廳。 */
       if(name==="沈律衡"&&/comp-004/.test(b))variant="shenluheng-full-formal-b.png";
+      /* 白予澈正式分工：正式演出/舞台相關正式場合（音樂廳/室內樂/頒獎/晚會演出）
+         用拿麥克風版；宴會/酒店/美術館/茶室/董事長辦公室等正式社交
+         用 MEMBER_FORMAL 無麥克風版，不在社交場合拿麥。 */
+      if(name==="白予澈"&&/concert-hall|chamber-music|award|formalwear-stage|formal-stage/.test(b))
+        variant="baiyuche-full-formal.png";
     }else if(outfit==="home"){
       /* 各人自己套房＝另一套居家；公共客廳/廚房＝主居家套。 */
       if(name==="陸燼"&&/dorm-014/.test(b))variant="lujin-full-home-b.png";
@@ -154,7 +159,7 @@ function standeeSrc(name,expr,bg){
      同一調度，不分線別。 */
   var bb=String(bg||"");
   if(name==="林夏生"&&(!expr||expr==="default")&&/cafe-street|courtyard|garden|terrace|city-007/.test(bb))
-    return "assets/standee/linxiasheng-alt.webp?v="+VERSION;
+    return "assets/standee/linxiasheng-v2.webp?v="+VERSION;
   if(name==="林知夏"&&/comp-004|hotel-|chamber-music|art-museum/.test(bb))
     return "assets/standee/linzhixia-2.webp?v="+VERSION;
   if(EXPR_MAP[name])return "assets/standee/"+c+"-"+(EXPR_MAP[name][expr]||"default")+".webp?v="+VERSION;
@@ -238,18 +243,19 @@ var SCENES=[
  [/宿舍/,"assets/scene/dorm-003-living-room.jpg",1],
  [/(^|[。；，、])(深夜|夜晚|晚上|夜色)|有天深夜|散場/,"assets/scene/city-002c-celoria-skyline-night.jpg",1]
 ];
-var CG_CH00="assets/cg/cg-001-prologue-reserved-seat.jpg"; /* CG-001序章留座：蓮傳入指定保留；主人公背影與「圖中不出現主人公」規則是否例外，待蓮裁示（第四輪註記，不擅自移除） */
-var CH_BG={ch00:CG_CH00,ch01:"assets/scene/city-002c-celoria-skyline-night.jpg",ch02:"assets/scene/scene-005-baiyuche-living.jpg",ch03:"assets/scene/comp-006-dance-practice.jpg",ch04:"assets/scene/hotel-002-jarden-lobby-main.jpg",ch05:"assets/scene/dorm-003-living-room.jpg",ch06:"assets/scene/dorm-012-music-creation-room.jpg",ch07:"assets/scene/dorm-003-living-room.jpg",ch08:"assets/scene/comp-009-studio.jpg",ch09:"assets/scene/comp-002-management-office.jpg",ch10:"assets/scene/comp-006-dance-practice.jpg",ch11:"assets/ui/ui-bg-stage-portrait.jpg",ch12:"assets/scene/comp-008b-backstage-makeup-lounge.jpg"};
+var CG_CH00="assets/cg/cg-001-prologue-reserved-seat.jpg"; /* fo-v2：三週年留座 CG 移至未來終章，檔案保留不刪；序章不再使用 */
+var RENTAL_BG="assets/ui/ui-bg-film-room.jpg"; /* fo-v2 租屋真缺：既有場景無合適租屋圖，不冒用宿舍/酒店/農家；interim 中性室內氛圍圖，待生成租屋背景後替換（見 evidence prologue-v2 生成清單） */
+var CH_BG={ch00:RENTAL_BG,ch01:"assets/scene/city-002c-celoria-skyline-night.jpg",ch02:"assets/scene/scene-005-baiyuche-living.jpg",ch03:"assets/scene/comp-006-dance-practice.jpg",ch04:"assets/scene/hotel-002-jarden-lobby-main.jpg",ch05:"assets/scene/dorm-003-living-room.jpg",ch06:"assets/scene/dorm-012-music-creation-room.jpg",ch07:"assets/scene/dorm-003-living-room.jpg",ch08:"assets/scene/comp-009-studio.jpg",ch09:"assets/scene/comp-002-management-office.jpg",ch10:"assets/scene/comp-006-dance-practice.jpg",ch11:"assets/ui/ui-bg-stage-portrait.jpg",ch12:"assets/scene/comp-008b-backstage-makeup-lounge.jpg"};
 /* 蓮2026-12-27晚傳入CG接入對應章節段落：[章,起段,訖段,觸發字,null=段落範圍] */
 var CG_RULES=[
- ["ch00",0,999,/坐在觀眾席|觀眾席正中間|座位卡|留給我的位置|特別留給我|被我們按在座位|觀眾席中間|多坐了一會兒|替我留了這個位置|我整個人僵住|周圍的人開始好奇|早就商量好了/,CG_CH00],
+ /* fo-v2：舊序章三週年 CG 規則移除（移至終章） */
  /* 酒吧：近景=樓下承諾(不露白予澈臉)，寬景=二樓揭露後；文字錨點防分支段號漂移 */
  ["ch01",0,999,/二樓的欄杆邊|白予澈認出了陸燼|夢想嗎/,"assets/cg/cg-008-bar-promise.jpg"],
  ["ch01",0,999,/^(?!.*扶著)(?=.*(?:半夢半醒|我會幫你完成你的夢想|口氣不小))/,"assets/cg/cg-008b-bar-promise-close.jpg"], /* 近景只在承諾段，揭露後不切回 */
  ["ch02",16,999,null,"assets/cg/cg-009-baiyuche-visit.jpg"],
  ["ch04",15,66,null,"assets/cg/cg-002-first-dinner.jpg"],
  ["ch05",19,34,null,"assets/cg/cg-010-group-name-meeting.jpg"],
- ["ch05",18,18,null,"assets/cg/cg-003b-dorm-meeting-alt.jpg"],
+ ["ch05",18,18,null,"assets/cg/cg-003b-dorm-meeting-v2.jpg"],
  ["ch09",13,999,null,"assets/cg/cg-007-studio-daily.jpg"],
  ["ch10",33,36,null,"assets/cg/cg-011-terrace-night.jpg"],
  ["ch10",26,32,null,"assets/cg/cg-004-debut-eve-dinner.jpg"],
@@ -272,11 +278,11 @@ var PROMO=[
  {src:"assets/promo/astra-shenluheng.jpg",who:"astra",tier:1},{src:"assets/promo/astra-xiayaoan.jpg",who:"astra",tier:1},
  {src:"assets/promo/astra-chibi.jpg",who:"astra",tier:1},{src:"assets/promo/astra-logo.jpg",who:"astra",tier:1},
  {src:"assets/promo/astra-stage.jpg",who:"astra",tier:2},{wide:1,src:"assets/promo/astra-debut.jpg",who:"astra",tier:2},
- {wide:1,src:"assets/promo/astra-debut-alt.jpg",who:"astra",tier:2},
+ {wide:1,src:"assets/promo/astra-debut-v2.jpg",who:"astra",tier:2},
  /* 2027-01-01 蓮傳四人團體日常圖：宣傳看板池（宿舍/公司/節目棚
     tier1），不作劇情立繪、不四人一起塞進單人劇情頁 */
  {src:"assets/promo/astra-four-daily3.png",who:"astra",tier:1},
- {src:"assets/promo/astra-four-daily-alt.png",who:"astra",tier:1},
+ {src:"assets/promo/astra-four-daily-v2.png",who:"astra",tier:1},
  {wide:1,src:"assets/promo/astra-four-daily2.jpg",who:"astra",tier:1},
  /* 2027-01-01 蓮：給的圖都可以用的，不是備選。白底圖不疊場景
     假裝透明，進宣傳看板池作海報/螢幕卡面實際輪播（白底在海報
@@ -285,17 +291,17 @@ var PROMO=[
  {wide:1,src:"assets/promo/astra-four-home2.jpg",who:"astra",tier:1},
  {wide:1,src:"assets/promo/astra-four-formal.jpg",who:"astra",tier:1},
  {src:"assets/promo/astra-three-home.png",who:"astra",tier:1},
- {src:"assets/standee/lujin-daily-floral-candidate.jpg",who:"astra",tier:1},
- {src:"assets/standee/lujin-daily-floral-candidate-b.jpg",who:"astra",tier:1},
- {src:"assets/standee/lujin-full-formal-candidate.jpg",who:"astra",tier:1},
- {src:"assets/standee/baiyuche-daily-purple-candidate.jpg",who:"astra",tier:1},
- {src:"assets/standee/baiyuche-daily-white-candidate.jpg",who:"astra",tier:1},
+ {src:"assets/standee/lujin-daily-floral.jpg",who:"astra",tier:1},
+ {src:"assets/standee/lujin-daily-floral-b.jpg",who:"astra",tier:1},
+ {src:"assets/standee/lujin-full-formal-v2.jpg",who:"astra",tier:1},
+ {src:"assets/standee/baiyuche-daily-purple.jpg",who:"astra",tier:1},
+ {src:"assets/standee/baiyuche-daily-white.jpg",who:"astra",tier:1},
  {src:"assets/standee/baiyuche-full-formal.jpg",who:"astra",tier:1},
- {src:"assets/standee/baiyuche-full-formal-candidate2.jpg",who:"astra",tier:1},
- {src:"assets/standee/xiayaoan-daily-yellow-candidate.jpg",who:"astra",tier:1},
+ {src:"assets/standee/baiyuche-full-formal-v2.jpg",who:"astra",tier:1},
+ {src:"assets/standee/xiayaoan-daily-yellow.jpg",who:"astra",tier:1},
  {src:"assets/standee/xiayaoan-full-home-b.png",who:"astra",tier:1},
- {src:"assets/standee/shenluheng-full-home-candidate.jpg",who:"astra",tier:1},
- {src:"assets/promo/astra-xiayaoan-alt.jpg",who:"astra",tier:1},
+ {src:"assets/standee/shenluheng-full-home-v2.jpg",who:"astra",tier:1},
+ {src:"assets/promo/astra-xiayaoan-v2.jpg",who:"astra",tier:1},
  {wide:1,src:"assets/promo/astra-album.jpg",who:"astra",tier:2},
  {wide:1,src:"assets/promo/aquila-chibi.jpg",who:"other",tier:0},{wide:1,src:"assets/promo/delphinus-chibi.jpg",who:"other",tier:0},
  {src:"assets/promo/chengmanyin.jpg",who:"other",tier:0},{src:"assets/promo/gaolijiu-1.jpg",who:"other",tier:0},
@@ -325,7 +331,7 @@ var BOARDS={
    {kind:"flag",venue:"street",quad:[[85.2,17],[88,17],[88,32],[85.2,32]]}]}
 };
 function promoTier(secId){
-  if(secId==="ch00")return 2; /* 序章=三週年倒敘 */
+  if(secId==="ch00")return 0; /* fo-v2 序章=SE126 未出道，宣傳只播其他藝人 */
   /* 進度閘門：以玩家實際已讀為準，出道（讀完ch11）後才tier2公開曝光；
      章節本身再封頂，重讀早期章不提前出現出道宣傳 */
   var read=mainRead();
@@ -708,11 +714,7 @@ function isOpen(id){
   if(F.SIDES.indexOf(id)>=0)return !!(st.sideRead&&st.sideRead[id])||F.sideUnlocked(id,read,st.sideRead||{},sideCtx());
   return false;
 }
-var SPEAKER_FIX={
- "ch00|（唱完第一段":"陸燼","ch00|（晃著腳":"夏曜安",
- "ch00|（看了一眼舞台燈光":"白予澈","ch00|（靠著舞台邊的音箱":"陸燼",
- "ch00|（安靜了一會兒":"沈律衡","ch00|（立刻轉頭看他":"夏曜安",
- "ch00|（忽然看向觀眾席中間":"陸燼","ch00|（收起玩笑":"陸燼"};
+var SPEAKER_FIX={}; /* fo-v2：舊序章前綴定版移除，說話者走 data-speaker */
 function segments(sec){
   var st=reader(),out=[],bg=CH_BG[sec.id]||null,lastSpeaker="",
     recentSpeakers=[],lastNonEmptyPresent=[],lastExprs={},
@@ -721,6 +723,15 @@ function segments(sec){
   var lastScene=(bg&&bg.indexOf("assets/cg/")!==0)?bg:"assets/ui/ui-bg-stage-portrait.jpg";
   var musicAnchors=F.anchorsFor?F.anchorsFor(sec.id):[],musicAnchor=-1;
   var kids=[].slice.call(sec.children);
+  /* fo-v2 序章場景依小節定版（h3 標籤）：租屋/ livehouse 演出/
+     後台休息室，不靠關鍵詞猜、不冒用宿舍。後台 interim 用樂團
+     練習室（有沙發/樂器）而非化妝間，待生成 livehouse 後台圖。 */
+  var CH00_SCENES={"00-01":RENTAL_BG,"00-02":RENTAL_BG,
+    "00-03":"assets/scene/scene-004b-livehouse-show.jpg",
+    "00-04":"assets/scene/comp-011-band-rehearsal.jpg",
+    "00-05":"assets/scene/comp-011-band-rehearsal.jpg",
+    "00-06":RENTAL_BG};
+  var ch00Bg=sec.id==="ch00"?RENTAL_BG:null;
   /* 交錯選項（duo02/04/06）：同gid選項被分支旁白隔開。
      預掃：首末wrap之間的無標註段落=前一選項的分支反應，
      未選不顯示、選了才接在合併選項之後，不提前劇透。 */
@@ -737,6 +748,10 @@ function segments(sec){
       else if(el.tagName==="P"&&lastKey&&!(el.dataset&&el.dataset.snBranch))
         implied[i]=g+":"+lastKey;}});
   kids.forEach(function(el,elIdx){ if(el.tagName==="P")nodeIdx++;
+    if(el.tagName==="H3"&&sec.id==="ch00"){
+      var _m=/^(00-0\d)/.exec((el.textContent||"").trim());
+      if(_m&&CH00_SCENES[_m[1]]){ch00Bg=CH00_SCENES[_m[1]];
+        bg=ch00Bg;lastScene=ch00Bg;}}
     if(el.tagName==="H2"||el.tagName==="H3"||
        el.classList.contains("sn-done-bar")||
        el.classList.contains("sn-branch-hint")||
@@ -882,6 +897,8 @@ function segments(sec){
           sceneText="";
         var cand=sceneCandidate(sec.id,sceneText,bg,nodeIdx,false);
         var sem=sceneCandidate(sec.id,sceneText,lastScene,nodeIdx,true);
+        if(ch00Bg){cand={bg:ch00Bg,strength:"place",keyword:"fo-v2"};
+          sem=cand;}
         var prevChunkBg=bg;
         if(!SB||SB.sceneSwitchWanted(ck,sem.bg,lastScene,sem.strength)||out.length===0)
           lastScene=sem.bg;
@@ -1341,7 +1358,7 @@ function chapterList(){bbStop(true);stopAuto();
     if(secUnavailable(sec)){
       var known=open?(titleCache[id]||
         (tab==="main"&&F.CH_TITLES?F.CH_TITLES[F.CHAPTERS.indexOf(id)]:"")):"";
-      var estate=!open?"🔒 未解鎖":
+      var estate=!open?(F.CHAPTER_PENDING&&F.CHAPTER_PENDING[id]?"待續":"🔒 未解鎖"):
         ((done?"✓ 已讀完":(at>0?"讀到第 "+(at+1)+" 段":"未讀"))+
          (secError(sec)?"・暫時無法載入":""));
       return '<button class="snp-row locked" data-id="'+id+
@@ -1349,7 +1366,7 @@ function chapterList(){bbStop(true);stopAuto();
         '<span class="s">'+estate+"</span></button>";
     }
     if(open&&titleOf(sec))titleCache[id]=titleOf(sec);
-    var state=done?"✓ 已讀完":(!open?"🔒 未解鎖":(at>0?"讀到第 "+(at+1)+" 段":"未讀"));
+    var state=done?"✓ 已讀完":(!open?(F.CHAPTER_PENDING&&F.CHAPTER_PENDING[id]?"待續":"🔒 未解鎖"):(at>0?"讀到第 "+(at+1)+" 段":"未讀"));
     return '<button class="snp-row'+(open?"":" locked")+'" data-id="'+id+'"'+(open?"":' aria-disabled="true"')+'>'+
       '<span class="t">'+esc(open?titleOf(sec):"？？？")+'</span><span class="s">'+state+"</span></button>"; /* 未解鎖標題遮罩防劇透 */
   }).join("");
@@ -1381,7 +1398,10 @@ function chapterList(){bbStop(true);stopAuto();
     b.onclick=function(){
       if(b.classList.contains("locked")){
         playerNotice(secError(document.getElementById(b.dataset.id))
-          ?"故事載入失敗，請稍後再試。":"這段故事尚未展開。");return;}
+          ?"故事載入失敗，請稍後再試。"
+          :(F.CHAPTER_PENDING&&F.CHAPTER_PENDING[b.dataset.id]
+            ?(F.CHAPTER_PENDING_NOTE||"下一章還在路上。")
+            :"這段故事尚未展開。"));return;}
       openChapter(b.dataset.id);};});
   var c=document.getElementById("snp-cont");
   if(c)c.onclick=function(){openChapter(last,true);};
@@ -1514,7 +1534,7 @@ function render(){
       style=' style="left:'+left.toFixed(1)+'vw;width:'+wid+'vw;height:'+
         (lay.h*hs).toFixed(1)+'dvh;bottom:'+lay.b+'dvh;z-index:'+
         (speaking?5:(LAYER[n]!=null?LAYER[n]:2))+
-        (speaking?';transform:scale(1.03);transform-origin:50% 100%':'')+'"';
+        (speaking?';transform:scale(1.03);transform-origin:50% 100%':';transform:none')+'"'; /* fo-v2: solo CSS translateX(-50%) 不得殘留到 inline layout（玩家台詞對象切臉修正） */
       return '<span class="snp-fig'+(prevDisplay.indexOf(n)<0?" enter":"")+'" data-name="'+esc(n)+'"'+
         (faceX!==""?' data-face-x="'+faceX+'"':"")+style+'>'+
         '<img class="snp-standee'+(n===s.speaker&&s.type==="dialogue"?" speaking":"")+
@@ -1715,7 +1735,9 @@ function finish(){
     :already?(isMain?"這一章已經讀完了。":"這一篇已經讀完了。")
     :(blocked?"還有一個選擇等著你，選完再往下走。"
     :isMain?(nextOpen?"星墨 +"+((F.REWARDS&&F.REWARDS.chapter)||100)+"，下一章《"+titleOf(document.getElementById(next))+"》已展開。"
-      :"星墨 +"+((F.REWARDS&&F.REWARDS.chapter)||100)+"。")
+      :(next&&F.CHAPTER_PENDING&&F.CHAPTER_PENDING[next]
+        ?"星墨 +"+((F.REWARDS&&F.REWARDS.chapter)||100)+"。"+(F.CHAPTER_PENDING_NOTE||"")
+        :"星墨 +"+((F.REWARDS&&F.REWARDS.chapter)||100)+"。"))
     :"星墨 +"+((F.REWARDS&&F.REWARDS.side)||50)+"。");
   var endIsCg=(CH_BG[cur.id]||"").indexOf("assets/cg/")===0;
   root.innerHTML='<div class="snp-stage" data-mode="'+(endIsCg?"cg":"transition")+'">'+

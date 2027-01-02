@@ -111,7 +111,7 @@
   var OLD_IDS = ["prologue","ch1","ch2","ch3","ch4","ch5","ch6","ch7","ch8",
                  "ch9","ch10","ch11","ch12","finale"];
   var ALL4 = ["viren","silas","nova","noir"];
-  var CHAPTER_PEOPLE = {"ch00":ALL4,"ch01":["viren","silas"],"ch02":["viren","silas"]};
+  var CHAPTER_PEOPLE = {"ch00":["viren"], /* fo-v2 序章僅陸燼出場 */"ch01":["viren","silas"],"ch02":["viren","silas"]};
   var SIDE_PEOPLE = {
     "side.growth01":["viren"],"side.growth02":["silas"],
     "side.growth03":["nova"],"side.growth04":["noir"],
@@ -183,7 +183,7 @@
      DRAFT 待批，不擅自對應。雙人支線 archiveUnlock 亦 PENDING，
      先記 reader archive，標題定案後再接 core 索引。 */
   var CORE_KEY = "astra-core-v2";
-  var CHAPTER_ARCHIVE = {"ch00":[10],"ch04":[0],"ch05":[1],"ch07":[2],
+  var CHAPTER_ARCHIVE = { /* fo-v2：三週年票券索引10移至未來終章，舊玩家已得保留不收回 */"ch04":[0],"ch05":[1],"ch07":[2],
     "ch08":[3],"ch09":[4],"ch10":[6],"ch11":[5,7],"ch12":[8,9]};
   /* 選項好感後端結算（2026-12-28 client 暴露後端化，本機、未部署）：
      逐項數值表與尺度已移出公開 client，只存在後端
@@ -480,10 +480,16 @@
   }
 
   /* ---- 循序鎖：已讀永遠可重看；未讀須前一章已讀。支線須讀完第二章 ---- */
+  /* fo-v2：新版 ch01（公司面談/四人企劃揭露）未交付前，舊 ch01
+     不得接在 v2 序章後（樂團事件重複）。未讀玩家鎖定待續；
+     已讀舊 ch01 玩家祖父條款保留重看與後續進度，不收回。 */
+  var CHAPTER_PENDING = {"ch01":true};
+  var CHAPTER_PENDING_NOTE = "下一章還在路上。先陪他把明天等來，故事會接著往下走。";
   function chapterUnlocked(sec,read){
     var i=CHAPTERS.indexOf(sec);if(i<0)return false;
     if(i===0)return true;
     read=read||[];
+    if(CHAPTER_PENDING[sec])return read.indexOf(sec)>=0;
     return read.indexOf(sec)>=0||read.indexOf(CHAPTERS[i-1])>=0;
   }
   /* 支線逐篇門檻防劇透：戀愛/家世/歌曲後期內容不因讀完第二章全開 */
@@ -744,7 +750,9 @@
     var i=CHAPTERS.indexOf(sec);if(i<0)return "";
     read=read||[];
     if(read.indexOf(sec)>=0)return "✓ "+CH_TITLES[i];
-    if(!chapterUnlocked(sec,read))return "🔒 "+CH_TITLES[i];
+    if(!chapterUnlocked(sec,read))
+      return CHAPTER_PENDING[sec]&&read.indexOf("ch00")>=0
+        ?CH_TITLES[i]+"・待續":"🔒 "+CH_TITLES[i];
     return CH_TITLES[i];
   }
   /* hash 路由判定（純函式）：只認閱讀頁自己的錨點；其他 hash
@@ -965,7 +973,7 @@
       pair.every(function(p){return present.indexOf(p)>=0;});
   }
   function sceneMusicFor(secId,unlockedIds){
-    if(secId==="ch00")return "ink";
+    if(secId==="ch00")return "bgm"; /* fo-v2 日常輕音樂，不提前播 Ink */
     var duo=DUO_SONGS[secId];
     if(duo&&canPlayDuo(duo.songId,SIDE_PEOPLE[secId],unlockedIds))
       return duo.songId;
@@ -992,11 +1000,8 @@
   var PERSONAL_SONGS = {"velvet":"viren","lunar":"silas",
     "shine":"nova","crown":"noir"};
   var MUSIC_ANCHORS = [
-    {sec:"ch00",match:"是《Ink the Stars》，交響樂的完整編曲",song:"ink",kind:"performance",basis:"序章第一首從頭唱到尾"},
-    {sec:"ch00",match:"中場休息時，強烈的燈光退下去，輕音樂慢慢接上",song:"bgm",kind:"bgm",basis:"中場輕音樂接上"},
-    {sec:"ch00",match:"輕音樂停下，燈光重新亮起",song:null,kind:"silence",basis:"後半場輕音樂停下（未指名歌曲，不捏造）"},
-    {sec:"ch00",match:"《Orbit Line》的前奏響起來",song:"orbit",kind:"performance",basis:"安可《Orbit Line》前奏響起"},
-    {sec:"ch00",match:"歌聲結束後，掌聲久久沒有停",song:"bgm",kind:"bgm",basis:"歌聲結束、散場回輕音樂"},
+    {sec:"ch00",match:"數週前",song:"bgm2",kind:"bgm",basis:"fo-v2 回憶段低干擾輕音樂"},
+    {sec:"ch00",match:"回到現在",song:"bgm",kind:"bgm",basis:"fo-v2 回到今天日常輕音樂"},
     {sec:"ch01",match:"酒吧的音樂換了一首，更慢了",song:"bgm2",kind:"bgm",basis:"酒吧音樂換更慢一首（musicCues 選項後換更慢一首）"},
     {sec:"ch02",match:"他沒有伴奏，就站在會客室中央",song:null,kind:"silence",basis:"陸燼清唱音樂完全退場（musicCues 明文，不配未解鎖個人歌）"},
     {sec:"ch02",match:"我想做的，是一個四人男團",song:"bgm",kind:"bgm",basis:"企劃說明段輕音樂緩緩回來（musicCues）"},
@@ -1084,7 +1089,7 @@
     if(!list.length)
       return sceneMusicFor(secId,(ctx||{}).unlockedIds);
     if(anchorIndex==null||anchorIndex<0)
-      return secId==="ch00"?"ink":"bgm";
+      return "bgm"; /* fo-v2 段首日常輕音樂 */
     return musicAtAnchor(list[Math.min(anchorIndex,list.length-1)],ctx);
   }
   /* 雙人歌解鎖：寫 index 既有旗標鍵、冪等防重領；saveId 取主存檔
@@ -1170,7 +1175,8 @@
     finaleSchemeState:finaleSchemeState,publishedRead:publishedRead,
     completionState:completionState,completeClaimIdFor:completeClaimIdFor,
     CH_TITLES:CH_TITLES,SIDES:SIDES,OLD_IDS:OLD_IDS,
-    chapterUnlocked:chapterUnlocked,sideUnlocked:sideUnlocked,sideRequiredChapter:sideRequiredChapter,
+    chapterUnlocked:chapterUnlocked,CHAPTER_PENDING:CHAPTER_PENDING,
+    CHAPTER_PENDING_NOTE:CHAPTER_PENDING_NOTE,migratePrologueV2:migratePrologueV2,sideUnlocked:sideUnlocked,sideRequiredChapter:sideRequiredChapter,
     SIDE_SEGMENT_GATES:SIDE_SEGMENT_GATES,sideSegmentState:sideSegmentState,
     GROWTH_SIDES:GROWTH_SIDES,SIDE_FRONT_GROUPS:SIDE_FRONT_GROUPS,
     frontChoiceGroupIds:frontChoiceGroupIds,sideFrontState:sideFrontState,
@@ -1242,6 +1248,42 @@
     d.textContent=msg;d.style.display="block";
     clearTimeout(d._t);d._t=setTimeout(function(){d.style.display="none";},2400);
   }
+  /* fo-v2 序章內容版本遷移：舊 ch00 選擇/游標快照保留後重置，
+     read/獎勵 claim/已結算標記不動（不重發）；未結算舊 ch00
+     pending 結算移除（舊選項語意與新版不同，不以新 gid 結算）。
+     contentVersions 標記後不再重跑，v2 選擇不被清。 */
+  function migratePrologueV2(ls,st){
+    if(!isObj(st))return false;
+    if(isObj(st.contentVersions)&&st.contentVersions.ch00==="fo-v2")
+      return false;
+    var legacy={};
+    ["ch00#0","ch00#1"].forEach(function(gid){
+      if(isObj(st.choices)&&st.choices[gid]){
+        legacy[gid]=st.choices[gid];delete st.choices[gid];}});
+    var posKey="astra-story-player-v1:"+playerKeyFor(savePlayerName(ls));
+    var pos=readJSON(ls,posKey);
+    if(isObj(pos)&&isObj(pos.ch00)&&
+       (Number(pos.ch00.idx)>0||Number(pos.ch00.max)>0)){
+      legacy.pos={idx:Number(pos.ch00.idx)||0,
+        max:Number(pos.ch00.max)||0};
+      pos.ch00={idx:0,max:0};writeJSON(ls,posKey,pos);
+    }
+    var save=readJSON(ls,SAVE_KEY);
+    if(isObj(save)&&Array.isArray(save.choiceAffinityPending)){
+      var before=save.choiceAffinityPending.length;
+      save.choiceAffinityPending=save.choiceAffinityPending.filter(
+        function(x){return !x||(x.gid!=="ch00#0"&&x.gid!=="ch00#1");});
+      if(save.choiceAffinityPending.length!==before)
+        writeJSON(ls,SAVE_KEY,save);
+    }
+    if(Object.keys(legacy).length){
+      legacy.from="ch00-legacy";legacy.at=Date.now();
+      st.legacyCh00=legacy;
+    }
+    if(!isObj(st.contentVersions))st.contentVersions={};
+    st.contentVersions.ch00="fo-v2";
+    return true;
+  }
   function readerState(){
     var s=loadReader(ls,savePlayerName(ls));
     if(!isObj(s))s={};
@@ -1276,6 +1318,7 @@
     var sideSecs=SIDES.map(function(id){return document.getElementById(id);})
       .filter(Boolean);
     var st=readerState();
+    migratePrologueV2(ls,st);
     /* 補計：先前已選但未計分（功能上線前/當時無主存檔）的選擇，
        首次計分一次；已計分者 applyChoiceAffinity 內部擋下不重算。 */
     Object.keys(st.choices).forEach(function(gid){
@@ -2012,9 +2055,15 @@
           var nx=document.createElement("button");nx.type="button";
           nx.className="sn-next-btn";nx.textContent="下一章 →";
           nx.dataset.nextSec=CHAPTERS[idx+1];
+          if(CHAPTER_PENDING[CHAPTERS[idx+1]]&&
+             mainRead().indexOf(CHAPTERS[idx+1])<0)
+            nx.textContent="下一章・待續";
           nx.addEventListener("click",function(){
             if(!chapterUnlocked(CHAPTERS[idx+1],mainRead())){
-              toast("先讀完本章，下一章就會展開。");return;
+              toast(CHAPTER_PENDING[CHAPTERS[idx+1]]&&
+                mainRead().indexOf(sec.id)>=0
+                ?CHAPTER_PENDING_NOTE:"先讀完本章，下一章就會展開。");
+              return;
             }
             goTo(CHAPTERS[idx+1],{hash:"push",scroll:"smooth"});
           });

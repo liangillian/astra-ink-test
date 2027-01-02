@@ -1,11 +1,11 @@
-/* ASTRA:INK story-gate 前端逐章 fetch client（2026-12-22 A 線 K1，
-   本機接線，未部署）
-   現況誠實邊界：story-new.html 仍含 32 節全文（主線13+支線19），
-   鎖定只是顯示層，K1 未解決。本 client 預設停用（不改變現行閱讀），
-   待 O2 集中部署（story-gate schema/seed/Edge）同批：設定
-   window.__ASTRA_STORY_GATE__={enabled:true,url,key} 啟用、移除
-   公開全文（story-new.html 內文節＋story-new-v2.json 等靜態檔），
-   才宣稱防劇透。啟用後 fail-closed：讀不到/未授權一律不回正文，
+/* ASTRA:INK story-gate 前端逐章 fetch client
+   旗標口徑（2026-12-28 backend-ad 修正，見 deploy/FLAGS-20261228.md）：
+   stripped shell 內 window.__ASTRA_STORY_GATE__ 已寫 enabled:true，
+   url/key 為打包期 placeholder，候選打包時注入公開 URL/publishable
+   key 並 rehash（candidate-ac zip 內已注入）；work 原始 shell 未注入、
+   線上舊版仍是全文頁，Edge/schema 未部署前不得宣稱防劇透成立。
+   cfg.url 為 Supabase base URL，程式接 /functions/v1/story-gate。
+   啟用後 fail-closed：讀不到/未授權一律不回正文，
    不退回任何本機全文（本機不應再有全文）。
    玩家文案不含內部用語；錯誤碼只進 console。 */
 (function (global) {

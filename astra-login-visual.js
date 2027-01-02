@@ -11,7 +11,7 @@
   try { if (sessionStorage.getItem("astra-login-visual-seen")) return; } catch (e) {}
 
   var css = [
-    "#astra-login-visual{position:fixed;inset:0;z-index:2147481500;background:#07060d;color:#f2ecdf;overflow:hidden;opacity:0;transition:opacity .7s ease}",
+    "#astra-login-visual{position:fixed;inset:0;z-index:2147481500;background:#07060d;color:#f2ecdf;overflow:hidden;opacity:0;transition:opacity .35s ease}",
     "#astra-login-visual.show{opacity:1}",
     "#astra-login-visual img.alsv-bg{position:absolute;inset:0;width:100%;height:100%;width:100%!important;height:100%!important;object-fit:cover!important;object-position:50% 22%;background:none!important}",
     "#astra-login-visual .alsv-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,4,12,.34),transparent 34%,transparent 54%,rgba(5,4,12,.86) 88%)}",
@@ -45,7 +45,7 @@
     function close(after) {
       try { sessionStorage.setItem("astra-login-visual-seen", "1"); } catch (e) {}
       el.style.opacity = "0";
-      window.setTimeout(function(){ el.remove(); if (after) after(); }, 500);
+      window.setTimeout(function(){ el.remove(); if (after) after(); }, 300);
     }
     el.querySelector(".alsv-enter").addEventListener("click", function(){ close(); });
     el.querySelector(".alsv-alt").addEventListener("click", function(){
@@ -64,8 +64,8 @@
     var loading = document.getElementById("astra-loading-orbit");
     var loadingDone = !loading || loading.classList.contains("done") ||
       loading.getBoundingClientRect().height === 0;
-    if ((home && home.classList.contains("open") && loadingDone && tries > 4) || tries > 40) {
+    if ((home && home.classList.contains("open") && loadingDone && tries > 2) || tries > 60) {
       window.clearInterval(iv); show();
     }
-  }, 500);
+  }, 200);
 })();

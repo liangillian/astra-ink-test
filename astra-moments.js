@@ -663,7 +663,7 @@ P('mom-story-cat-1','nova','friends',1,'23:59',
    ['viren','他對貓的認真，分一點給行程表就好。'],
    ['noir','行程表，也認真。','viren']],
   {loc:'宿舍',reply:'下次偷拍成功，第一個給你看！'}),
-P('mom-story-old-1','silas','friends',14,'20:16',
+P('mom-story-old-1','silas','friends',0,'20:16',
   '翻到舊照：第一次聚餐的合照，四個人都還不熟，站得很開。現在看，覺得那時候的距離，也是一種好看。',
   [im('assets/cg/cg-002-first-dinner.jpg',CG)],
   ['viren','nova','noir'],
@@ -672,7 +672,7 @@ P('mom-story-old-1','silas','friends',14,'20:16',
    ['noir','……進步了。']],
   {tag:'舊照',gate:{chapter:4},reply:'舊照這種東西，越看越有味道。你說呢？'}),
 /* MOM-39 練習生時期四人舊照（蓮 2027-01-01 批准生成並選定新版接入） */
-P('mom-story-old-trainee','nova','friends',15,'21:08',
+P('mom-story-old-trainee','nova','friends',0,'21:08',
   '翻到練習生時期的照片。那天練完，四個人坐在練習室地板上，誰都不太敢先開口，我就先笑出來了。現在看，我們坐得還是有點開——不過水瓶我還拿著，笑也還在。',
   [im('assets/daily/mom-old-trainee.jpg',D)],
   ['viren','silas','noir'],
@@ -1039,6 +1039,7 @@ function canSee(post,ctx){
   if(post.vis==='public')return true;
   var isMain=MAIN4.indexOf(post.author)>=0;
   if(post.vis==='friends'){
+    if(post.gate&&post.gate.chapter&&ctx.chapter<post.gate.chapter)return false;
     if(isMain)return true;
     return ctx.chapter>=3;
   }
@@ -1207,7 +1208,17 @@ function avatarFor(id){
 }
 var CSS=[
 '.mom-overlay{position:fixed;inset:0;z-index:95;background:#171126;display:flex;justify-content:center}',
-'.mom-sheet{width:100%;max-width:640px;height:100dvh;box-sizing:border-box;overflow-y:auto;scroll-padding-top:3.4rem;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px));scroll-padding-bottom:calc(84px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,#33222b,#241a24 220px,#1d1520);color:#f4eedd;font-family:inherit;-webkit-overflow-scrolling:touch}',
+/* 2027-01-02 蓮指右邊露出主頁：全域 dialog 規則（[role=dialog]＋8 個
+   :not(#id)，max-width:430px/92vw＋margin:44px 0 24px）把 overlay 壓成
+   左側窄欄。選擇器累計 ID 權重壓過基底，overlay 與 sheet 真滿版
+   全寬全高，不露底層主頁與頂部列；內容欄置中不拉伸。 */
+'html body div.mom-overlay[role="dialog"]:not(#astra-main-home):not(#astra-chat):not(#astra-ach-card):not(#astra-onboard):not(#astra-staff-guide):not(#astra-chapter-done):not(#astra-badge-modal):not(#astra-report-modal):not(#astra-lock-modal){position:fixed!important;top:0!important;left:0!important;right:0!important;bottom:0!important;width:auto!important;height:auto!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;box-sizing:border-box!important;z-index:2147482300!important}',
+'html body div.mom-overlay[role="dialog"] .mom-sheet{width:100%!important;max-width:none!important;height:100dvh!important;margin:0!important;border:0!important;border-radius:0!important}',
+'.mom-sheet{width:100%;max-width:none;height:100dvh;box-sizing:border-box;overflow-y:auto;scroll-padding-top:3.4rem;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px));scroll-padding-bottom:calc(84px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,rgba(28,19,34,.62),rgba(24,17,30,.76) 240px,rgba(20,14,26,.86)),url(assets/daily/group-daily-rooftop.jpg) center top/cover fixed;background-color:#1d1520;color:#f4eedd;font-family:inherit;-webkit-overflow-scrolling:touch}',
+'.mom-sheet .mom-post,.mom-sheet .mom-profile,.mom-sheet .mom-today{max-width:640px;margin-left:auto;margin-right:auto;box-sizing:border-box}',
+'.mom-sheet .mom-tabs,.mom-sheet .mom-people,.mom-sheet .mom-sched{padding-left:max(1rem,calc((100% - 640px)/2));padding-right:max(1rem,calc((100% - 640px)/2))}',
+'.mom-sheet .mom-head{left:max(1rem,calc((100% - 640px)/2));right:max(1rem,calc((100% - 640px)/2))}',
+'html body div.mom-overlay[role="dialog"] .mom-cover img{width:100%!important;max-width:none!important;height:100%!important;object-fit:cover!important}',
 '.mom-cover{position:relative;height:96px;overflow:hidden}',
 '.mom-cover img{width:100%;height:100%;object-fit:cover;display:block}',
 '.mom-cover:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,rgba(23,17,38,.92))}',
@@ -1217,7 +1228,7 @@ var CSS=[
 '.mom-close{margin-left:auto;flex:none;width:2.6rem;height:2.6rem;border-radius:999px;border:1px solid rgba(244,238,221,.5);background:rgba(23,17,38,.65);color:#fff7e6;font-size:1.05rem;cursor:pointer}',
 '.mom-sched{display:flex;gap:.5rem;overflow-x:auto;padding:.45rem 1rem .1rem;scrollbar-width:none}',
 '.mom-sched span{flex:none;font-size:.76rem;color:#e8dcc0;background:rgba(232,196,118,.14);border:1px solid rgba(232,196,118,.35);border-radius:999px;padding:.32rem .7rem}',
-'.mom-tabs{display:flex;gap:.45rem;overflow-x:auto;padding:.45rem 1rem;scrollbar-width:none;position:sticky;top:0;background:rgba(36,26,36,.96);z-index:2}',
+'.mom-tabs{display:flex;gap:.45rem;overflow-x:auto;padding:.45rem 1rem;scrollbar-width:none;position:sticky;top:0;background:rgba(30,21,36,.88);backdrop-filter:blur(8px);z-index:2}',
 '.mom-tabs button{flex:none;border:1px solid rgba(196,167,255,.4);background:transparent;color:#cfc7ea;border-radius:999px;padding:.5rem .95rem;font:inherit;font-size:.85rem;font-weight:800;cursor:pointer;min-height:2.35rem}',
 '.mom-tabs button[aria-selected="true"]{background:#e8c476;color:#2a1a05;border-color:#e8c476}',
 '.mom-people{display:flex;gap:.65rem;overflow-x:auto;padding:.1rem 1rem .5rem;scrollbar-width:none}',
@@ -1345,7 +1356,7 @@ function render(){
   overlay.innerHTML='<div class="mom-sheet">'+
     '<div class="mom-cover"><img src="assets/daily/group-daily-rooftop.jpg" alt="">'+
     '<div class="mom-head"><div><h3>私人動態</h3>'+
-    '<p>好友才看得到的生活日常</p></div>'+
+    '</div>'+
     '<button type="button" class="mom-close" data-act="close" aria-label="關閉">✕</button></div></div>'+
     scheduleStrip()+
     (newCount>0&&!state.person?'<div class="mom-today">今天有 '+newCount+' 則新動態</div>':'')+
