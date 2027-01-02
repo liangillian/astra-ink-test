@@ -909,7 +909,219 @@ var ASSETS = [
      不裁切，1179x665低於2560規格不放大。生成工具待確認。 */
   { id: 'HOTEL-022', kind: 'scene', title: '現代商務飯店｜包廂・夜晚',
     src: 'assets/scene/hotel-022-modern-business-private-dining-night.jpg',
-    width: 1179, height: 665, aspect: '16:9', status: 'received-integrated-paired-area-below-2560-spec' }
+    width: 1179, height: 665, aspect: '16:9', status: 'received-integrated-paired-area-below-2560-spec' },
+  /* DAILY 全幅日常圖（2026-12-28 backend-ad 接入）：既有正式服素材
+     複製進 work/assets/daily/，JPG 無透明、場景已烘焙、半身構圖，
+     只作全幅 CG/收藏/對景 cutin，**不是**日常服透明人物圖、不可疊
+     場景冒充站位。沈律衡無日常服圖（缺口見 backend-ad REPORT）。 */
+  { id: 'DAILY-LUJIN-SOFA-CAT', kind: 'daily', member: '陸燼', scene: 'dorm-living',
+    title: '陸燼・沙發抱貓', src: 'assets/daily/lujin-daily-sofa-cat.jpg',
+    width: 1086, height: 1448, aspect: '3:4', status: 'received-integrated-fullframe-not-standee' },
+  { id: 'DAILY-LUJIN-WINDOW-BOOK', kind: 'daily', member: '陸燼', scene: 'dorm-window',
+    title: '陸燼・窗邊看書', src: 'assets/daily/lujin-daily-window-book.jpg',
+    width: 1179, height: 1290, aspect: '1179:1290', status: 'received-integrated-fullframe-not-standee' },
+  { id: 'DAILY-LUJIN-STUDIO-SCORE', kind: 'daily', member: '陸燼', scene: 'recording-studio',
+    title: '陸燼・錄音室寫譜', src: 'assets/daily/lujin-daily-studio-score.jpg',
+    width: 1086, height: 1448, aspect: '3:4', status: 'received-integrated-fullframe-not-standee' },
+  { id: 'DAILY-BAIYUCHE-LIBRARY', kind: 'daily', member: '白予澈', scene: 'library',
+    title: '白予澈・午後書房', src: 'assets/daily/baiyuche-daily-library.jpg',
+    width: 1179, height: 1290, aspect: '1179:1290', status: 'received-integrated-fullframe-not-standee' },
+  { id: 'DAILY-BAIYUCHE-CHESS', kind: 'daily', member: '白予澈', scene: 'dorm-living',
+    title: '白予澈・棕毛衣下棋', src: 'assets/daily/baiyuche-daily-chess.jpg',
+    width: 1179, height: 884, aspect: '1179:884', status: 'received-integrated-fullframe-not-standee' },
+  { id: 'DAILY-BAIYUCHE-TEA', kind: 'daily', member: '白予澈', scene: 'window-tea',
+    title: '白予澈・窗邊下午茶', src: 'assets/daily/baiyuche-daily-tea.jpg',
+    width: 1086, height: 1448, aspect: '3:4', status: 'received-integrated-fullframe-not-standee' },
+  { id: 'DAILY-BAIYUCHE-STUDIO-DESK', kind: 'daily', member: '白予澈', scene: 'recording-studio',
+    title: '白予澈・錄音室桌前', src: 'assets/daily/baiyuche-daily-studio-desk.jpg',
+    width: 1179, height: 1290, aspect: '1179:1290', status: 'received-integrated-fullframe-not-standee' },
+  { id: 'DAILY-XIAYAOAN-PAJAMA-GAME', kind: 'daily', member: '夏曜安', scene: 'dorm-living',
+    title: '夏曜安・睡衣打電動', src: 'assets/daily/xiayaoan-daily-pajama-game.jpg',
+    width: 1179, height: 1290, aspect: '1179:1290', status: 'received-integrated-fullframe-not-standee' },
+  { id: 'DAILY-XIAYAOAN-CAFE', kind: 'daily', member: '夏曜安', scene: 'cafe',
+    title: '夏曜安・咖啡廳下午茶', src: 'assets/daily/xiayaoan-daily-cafe.jpg',
+    width: 1179, height: 1290, aspect: '1179:1290', status: 'received-integrated-fullframe-not-standee' },
+  { id: 'DAILY-XIAYAOAN-BOOKSTORE', kind: 'daily', member: '夏曜安', scene: 'bookstore',
+    title: '夏曜安・書店看漫畫', src: 'assets/daily/xiayaoan-daily-bookstore.jpg',
+    width: 1086, height: 1448, aspect: '3:4', status: 'received-integrated-fullframe-not-standee' },
+  { id: 'DAILY-GROUP-HOTPOT', kind: 'group-daily', member: 'group', scene: 'dorm-dining',
+    title: '四人日常・火鍋', src: 'assets/daily/group-daily-hotpot.jpg',
+    width: 1599, height: 898, aspect: '1599:898', status: 'received-integrated-fullframe-not-standee' },
+  { id: 'DAILY-GROUP-ROOFTOP', kind: 'group-daily', member: 'group', scene: 'rooftop-night',
+    title: '四人日常・天台夜晚', src: 'assets/daily/group-daily-rooftop.jpg',
+    width: 1599, height: 898, aspect: '1599:898', status: 'received-integrated-fullframe-not-standee' },
+  { id: 'DAILY-GROUP-AMUSEMENT', kind: 'group-daily', member: 'group', scene: 'amusement-park',
+    title: '四人日常・遊樂園', src: 'assets/daily/group-daily-amusement.jpg',
+    width: 1599, height: 898, aspect: '1599:898', status: 'received-integrated-fullframe-not-standee' },
+  /* PEGASUS-HEQINGLING-CLOSEUP 賀清聆特寫/CG：蓮2026-12-28提供並標示
+     賀清聆（Pegasus）。1179x1179不透明、胸像特寫、鋼琴背景烘焙，
+     只作頭像/特寫獨立鏡頭與Pegasus輕量日常收藏，不混多人半身構圖、
+     不是透明人物圖。原檔保留於art-originals/group/，授權UNKNOWN待確認。 */
+  { id: 'PEGASUS-HEQINGLING-CLOSEUP', kind: 'cg', member: '賀清聆', scene: 'piano-closeup',
+    title: '賀清聆・鋼琴特寫', src: 'assets/cg/pegasus-heqingling-closeup.jpg',
+    width: 1179, height: 1179, aspect: '1:1', status: 'received-integrated-closeup-not-standee-license-unknown' },
+  /* 桐天朗（Pegasus）三圖：蓮2026-12-28提供標示。直式卡面1024x1536、
+     橫式CG/宣傳1179x664x2，不透明背景烘焙，非透明人物圖，不混多人半身。
+     原檔保留art-originals/group/，授權UNKNOWN待確認。 */
+  { id: 'PEGASUS-TONGTIANLANG-CARD', kind: 'card', member: '桐天朗', scene: 'card-portrait',
+    title: '桐天朗・直式卡面', src: 'assets/cards/pegasus-tongtianlang-card.jpg',
+    width: 1024, height: 1536, aspect: '2:3', status: 'received-integrated-card-not-standee-license-unknown' },
+  { id: 'PEGASUS-TONGTIANLANG-CG-1', kind: 'cg', member: '桐天朗', scene: 'promo-wide',
+    title: '桐天朗・橫式CG 1', src: 'assets/cg/pegasus-tongtianlang-cg-1.jpg',
+    width: 1179, height: 664, aspect: '1179:664', status: 'received-integrated-cg-promo-not-standee-license-unknown' },
+  { id: 'PEGASUS-TONGTIANLANG-CG-2', kind: 'cg', member: '桐天朗', scene: 'promo-wide',
+    title: '桐天朗・橫式CG 2', src: 'assets/cg/pegasus-tongtianlang-cg-2.jpg',
+    width: 1179, height: 664, aspect: '1179:664', status: 'received-integrated-cg-promo-not-standee-license-unknown' },
+  /* 江澪（Delphinus）四圖：蓮2026-12-28提供標示。全身禮服941x1672、
+     特寫1179x1179、日常咖啡940x1672、舞台941x1672，不透明背景烘焙，
+     非透明人物圖，各依情境使用不混多人半身。原檔art-originals/group/，授權UNKNOWN。 */
+  { id: 'DELPHINUS-JIANGLING-FULLDRESS', kind: 'card', member: '江澪', scene: 'fulldress',
+    title: '江澪・全身禮服', src: 'assets/cards/delphinus-jiangling-fulldress.jpg',
+    width: 941, height: 1672, aspect: '941:1672', status: 'received-integrated-card-not-standee-license-unknown' },
+  { id: 'DELPHINUS-JIANGLING-CLOSEUP', kind: 'cg', member: '江澪', scene: 'closeup',
+    title: '江澪・特寫', src: 'assets/cg/delphinus-jiangling-closeup.jpg',
+    width: 1179, height: 1179, aspect: '1:1', status: 'received-integrated-closeup-not-standee-license-unknown' },
+  { id: 'DELPHINUS-JIANGLING-CAFE', kind: 'daily', member: '江澪', scene: 'cafe',
+    title: '江澪・日常咖啡', src: 'assets/daily/delphinus-jiangling-cafe.jpg',
+    width: 940, height: 1672, aspect: '940:1672', status: 'received-integrated-fullframe-not-standee-license-unknown' },
+  { id: 'DELPHINUS-JIANGLING-STAGE', kind: 'card', member: '江澪', scene: 'stage',
+    title: '江澪・舞台', src: 'assets/cards/delphinus-jiangling-stage.jpg',
+    width: 941, height: 1672, aspect: '941:1672', status: 'received-integrated-card-not-standee-license-unknown' },
+  /* 江澪三圖2：蓮2026-12-28確認街頭日常/黑西裝/墨綠禮服，940-941x1672
+     不透明，私人動態/卡面使用，非透明人物圖。原檔art-originals/group/，授權UNKNOWN。 */
+  { id: 'DELPHINUS-JIANGLING-STREET', kind: 'daily', member: '江澪', scene: 'street',
+    title: '江澪・街頭日常', src: 'assets/daily/delphinus-jiangling-street.jpg',
+    width: 940, height: 1672, aspect: '940:1672', status: 'received-integrated-fullframe-not-standee-license-unknown' },
+  { id: 'DELPHINUS-JIANGLING-BLACKSUIT', kind: 'card', member: '江澪', scene: 'black-suit',
+    title: '江澪・黑西裝', src: 'assets/cards/delphinus-jiangling-blacksuit.jpg',
+    width: 941, height: 1672, aspect: '941:1672', status: 'received-integrated-card-not-standee-license-unknown' },
+  { id: 'DELPHINUS-JIANGLING-GREENDRESS', kind: 'card', member: '江澪', scene: 'green-dress',
+    title: '江澪・墨綠禮服', src: 'assets/cards/delphinus-jiangling-greendress.jpg',
+    width: 940, height: 1672, aspect: '940:1672', status: 'received-integrated-card-not-standee-license-unknown' },
+  /* 林夏生八圖：蓮2026-12-28標示，舞台/海邊/街頭/白底人物圖池，不透明非透明人物圖，私人動態/卡面，授權UNKNOWN。 */
+  { id: 'DELPHINUS-LINXIASHENG-1', kind: 'daily', member: '林夏生', scene: 'stage-seaside-street-white',
+    title: '林夏生・素材1', src: 'assets/daily/delphinus-linxiasheng-1.jpg',
+    width: 940, height: 1672, aspect: '940:1672', status: 'received-integrated-fullframe-not-standee-license-unknown' },
+  { id: 'DELPHINUS-LINXIASHENG-2', kind: 'daily', member: '林夏生', scene: 'stage-seaside-street-white',
+    title: '林夏生・素材2', src: 'assets/daily/delphinus-linxiasheng-2.jpg',
+    width: 940, height: 1672, aspect: '940:1672', status: 'received-integrated-fullframe-not-standee-license-unknown' },
+  { id: 'DELPHINUS-LINXIASHENG-3', kind: 'daily', member: '林夏生', scene: 'stage-seaside-street-white',
+    title: '林夏生・素材3', src: 'assets/daily/delphinus-linxiasheng-3.jpg',
+    width: 941, height: 1672, aspect: '941:1672', status: 'received-integrated-fullframe-not-standee-license-unknown' },
+  { id: 'DELPHINUS-LINXIASHENG-4', kind: 'daily', member: '林夏生', scene: 'stage-seaside-street-white',
+    title: '林夏生・素材4', src: 'assets/daily/delphinus-linxiasheng-4.jpg',
+    width: 940, height: 1672, aspect: '940:1672', status: 'received-integrated-fullframe-not-standee-license-unknown' },
+  { id: 'DELPHINUS-LINXIASHENG-5', kind: 'card', member: '林夏生', scene: 'stage-seaside-street-white',
+    title: '林夏生・素材5', src: 'assets/cards/delphinus-linxiasheng-5.jpg',
+    width: 1024, height: 1536, aspect: '1024:1536', status: 'received-integrated-not-standee-license-unknown' },
+  { id: 'DELPHINUS-LINXIASHENG-6', kind: 'card', member: '林夏生', scene: 'stage-seaside-street-white',
+    title: '林夏生・素材6', src: 'assets/cards/delphinus-linxiasheng-6.jpg',
+    width: 1024, height: 1536, aspect: '1024:1536', status: 'received-integrated-not-standee-license-unknown' },
+  { id: 'DELPHINUS-LINXIASHENG-7', kind: 'card', member: '林夏生', scene: 'stage-seaside-street-white',
+    title: '林夏生・素材7', src: 'assets/cards/delphinus-linxiasheng-7.jpg',
+    width: 1024, height: 1536, aspect: '1024:1536', status: 'received-integrated-not-standee-license-unknown' },
+  { id: 'DELPHINUS-LINXIASHENG-8', kind: 'card', member: '林夏生', scene: 'stage-seaside-street-white',
+    title: '林夏生・素材8', src: 'assets/cards/delphinus-linxiasheng-8.jpg',
+    width: 1024, height: 1536, aspect: '1024:1536', status: 'received-integrated-not-standee-license-unknown' },
+  /* 林夏生去背人物圖（2026-12-28 standee-ae lane）：白底5/7/8精細去背+
+     alpha清理，統一768x1152畫布/底部錨點，接入劇情人物圖系統
+     （storyboard在場/表情/服裝調度+story-player站位）；6白上衣為
+     alt備選不自動切換（同段不換裝）。原圖1舞台/2-3海邊/4街頭為
+     全幅日常/CG/卡面，不去背。授權沿原圖UNKNOWN，未升級。 */
+  { id: 'DELPHINUS-LINXIASHENG-STANDEE-DEFAULT', kind: 'standee', member: '林夏生', scene: 'daily-casual-default',
+    title: '林夏生・人物圖預設', src: 'assets/standee/linxiasheng-default.webp',
+    width: 768, height: 1152, aspect: '2:3', status: 'derived-standee-integrated-story-license-unknown', derivedFrom: 'DELPHINUS-LINXIASHENG-5' },
+  { id: 'DELPHINUS-LINXIASHENG-STANDEE-HAPPY', kind: 'standee', member: '林夏生', scene: 'daily-casual-happy',
+    title: '林夏生・人物圖開心', src: 'assets/standee/linxiasheng-happy.webp',
+    width: 768, height: 1152, aspect: '2:3', status: 'derived-standee-integrated-story-license-unknown', derivedFrom: 'DELPHINUS-LINXIASHENG-8' },
+  { id: 'DELPHINUS-LINXIASHENG-STANDEE-SERIOUS', kind: 'standee', member: '林夏生', scene: 'daily-casual-serious',
+    title: '林夏生・人物圖認真', src: 'assets/standee/linxiasheng-serious.webp',
+    width: 768, height: 1152, aspect: '2:3', status: 'derived-standee-integrated-story-license-unknown', derivedFrom: 'DELPHINUS-LINXIASHENG-7' },
+  { id: 'DELPHINUS-LINXIASHENG-STANDEE-ALT', kind: 'standee', member: '林夏生', scene: 'daily-casual-alt-white-top',
+    title: '林夏生・人物圖備選白上衣', src: 'assets/standee/linxiasheng-v2.webp',
+    width: 768, height: 1152, aspect: '2:3', status: 'derived-standee-reserve-not-auto-switch-license-unknown', derivedFrom: 'DELPHINUS-LINXIASHENG-6' },
+  /* 白小栞七圖（2026-12-28 實看分類）：1-4藍色泡泡舞台服全幅、5白底
+     粉外套比YA半身、6花店綠毛衣抱花全幅、7白底粉外套全身。舞台/花店
+     不去背（私人動態/卡面）；白底5/7去背見下。授權UNKNOWN未升級。 */
+  { id: 'DELPHINUS-BAIXIAOSHAN-1', kind: 'daily', member: '白小栞', scene: 'stage',
+    title: '白小栞・舞台1', src: 'assets/daily/delphinus-baixiaoshan-1.jpg',
+    width: 940, height: 1672, aspect: '940:1672', status: 'received-integrated-fullframe-not-standee-license-unknown' },
+  { id: 'DELPHINUS-BAIXIAOSHAN-2', kind: 'daily', member: '白小栞', scene: 'stage',
+    title: '白小栞・舞台2', src: 'assets/daily/delphinus-baixiaoshan-2.jpg',
+    width: 940, height: 1672, aspect: '940:1672', status: 'received-integrated-fullframe-not-standee-license-unknown' },
+  { id: 'DELPHINUS-BAIXIAOSHAN-3', kind: 'daily', member: '白小栞', scene: 'stage',
+    title: '白小栞・舞台3', src: 'assets/daily/delphinus-baixiaoshan-3.jpg',
+    width: 940, height: 1672, aspect: '940:1672', status: 'received-integrated-fullframe-not-standee-license-unknown' },
+  { id: 'DELPHINUS-BAIXIAOSHAN-4', kind: 'daily', member: '白小栞', scene: 'stage',
+    title: '白小栞・舞台4', src: 'assets/daily/delphinus-baixiaoshan-4.jpg',
+    width: 940, height: 1672, aspect: '940:1672', status: 'received-integrated-fullframe-not-standee-license-unknown' },
+  { id: 'DELPHINUS-BAIXIAOSHAN-5', kind: 'card', member: '白小栞', scene: 'whitebg-casual-happy',
+    title: '白小栞・白底日常比YA', src: 'assets/cards/delphinus-baixiaoshan-5.jpg',
+    width: 940, height: 1672, aspect: '940:1672', status: 'received-integrated-card-standee-source-license-unknown' },
+  { id: 'DELPHINUS-BAIXIAOSHAN-6', kind: 'card', member: '白小栞', scene: 'florist',
+    title: '白小栞・花店抱花', src: 'assets/cards/delphinus-baixiaoshan-6.jpg',
+    width: 940, height: 1672, aspect: '940:1672', status: 'received-integrated-card-not-standee-license-unknown' },
+  { id: 'DELPHINUS-BAIXIAOSHAN-7', kind: 'card', member: '白小栞', scene: 'whitebg-casual-fullbody',
+    title: '白小栞・白底日常全身', src: 'assets/cards/delphinus-baixiaoshan-7.jpg',
+    width: 940, height: 1672, aspect: '940:1672', status: 'received-integrated-card-standee-source-license-unknown' },
+  /* 白小栞去背人物圖（2026-12-28 standee lane，同林夏生 standee-ae 方法）：
+     白底7/5精細去背+alpha清理，統一768x1152畫布、眼線/臉中心/底部
+     錨點對齊（7全身裁至大腿半身與5同規格），接入劇情人物圖系統
+     （storyboard在場/表情/日常服調度+story-player站位/非發言降亮）。
+     缺serious/shy/angry/tired專屬臉暫映射default。授權沿原圖UNKNOWN。 */
+  { id: 'DELPHINUS-BAIXIAOSHAN-STANDEE-DEFAULT', kind: 'standee', member: '白小栞', scene: 'daily-casual-default',
+    title: '白小栞・人物圖預設', src: 'assets/standee/baixiaoshan-default.webp',
+    width: 768, height: 1152, aspect: '2:3', status: 'derived-standee-integrated-story-license-unknown', derivedFrom: 'DELPHINUS-BAIXIAOSHAN-7' },
+  { id: 'DELPHINUS-BAIXIAOSHAN-STANDEE-HAPPY', kind: 'standee', member: '白小栞', scene: 'daily-casual-happy',
+    title: '白小栞・人物圖開心', src: 'assets/standee/baixiaoshan-happy.webp',
+    width: 768, height: 1152, aspect: '2:3', status: 'derived-standee-integrated-story-license-unknown', derivedFrom: 'DELPHINUS-BAIXIAOSHAN-5' },
+  /* 沈蘭六圖ASTRA-0192：蓮2026-12-28，舞台西裝，授權UNKNOWN。 */
+  { id: 'DELPHINUS-SHENLAN-1', kind: 'card', member: '沈蘭', scene: 'stage-suit',
+    title: '沈蘭・舞台西裝1', src: 'assets/cards/delphinus-shenlan-1.jpg',
+    width: 940, height: 1672, aspect: '940:1672', status: 'received-integrated-card-not-standee-license-unknown' },
+  { id: 'DELPHINUS-SHENLAN-2', kind: 'card', member: '沈蘭', scene: 'stage-suit',
+    title: '沈蘭・舞台西裝2', src: 'assets/cards/delphinus-shenlan-2.jpg',
+    width: 940, height: 1672, aspect: '940:1672', status: 'received-integrated-card-not-standee-license-unknown' },
+  { id: 'DELPHINUS-SHENLAN-3', kind: 'card', member: '沈蘭', scene: 'stage-suit',
+    title: '沈蘭・舞台西裝3', src: 'assets/cards/delphinus-shenlan-3.jpg',
+    width: 940, height: 1672, aspect: '940:1672', status: 'received-integrated-card-not-standee-license-unknown' },
+  { id: 'DELPHINUS-SHENLAN-4', kind: 'card', member: '沈蘭', scene: 'stage-suit',
+    title: '沈蘭・舞台西裝4', src: 'assets/cards/delphinus-shenlan-4.jpg',
+    width: 941, height: 1672, aspect: '941:1672', status: 'received-integrated-card-not-standee-license-unknown' },
+  { id: 'DELPHINUS-SHENLAN-5', kind: 'card', member: '沈蘭', scene: 'stage-suit',
+    title: '沈蘭・舞台西裝5', src: 'assets/cards/delphinus-shenlan-5.jpg',
+    width: 940, height: 1672, aspect: '940:1672', status: 'received-integrated-card-not-standee-license-unknown' },
+  { id: 'DELPHINUS-SHENLAN-6', kind: 'card', member: '沈蘭', scene: 'stage-suit',
+    title: '沈蘭・舞台西裝6', src: 'assets/cards/delphinus-shenlan-6.jpg',
+    width: 940, height: 1672, aspect: '940:1672', status: 'received-integrated-card-not-standee-license-unknown' }
+,
+  { id: 'DELPHINUS-SHENLAN-LIBRARY', kind: 'daily', member: '沈蘭', scene: 'library',
+    title: '沈蘭・日常圖書館', src: 'assets/daily/delphinus-shenlan-library.jpg',
+    width: 940, height: 1672, aspect: '940:1672', status: 'received-integrated-daily-moments-license-unknown' },
+  { id: 'DELPHINUS-SHENLAN-PRACTICE', kind: 'daily', member: '沈蘭', scene: 'practice',
+    title: '沈蘭・練習室日常', src: 'assets/daily/delphinus-shenlan-practice.jpg',
+    width: 940, height: 1672, aspect: '940:1672', status: 'received-integrated-daily-moments-license-unknown' },
+  /* 沈蘭白底人物圖源圖ASTRA-0726：蓮2026-12-28，深藍襯衫正式/日常對話服，
+     授權UNKNOWN原檔保留。精細去背768x1152底部錨點接入劇情人物圖；
+     舞台西裝1-6不混用。 */
+  { id: 'DELPHINUS-SHENLAN-STANDEE-SRC', kind: 'card', member: '沈蘭', scene: 'whitebg-formal-standee-source',
+    title: '沈蘭・白底正式日常人物圖源圖', src: 'assets/cards/delphinus-shenlan-standee-src.jpg',
+    width: 940, height: 1672, aspect: '940:1672', status: 'received-integrated-card-standee-source-license-unknown' },
+  { id: 'DELPHINUS-SHENLAN-STANDEE-DEFAULT', kind: 'standee', member: '沈蘭', scene: 'formal-daily-default',
+    title: '沈蘭・人物圖預設', src: 'assets/standee/shenlan-default.webp',
+    width: 768, height: 1152, aspect: '2:3', status: 'derived-standee-integrated-story-license-unknown', derivedFrom: 'DELPHINUS-SHENLAN-STANDEE-SRC' },
+  /* 蘇美琴二圖 ASTRA-0727~0728：蓮2026-12-28提供，授權UNKNOWN原檔保留 */
+  { id: 'DELPHINUS-SUMEIQIN-1', kind: 'card', member: '蘇美琴', scene: 'stage',
+    title: '蘇美琴・舞台1', src: 'assets/cards/delphinus-sumeiqin-1.jpg',
+    width: 940, height: 1672, aspect: '940:1672', status: 'received-integrated-card-not-standee-license-unknown' },
+  { id: 'DELPHINUS-SUMEIQIN-2', kind: 'card', member: '蘇美琴', scene: 'closeup',
+    title: '蘇美琴・特寫2', src: 'assets/cards/delphinus-sumeiqin-2.jpg',
+    width: 1179, height: 1179, aspect: '1:1', status: 'received-integrated-card-not-standee-license-unknown' },
+  /* 紅彼岸花抽象圖 ASTRA-0729~0730：main/alt同SHA同一張，alt備選不重複打包。
+     用途Velvet Eclipse/ECLIPSE封面底圖與章節轉場/卡面邊框背景，不作一般場景。授權UNKNOWN。 */
+  { id: 'BG-HIGANBANA-MAIN', kind: 'bg', member: 'ASTRA:INK', scene: 'velvet-eclipse-cover-transition',
+    title: '紅彼岸花・Velvet Eclipse封面底圖', src: 'assets/bg/higanbana-main.jpg',
+    width: 1179, height: 1290, aspect: '1179:1290', status: 'received-integrated-cover-transition-not-scene-license-unknown' }
 ];
 /* ASTRA-0173 小莓莓頭像候選 A/B（24頭像之一）：蓮2026-12-21提供，
    棕色長髮、粉紫瞳、1:1不透明。已選定 B 眨眼耳機版定版（小尺寸臉部辨識與亮度較佳），
