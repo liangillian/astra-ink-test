@@ -80,3 +80,39 @@ test('Replay branch click updates only temporary map; no canonical button handle
   assert.equal(c.reader().choices['ch00#0'].key,'A');
   assert.deepEqual(selected,['render']);
 });
+
+/* The server/handler already refuses unavailable chapters; the rendered
+   reward button must agree with this guard and never promise a claim. */
+function doneFixture(dataset, done=false, isSide=false){
+  const d={sec:{dataset},btn:{},tag:{},isSide};
+  const c={mainRead:()=>done?['ch00']:[],doneBars:{ch00:d},
+    st:{sideRead:done?{ch00:true}:{},sideFront:{}},
+    choicesAnswered:()=>true,sideSegmentState:()=>({fullyUnlocked:true}),
+    sideFrontState:()=>({isGrowth:false}),REWARDS:{chapter:100,side:50}};
+  vm.createContext(c);
+  vm.runInContext(extract(flow,'    function refreshDoneBars(){','    /* ---- 章節目錄同步'),c);
+  c.refreshDoneBars();
+  return d;
+}
+test('Unavailable main chapter cannot offer a reward claim',()=>{
+  for(const ds of [{snGateError:'1'},{snGatePlaceholder:'1'},{snLocked:'1'}]){
+    const d=doneFixture(ds);
+    assert.equal(d.btn.disabled,true);
+    assert(!d.btn.textContent.includes('領星墨'));
+  }
+});
+test('Unavailable archived chapter preserves its previous read marker',()=>{
+  const d=doneFixture({snGateError:'1'},true);
+  assert.equal(d.btn.disabled,true);
+  assert.equal(d.tag.textContent,'已讀');
+});
+test('Unavailable side chapter cannot offer a reward claim',()=>{
+  const d=doneFixture({snGatePlaceholder:'1'},false,true);
+  assert.equal(d.btn.disabled,true);
+  assert(!d.btn.textContent.includes('領星墨'));
+});
+test('A loaded unlocked chapter continues to offer normal completion',()=>{
+  const d=doneFixture({snLocked:''});
+  assert.equal(d.btn.disabled,false);
+  assert(d.btn.textContent.includes('領星墨'));
+});
