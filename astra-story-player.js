@@ -680,7 +680,13 @@ function pos(){
 function posOf(p,id){var v=p&&p[id];return v?cleanIdx(v):0;}
 function posMax(p,id){var v=p&&p[id];
   return v?Math.max(cleanIdx(v),cleanIdx(v.max)):0;}
+/* 回顧狀態只留於這個播放器 session，離開或切換章節即丟棄。 */
+var replayState=null;
+function replaying(id){
+  return !!(replayState&&replayState.owner===F.playerKeyFor(playerName())&&replayState.id===id);
+}
 function savePos(secId,idx){
+  if(replaying(secId))return;
   idx=cleanIdx(idx);
   var p=pos(),prev=p[secId]||{idx:0,max:0};
   p[secId]={idx:idx,max:Math.max(prev.max||0,idx)};p.last=secId;
@@ -716,7 +722,9 @@ function isOpen(id){
 }
 var SPEAKER_FIX={}; /* fo-v2：舊序章前綴定版移除，說話者走 data-speaker */
 function segments(sec){
-  var st=reader(),out=[],bg=CH_BG[sec.id]||null,lastSpeaker="",
+  var st=reader();
+  if(replaying(sec.id))st.choices=replayState.choices;
+  var out=[],bg=CH_BG[sec.id]||null,lastSpeaker="",
     recentSpeakers=[],lastNonEmptyPresent=[],lastExprs={},
     prevChunkSpeaker="",prevChunkExpr="",exprCarryUsed=true,pendingExprs={},prevFocusY=null;
   var SB=window.AstraStoryboard,presence=SB?SB.newPresence():null,prevBg=bg,nodeIdx=0,prevTod="",prevFocus=null,prevFocusBg="";
@@ -763,6 +771,12 @@ function segments(sec){
        el.classList.contains("archive")|| /* 演出/meta標記不顯示給玩家 */
        el.classList.contains("sn-seg-hidden"))return; /* 分段門檻後段（含選項）不進播放器 */
     if(el.classList.contains("sn-choices")){
+      /* 嵌套選項必須跟隨當前分支；回顧用自己的選擇 map。 */
+      var guard=/^(.+):([A-D](?:,[A-D])*)$/.exec(el.dataset.snBranch||"");
+      if(guard){
+        var parent=st.choices&&st.choices[guard[1]];
+        if(!parent||guard[2].split(",").indexOf(parent.key)<0)return;
+      }
       var gid=el.dataset.choiceGroup;
       var opts=[].slice.call(el.querySelectorAll(".sn-choice-btn")).map(function(b){
         return {key:b.dataset.choiceKey,text:b.textContent.trim(),btn:b};});
@@ -1334,7 +1348,7 @@ function playerNotice(msg){
 }
 document.addEventListener("astra-player-notice",function(e){
   if(e&&e.detail&&e.detail.message)playerNotice(e.detail.message);});
-function chapterList(){bbStop(true);stopAuto();
+function chapterList(){bbStop(true);stopAuto();replayState=null;
   try{if(window.AstraStoryNewReader&&window.AstraStoryNewReader.setMusicPosition)
     window.AstraStoryNewReader.setMusicPosition(null,-1);}catch(e){}
   var read=mainRead(),st=reader(),p=pos();
@@ -1409,9 +1423,13 @@ function chapterList(){bbStop(true);stopAuto();
 function openChapter(id,resume){
   if(!isOpen(id)){chapterList();return false;} /* 深連結/續讀/程式呼叫皆不可繞過解鎖 */
   cur=document.getElementById(id); if(!cur)return false;
+  var rs=reader();
+  var done=F.CHAPTERS.indexOf(id)>=0?mainRead().indexOf(id)>=0:
+    !!(rs.sideRead&&rs.sideRead[id]);
+  replayState=done?{id:id,owner:F.playerKeyFor(playerName()),choices:Object.create(null)}:null;
   segs=segments(cur);
   if(!segs.length){chapterList();return false;}
-  var p=pos(); idx=cleanIdx(posOf(p,id),Math.max(segs.length-1,0));
+  var p=pos(); idx=replaying(id)?0:cleanIdx(posOf(p,id),Math.max(segs.length-1,0));
   render();
 }
 function stopAuto(){auto=false;clearInterval(autoTimer);autoTimer=null;}
@@ -1605,7 +1623,10 @@ function render(){
   var choices=s.type==="choice"?'<div class="snp-choices">'+
     (s.prompt?'<p class="snp-choice-prompt">'+esc(s.prompt)+"</p>":"")+
     s.opts.map(function(o,i){
-    return '<button class="snp-choice" data-i="'+i+'">'+esc(o.text.replace(/^[A-D][.、]\s*/,''))+"</button>";
+    var first=!replaying(cur.id)&&(reader().choices||{})[s.gid];
+    return '<button class="snp-choice" data-i="'+i+'"'+
+      (first&&first.key!==o.key?' disabled aria-disabled="true"':'')+
+      '>'+esc(o.text.replace(/^[A-D][.、]\s*/,''))+"</button>";
   }).join("")+"</div>":"";
   /* fixes-ag CG 單一鏡頭：不再組裝語意場景襯底與人物圖 plate
      ——那是分層拼貼。CG 本身就是這一頁的完整畫面，文字層壓在
@@ -1634,7 +1655,7 @@ function render(){
     '<div class="snp-shade"></div>'+(isCg?"":'<div class="snp-ambient" data-kind="'+ambKind+'" aria-hidden="true"></div>')+standee+bust+(isCg?"":'<div class="snp-fg" aria-hidden="true"></div>')+
     '<div class="snp-prog"><i style="transform:scaleX('+((idx+1)/segs.length)+')"></i></div>'+
     '<div class="snp-top"><button class="snp-btn snp-iconbtn" id="snp-back" aria-label="回到章節">‹</button>'+
-    '<span class="ttl">'+esc(titleOf(cur))+"</span>"+
+    '<span class="ttl">'+esc((replaying(cur.id)?"劇情回顧｜":"")+titleOf(cur))+"</span>"+
     (isCg?'<button class="snp-btn snp-iconbtn" id="snp-cgfull" aria-label="放大CG看完整構圖" title="放大CG看完整構圖">⛶</button>':"")+
     '<button class="snp-btn snp-iconbtn" id="snp-menu" aria-label="劇情選單">☰</button></div>'+
     choices+
@@ -1654,7 +1675,16 @@ function render(){
       if(b.disabled)return;root.querySelectorAll(".snp-choice").forEach(function(x){x.disabled=true;});
       b.classList.add("picked");
       var o=s.opts[+b.dataset.i];
-      if(o.btn)o.btn.click(); /* 原選項邏輯：記錄+好感+分支 */
+      if(replaying(cur.id)){
+        /* 不觸發 DOM 原選項 click，也不入正式 reader/affinity/confession。 */
+        replayState.choices[s.gid]={key:o.key,text:o.text};
+      }else{
+        var first=(reader().choices||{})[s.gid];
+        if(first&&first.key!==o.key){render();return;}
+        if(o.btn)o.btn.click();
+        var confirmed=(reader().choices||{})[s.gid];
+        if(!confirmed||confirmed.key!==o.key){render();return;}
+      }
       var gid=s.gid;segs=segments(cur);
       var at=segs.findIndex(function(x){return x.type==="choice"&&x.gid===gid;});
       idx=(at>=0?at:idx)+1; setTimeout(render,320);};});
@@ -1720,9 +1750,10 @@ function finish(){
   var frontOnly0=!!(fs0&&fs0.isGrowth&&!fs0.fullyUnlocked&&!fs0.complete);
   /* 成長前段（主線ch11以下後段未開、或sideFront已記錄）完成鈕停用
      不是選項未答：不誤報「還有選擇未完成」，不提前寫sideFront */
+  var inReplay=replaying(cur.id);
   var blocked=btn&&btn.disabled&&!already&&!frontOnly0;
-  savePos(cur.id,blocked?Math.max(segs.length-1,0):0); /* 未結算不重置續讀位置 */
-  if(btn&&!btn.disabled)btn.click(); /* 原結算：已讀/獎勵/解鎖/記憶 */
+  savePos(cur.id,blocked?Math.max(segs.length-1,0):0); /* 回顧不寫入游標 */
+  if(!inReplay&&btn&&!btn.disabled)btn.click(); /* 原結算：已讀/獎勵/解鎖/記憶 */
   var isMain=F.CHAPTERS.indexOf(cur.id)>=0;
   var ni=isMain?F.CHAPTERS.indexOf(cur.id)+1:-1;
   var next=ni>0&&ni<F.CHAPTERS.length?F.CHAPTERS[ni]:null;
@@ -1730,8 +1761,8 @@ function finish(){
   var stAfter=reader(); /* 結算後重讀sideFront，訊息依最新狀態 */
   var fs=isGrowth&&F.sideFrontState?F.sideFrontState(cur.id,mainRead(),stAfter.sideRead,stAfter.sideFront):null;
   var frontOnly=!!(fs&&fs.isGrowth&&!fs.fullyUnlocked);
-  var head=frontOnly?"・前段讀完":"・讀完";
-  var note=frontOnly?(F.FRONT_DONE_NOTE||"前段讀完了。後面的故事，會隨著主線往前走，在合適的時候展開。")
+  var head=inReplay?"・劇情回顧":frontOnly?"・前段讀完":"・讀完";
+  var note=inReplay?"劇情回顧完成；正式選擇與進度不變。":frontOnly?(F.FRONT_DONE_NOTE||"前段讀完了。後面的故事，會隨著主線往前走，在合適的時候展開。")
     :already?(isMain?"這一章已經讀完了。":"這一篇已經讀完了。")
     :(blocked?"還有一個選擇等著你，選完再往下走。"
     :isMain?(nextOpen?"星墨 +"+((F.REWARDS&&F.REWARDS.chapter)||100)+"，下一章《"+titleOf(document.getElementById(next))+"》已展開。"
